@@ -1,0 +1,25 @@
+{
+ "config": "/home/ethan/sentry_ws/install/sentry_bringup/share/sentry_bringup/config/two_car.yaml",
+ "base_image": "/mnt/e/RM/tb3_gazebo_nav2/rm_field/maps/rmul2027_3v3_up.pgm",
+ "base_sha256": "463e23e096306434ee235af901aa0486b52c123053b57fb248b31ef55dcb9b1c",
+ "output_image": "two_car_restricted.pgm",
+ "resolution": 0.025,
+ "origin": [
+  -6.4,
+  -4.4,
+  0.0
+ ],
+ "shape": [
+  352,
+  512
+ ],
+ "keepout_cells_marked": {
+  "high_ground_red": 0,
+  "high_ground_blue": 0,
+  "tunnel_south": 0,
+  "tunnel_north": 0
+ },
+ "occupied_before": 56240,
+ "occupied_after": 56240,
+ "identical_outside_keepout": true
+}
