@@ -1,0 +1,48 @@
+# 圆形四固定全向轮底盘控制器（计划任务 1.4）
+#
+# 取值依据：docs/handoffs/2026-11-28-omni-base-geometry.md
+#   robot_radius = 轮心到车体中心的距离（不是导航外廓；导航外廓是 costmap footprint 0.325 十六边形）
+#   wheel_radius = 0.050（provisional）
+#   wheel_names 必须逆时针、从 +x 方向那只轮开始；wheel_offset 是首轮相对 +x 的角度偏移，本例 0
+#
+# 为什么 open_loop=false + enable_odom_tf=false：
+#   里程计用实际关节反馈算（不让仿真真值冒充），TF 仍由 odin1_sim_bridge 单独发布，
+#   避免 odom->base_footprint 出现第二个发布者。
+
+controller_manager:
+  ros__parameters:
+    use_sim_time: true
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    omni_base_controller:
+      type: omni_wheel_drive_controller/OmniWheelDriveController
+
+joint_state_broadcaster:
+  ros__parameters:
+    use_sim_time: true
+    interfaces: [position, velocity]
+
+omni_base_controller:
+  ros__parameters:
+    use_sim_time: true
+    wheel_names:
+      - front_wheel_joint
+      - left_wheel_joint
+      - back_wheel_joint
+      - right_wheel_joint
+    wheel_offset: 0.0
+    robot_radius: 0.200
+    wheel_radius: 0.050
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    open_loop: false
+    position_feedback: true
+    enable_odom_tf: false
+    # 0.30 s：比 Nav2 速度链 20 Hz 的发布间隔大一个数量级，又能在上游断流时快速停车
+    cmd_vel_timeout: 0.30
+    diagonal_covariance:
+      pose: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+      twist: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]

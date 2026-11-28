@@ -26,7 +26,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess,
-                            IncludeLaunchDescription, TimerAction)
+                            IncludeLaunchDescription, OpaqueFunction, TimerAction)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -63,6 +63,9 @@ def generate_launch_description():
             'map_offset_x': LaunchConfiguration('map_offset_x'),
             'map_offset_y': LaunchConfiguration('map_offset_y'),
             'map_offset_yaw': LaunchConfiguration('map_offset_yaw'),
+            # 任务 1.3/1.4: 底盘分支，默认 mecanum（旧入口行为不变）
+            'spawn_z': LaunchConfiguration('spawn_z'),
+            'drive_model': LaunchConfiguration('drive_model'),
         }.items())
 
     map_server = Node(
@@ -88,8 +91,9 @@ def generate_launch_description():
             'node_names': ['map_server'],
         }])
 
-    def nav_node(package, executable, name, extra_remaps=(), extra_params=None):
-        params = [params_file, {'use_sim_time': True}]
+    def nav_node(package, executable, name, extra_remaps=(), extra_params=None,
+                 extra_param_files=()):
+        params = [params_file] + list(extra_param_files) + [{'use_sim_time': True}]
         if extra_params:
             params.append(extra_params)
         return Node(
@@ -104,24 +108,39 @@ def generate_launch_description():
 
     # S3c: 5 Hz 重规划的 BT（默认 XML 是 1 Hz）
     bt_xml = os.path.join(bringup, 'bt', 'sentry_navigate_to_pose.xml')
-    nav = [
-        nav_node('nav2_controller', 'controller_server', 'controller_server', CMD_VEL_NAV),
-        nav_node('nav2_smoother', 'smoother_server', 'smoother_server'),
-        nav_node('nav2_planner', 'planner_server', 'planner_server'),
-        nav_node('nav2_behaviors', 'behavior_server', 'behavior_server', CMD_VEL_NAV),
-        nav_node('nav2_velocity_smoother', 'velocity_smoother', 'velocity_smoother', CMD_VEL_NAV),
-        nav_node('nav2_collision_monitor', 'collision_monitor', 'collision_monitor'),
-        nav_node('nav2_bt_navigator', 'bt_navigator', 'bt_navigator',
-                 extra_params={'default_nav_to_pose_bt_xml': bt_xml}),
-        Node(
-            package='nav2_lifecycle_manager',
-            executable='lifecycle_manager',
-            name='lifecycle_manager_navigation',
-            output='screen',
-            arguments=['--ros-args', '--log-level', 'info'],
-            parameters=[{'autostart': True, 'node_names': NAV_NODES,
-                         'use_sim_time': True}]),
-    ]
+
+    def _nav_nodes(context):
+        """按底盘分支决定是否追加导航外廓覆盖（任务 1.3：omni 用 16 边形 footprint）。
+
+        Nav2 的代价地图子节点从父节点的参数覆盖里拿参数，所以覆盖文件要挂在
+        controller_server / planner_server 的参数列表里（排在基础参数文件之后才生效）。
+        """
+        drive_model = context.perform_substitution(
+            LaunchConfiguration('drive_model')).strip().lower()
+        footprint_files = []
+        if drive_model == 'omni':
+            footprint_files = [os.path.join(bringup, 'config', 'omni_nav2.yaml')]
+        return [
+            nav_node('nav2_controller', 'controller_server', 'controller_server', CMD_VEL_NAV,
+                     extra_param_files=footprint_files),
+            nav_node('nav2_smoother', 'smoother_server', 'smoother_server'),
+            nav_node('nav2_planner', 'planner_server', 'planner_server',
+                     extra_param_files=footprint_files),
+            nav_node('nav2_behaviors', 'behavior_server', 'behavior_server', CMD_VEL_NAV),
+            nav_node('nav2_velocity_smoother', 'velocity_smoother', 'velocity_smoother',
+                     CMD_VEL_NAV),
+            nav_node('nav2_collision_monitor', 'collision_monitor', 'collision_monitor'),
+            nav_node('nav2_bt_navigator', 'bt_navigator', 'bt_navigator',
+                     extra_params={'default_nav_to_pose_bt_xml': bt_xml}),
+            Node(
+                package='nav2_lifecycle_manager',
+                executable='lifecycle_manager',
+                name='lifecycle_manager_navigation',
+                output='screen',
+                arguments=['--ros-args', '--log-level', 'info'],
+                parameters=[{'autostart': True, 'node_names': NAV_NODES,
+                             'use_sim_time': True}]),
+        ]
 
     # S3: 地图点选窗口（可选）。栈还没就绪时它自己在状态栏里等 action server，不挡其他节点。
     map_click = ExecuteProcess(
@@ -149,10 +168,13 @@ def generate_launch_description():
         DeclareLaunchArgument('safety_lidar', default_value='true'),
         # S3e: front camera (armor-plate detection); off by default.
         DeclareLaunchArgument('camera', default_value='false'),
+        # 任务 1.3/1.4: 底盘分支，透传给 sentry_sim.launch.py
+        DeclareLaunchArgument('drive_model', default_value='mecanum'),
+        DeclareLaunchArgument('spawn_z', default_value='0.09'),
         sim,
         map_click,
         # map_server only needs the yaml; give gz a few seconds to settle so the
         # first costmap activation already has map -> odom from the odin bridge.
         TimerAction(period=4.0, actions=[map_server, map_lifecycle]),
-        TimerAction(period=12.0, actions=nav),
+        TimerAction(period=12.0, actions=[OpaqueFunction(function=_nav_nodes)]),
     ])

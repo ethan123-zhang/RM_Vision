@@ -1,10 +1,33 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-11-26（footprint 0.62 收口 + 幽灵障碍根因 + 动力学敌车 + 比赛要素：相机/装甲板/让行；
-> ①②③④ 四项遗留全部闭环，改后回归全过；**遗留：敌车"发速度但不动"未解**）
+> 最后更新：2026-11-28（RMUL 2027 双车全向哨兵计划：**任务 0 基线 + 任务 1 圆形四固定全向轮底盘完成**；
+> 后续任务 2–7 待做。遗留：参考 CAD 忠实度未验收、车体低阻滑行、敌车"发速度但不动"仍复现于 GUI 栈）
 
-## 当前接续（优先于下方 10 月 26 日的历史状态）
+## 当前接续（优先于下方 2026-11-26 的历史状态）
+
+> **🆕 2026-11-28（双车全向哨兵：任务 0 + 任务 1）**：计划
+> [2026-11-28-rmul2027-two-car-omni-sentry.md](docs/superpowers/plans/2026-11-28-rmul2027-two-car-omni-sentry.md)。
+> - **任务 0（提交 `cc4203d`）**：基线提交 `e6c52f0`；旧麦轮栈基线全绿 —— 5 点巡逻 **5/5**（114.56 s、
+>   RTF 0.915、最小离障 1.049 m、碰撞 0）、动态障碍绕行 **5/5**（10.9 s、面距 +1.018 m、峰值 1.16 m/s）。
+>   记录：同一 ROS 域 3 min 内二次起栈必须 `rm -f /dev/shm/fastrtps_*`，否则 `/navigate_to_pose` 30 s 不就绪。
+> - **任务 1**：新增 `omni_base.xacro`（圆形保险杠 0.265 m + 四组固定全向轮 + 8 被动滚子 + 接触传感器 +
+>   `ros2_control`）、`omni_control.yaml`（`omni_wheel_drive_controller`，`open_loop=false`、
+>   `enable_odom_tf=false`、`cmd_vel_timeout=0.30`）、`omni_cmd_adapter.py`（Twist→TwistStamped）、
+>   `omni_nav2.yaml`（全局/局部同一份 R=0.325 m 正 16 边形 footprint）、`sentry.urdf.xacro` 的
+>   `drive_model:=mecanum|omni` 分支、结构用例 6 条、运行时用例 `tools/verify_omni_base.py`。
+>   **验收 17/17**：方向偏差 0.14/0.45/0.65/1.76°（≤12°）、自转中心漂移 0.038–0.043 m/360°（≤0.10）、
+>   丢掉指令后轮子 **0.302 s** 停转（判据口径改为"轮子停转"，车体低阻滑行另记，见报告 §5）。
+>   旧麦轮入口回归：默认 `drive_model` 不变，导航 (0,3) `SUCCEEDED` 16.3 s。
+> - **踩到并修掉**：①`run_sentry_nav.sh` 清场 PATTERN 漏新节点 → 四个孤儿适配器让"停车"判据乱跳；
+>   ②轮轴符号必须实测（推导反了 180°）；③gz 8.15 contact 传感器忽略 `update_rate`（1.7 kHz）且不接受
+>   自定义 `<topic>`、留空 `<contact>` 等于 0 个 collision ⇒ 只留前轮 4 个见证滚子、不桥进 ROS、验收脚本用
+>   `gz topic -e` 采样。
+> - **下次进入点**：`cd ~/sentry_ws && ./run_sentry_nav.sh drive_model:=omni gui:=false` →
+>   `python3 tools/verify_omni_base.py --output results/omni_base`；下一步做**任务 2**（区域标定 + 限制地图）。
+> - 交接：[任务 0](docs/handoffs/2026-11-28-two-car-task0-baseline.md) ·
+>   [任务 1](docs/handoffs/2026-11-28-two-car-task1-omni-base.md) ·
+>   [底盘几何](docs/handoffs/2026-11-28-omni-base-geometry.md)
 
 > **🆕 2026-11-26（footprint 收口 + 缺陷根因 + 比赛要素）**：详见
 > [2026-11-26-sentry-footprint-dynamics-competition.md](docs/handoffs/2026-11-26-sentry-footprint-dynamics-competition.md)。

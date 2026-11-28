@@ -30,8 +30,6 @@ WORLD_SDF = '/tmp/sentry_ws/world.sdf'
 
 BRIDGE_ARGS = [
     '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
-    '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
-    '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
     # S1b ground truth for map -> odom (world frame == map frame).
     '/gt_odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
     # S3a low safety lidar (0.18 m high, 0.05..2.5 m) -> safety_scan_relay -> /scan_safety.
@@ -39,6 +37,21 @@ BRIDGE_ARGS = [
     # knows, so the raw topic is bridged and the relay rewrites header.frame_id.
     '/scan_safety_raw@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
 ]
+
+# 任务 1.4：麦轮分支把 /cmd_vel 与 /odom 和 gz 直接对接（旧行为，不变）。
+MECANUM_BRIDGE_ARGS = [
+    '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+    '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+]
+
+# omni 分支的 /cmd_vel 与 /odom 都在 ROS 侧产生（适配器 + omni_base_controller），
+# 所以这里**不桥**这两个话题。
+#
+# 接触话题也不桥：gz 8.15 的 contact 传感器 (a) 忽略 <update_rate>，实测 ~1.7 kHz，
+# (b) 不接受自定义 <topic>，只发自动命名话题。17 kHz 的 DDS 流量会把 nav2 和验收脚本
+# 一起拖到超时（实测 CLI 一条命令要 3 s），因此接触证据由 tools/verify_omni_base.py
+# 用 `gz topic` 直接采样，进 ROS 的只有速度链与本车里程计。
+OMNI_CONTACT_BRIDGE_ARGS = []
 
 # /livox/imu note (S1b): the livox gz plugin reports linear_acceleration in g
 # (~0.999 at rest, not 9.8). It is not connected to Nav2 or to any EKF here.
@@ -54,10 +67,15 @@ def _launch_setup(context, *args, **kwargs):
     world_xacro = context.perform_substitution(LaunchConfiguration('world'))
     models_dir = context.perform_substitution(LaunchConfiguration('models'))
     camera = context.perform_substitution(LaunchConfiguration('camera')).lower() == 'true'
+    drive_model = context.perform_substitution(LaunchConfiguration('drive_model')).strip().lower()
+    if drive_model not in ('mecanum', 'omni'):
+        raise RuntimeError("drive_model 只支持 'mecanum' 或 'omni'，收到 %r" % drive_model)
+    is_omni = drive_model == 'omni'
     spawn = [context.perform_substitution(LaunchConfiguration(a))
              for a in ('spawn_x', 'spawn_y', 'spawn_z')]
     # S3e: 相机话题只在开相机时桥接（不桥的话 gz 侧多一路大图，DDS 也白占带宽）。
     bridge_args = list(BRIDGE_ARGS)
+    bridge_args += list(OMNI_CONTACT_BRIDGE_ARGS) if is_omni else list(MECANUM_BRIDGE_ARGS)
     if camera:
         bridge_args += [
             '/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
@@ -84,10 +102,41 @@ def _launch_setup(context, *args, **kwargs):
                  # S3a: safety lidar on/off, forwarded from run_sentry_nav.sh
                  ' safety_lidar:=', LaunchConfiguration('safety_lidar'),
                  # S3e: 前视相机（装甲板检测用），默认关
-                 ' camera:=', LaunchConfiguration('camera')]),
+                 ' camera:=', LaunchConfiguration('camera'),
+                 # 任务 1.3: mecanum（默认，旧入口）/ omni（圆形四固定全向轮）
+                 ' drive_model:=', LaunchConfiguration('drive_model')]),
         value_type=str)
 
     gz_cmd = ['gz', 'sim', '-r'] + ([] if gui else ['-s']) + ['-v', '2', WORLD_SDF]
+
+    # 任务 1.4：omni 分支的控制器启动 + 速度适配器。
+    # gz_ros2_control 插件要等模型 spawn（3 s）后才创建 controller_manager，所以两个
+    # spawner 放到 10 s 之后；适配器可以更早起，它只做 Twist -> TwistStamped 的转发。
+    omni_nodes = []
+    if is_omni:
+        omni_nodes = [
+            Node(
+                package='sentry_bringup',
+                executable='omni_cmd_adapter.py',
+                parameters=[{
+                    'use_sim_time': True,
+                    'input_type': 'twist',
+                    'input_topic': '/cmd_vel',
+                    'output_topic': '/omni_base_controller/cmd_vel',
+                }],
+                output='screen',
+            ),
+            TimerAction(period=10.0, actions=[
+                Node(package='controller_manager', executable='spawner',
+                     arguments=['joint_state_broadcaster',
+                                '--controller-manager', '/controller_manager'],
+                     output='screen'),
+                Node(package='controller_manager', executable='spawner',
+                     arguments=['omni_base_controller',
+                                '--controller-manager', '/controller_manager'],
+                     output='screen'),
+            ]),
+        ]
 
     return [
         ExecuteProcess(
@@ -179,7 +228,7 @@ def _launch_setup(context, *args, **kwargs):
             }],
             output='screen',
         ),
-    ]
+    ] + omni_nodes
 
 
 def generate_launch_description():
@@ -202,5 +251,7 @@ def generate_launch_description():
         DeclareLaunchArgument('map_offset_x', default_value='0.0'),
         DeclareLaunchArgument('map_offset_y', default_value='0.0'),
         DeclareLaunchArgument('map_offset_yaw', default_value='0.0'),
+        # 任务 1.3/1.4: 底盘分支。mecanum = 原麦轮（默认）；omni = 圆形四固定全向轮 + ros2_control
+        DeclareLaunchArgument('drive_model', default_value='mecanum'),
         OpaqueFunction(function=_launch_setup),
     ])

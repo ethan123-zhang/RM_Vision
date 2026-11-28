@@ -1,0 +1,252 @@
+<?xml version="1.0"?>
+<robot name="sentry_omni_base" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- 圆形四固定全向轮底盘（计划任务 1.3）。
+       几何取值与出处：docs/handoffs/2026-11-28-omni-base-geometry.md
+         * 保险杠外径 530 mm -> 半径 0.265（参考开源帖文字事实）
+         * 轮心分布半径 0.200 / 轮半径 0.050 / 8 滚子 = **provisional 等角模型**（缺参考 CAD）
+       坐标：+x 车前、+y 车左、+z 向上；四轮绕中心等角 90°，逆时针编号 front/left/back/right。
+
+       轮系约定（与 omni_wheel_drive_controller 的运动学一致）：
+         轮位角 θ_i，驱动（滚动）方向 t_i = (-sinθ, cosθ)，轮轴（可滑）方向 u_i = (cosθ, sinθ)。
+         轮关节原点在车体中心外 R 处，rpy = 0 0 (θ+π/2) ⇒ 轮局部 +x = t_i、局部 +y = -u_i，
+         axis 取 0 -1 0（世界系 = +u_i）⇒ 正关节速度推动底盘沿 +t_i（**实测确认**，
+         第一次取 0 1 0 时纯前进/横移/自转全部反向）。
+         被动滚子轴沿轮缘切线（轮盘平面内、垂直于轮轴），因此横向（沿 u_i）可自由滑。
+
+       接触：只有滚子外缘到半径 0.050 的圆；轮毂碰撞半径 0.030 < 滚子分布半径 0.038，
+       所以接地一定来自滚子，车体底板离地 0.03 m 不参与接地。 -->
+
+  <xacro:property name="omni_base_mass" value="20.0"/>
+  <xacro:property name="omni_bumper_radius" value="0.265"/>
+  <xacro:property name="omni_base_thickness" value="0.12"/>
+  <xacro:property name="omni_base_bottom" value="0.03"/>
+  <xacro:property name="omni_base_height" value="0.09"/>
+
+  <xacro:property name="omni_wheel_radius" value="0.050"/>
+  <xacro:property name="omni_wheel_width" value="0.032"/>
+  <xacro:property name="omni_wheel_offset" value="0.200"/>
+  <xacro:property name="omni_wheel_mass" value="0.8"/>
+  <xacro:property name="omni_hub_radius" value="0.030"/>
+
+  <xacro:property name="omni_roller_n" value="8"/>
+  <xacro:property name="omni_roller_radius" value="0.012"/>
+  <xacro:property name="omni_roller_length" value="0.028"/>
+  <xacro:property name="omni_roller_rim" value="${omni_wheel_radius - omni_roller_radius}"/>
+  <xacro:property name="omni_roller_mass" value="0.005"/>
+
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${omni_base_height}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${omni_base_mass}"/>
+      <inertia
+        ixx="${omni_base_mass * (3.0*omni_bumper_radius*omni_bumper_radius + omni_base_thickness*omni_base_thickness) / 12.0}"
+        iyy="${omni_base_mass * (3.0*omni_bumper_radius*omni_bumper_radius + omni_base_thickness*omni_base_thickness) / 12.0}"
+        izz="${omni_base_mass * omni_bumper_radius * omni_bumper_radius / 2.0}"
+        ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${omni_bumper_radius}" length="${omni_base_thickness}"/></geometry>
+      <material name="sentry_grey"><color rgba="0.28 0.31 0.34 1.0"/></material>
+    </visual>
+    <!-- 圆形保险杠：半径 0.265、厚 0.12，底沿离地 0.03 m（base_link 在 0.09 m 处） -->
+    <collision name="bumper">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${omni_bumper_radius}" length="${omni_base_thickness}"/></geometry>
+      <surface>
+        <friction>
+          <ode><mu>0.6</mu><mu2>0.6</mu2></ode>
+        </friction>
+      </surface>
+    </collision>
+  </link>
+
+  <!-- 车体（保险杠）接触传感器：用于验收「车体本身不接地、不与墙/平台相撞」。
+       gz 侧话题是自动命名的（传感器层 <topic> 对 contact 类型不生效）：
+       /world/rmul2027_3v3/model/sentry/link/base_footprint/sensor/bumper_contact/contact
+       无接触时不发消息，所以留着它几乎不花代价。 -->
+  <gazebo reference="base_link">
+    <sensor name="bumper_contact" type="contact">
+      <always_on>true</always_on>
+      <update_rate>20</update_rate>
+      <contact>
+        <collision>base_footprint_fixed_joint_lump__bumper_collision</collision>
+      </contact>
+    </sensor>
+  </gazebo>
+
+  <!-- 被动滚子：轮盘平面 (局部 x, z) 内、半径 omni_roller_rim 处，轴沿该点切向。
+       rpy 0 -phi 0 把局部 z 转到 (-sin phi, 0, cos phi) = 切向，于是 axis 0 0 1 就是滚子自转轴。 -->
+  <xacro:macro name="omni_roller" params="wheel i">
+    <xacro:property name="phi" value="${2.0*pi*i/omni_roller_n}"/>
+    <link name="${wheel}_roller_${i}_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${omni_roller_mass}"/>
+        <inertia
+          ixx="${omni_roller_mass * (3.0*omni_roller_radius*omni_roller_radius + omni_roller_length*omni_roller_length) / 12.0}"
+          iyy="${omni_roller_mass * (3.0*omni_roller_radius*omni_roller_radius + omni_roller_length*omni_roller_length) / 12.0}"
+          izz="${omni_roller_mass * omni_roller_radius * omni_roller_radius / 2.0}"
+          ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <geometry><cylinder radius="${omni_roller_radius}" length="${omni_roller_length}"/></geometry>
+        <material name="roller_rubber"><color rgba="0.16 0.16 0.17 1.0"/></material>
+      </visual>
+      <collision name="roller">
+        <geometry><cylinder radius="${omni_roller_radius}" length="${omni_roller_length}"/></geometry>
+        <surface>
+          <friction>
+            <!-- 滚子要能自由打滑：沿自转方向靠转动，非自转方向才靠摩擦 -->
+            <ode><mu>1.0</mu><mu2>1.0</mu2></ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="${wheel}_roller_${i}_joint" type="continuous">
+      <parent link="${wheel}_wheel_link"/>
+      <child link="${wheel}_roller_${i}_link"/>
+      <origin xyz="${omni_roller_rim*cos(phi)} 0 ${omni_roller_rim*sin(phi)}"
+              rpy="0 ${-phi} 0"/>
+      <axis xyz="0 0 1"/>
+      <!-- 阻尼取 0.01 而不是滚珠轴承量级：实测 0.0005 时车体在轮子停转后还要滑 2.2 s、
+           多走 0.12 m（gz 的速度接口不构成刚体刹车，只能靠滚子阻力停车）。
+           0.01 让「失去指令 1 s 内静止」这条判据真正成立，同时方向偏差仍在 12° 以内；
+           取值依据见 docs/handoffs/2026-11-28-two-car-task1-omni-base.md。 -->
+      <dynamics damping="0.01" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="omni_roller_contact" params="wheel i">
+    <gazebo reference="${wheel}_roller_${i}_link">
+      <sensor name="${wheel}_roller_${i}_contact" type="contact">
+        <always_on>true</always_on>
+        <update_rate>20</update_rate>
+        <!-- gz 8.15 的 contact 传感器有两个实测坑（都踩过，见 docs/handoffs/2026-11-28-*）：
+             1) 留空 <contact> 不等于"监视本链全部 collision"：URDF->SDF 会补一个空 <contact/>，
+                gz 于是注册 0 个 collision，一条消息都不发。必须写**转换后**的 SDF collision 名：
+                URDF 里 collision name="roller" -> SDF "<link>_fixed_joint_lump__roller_collision"。
+             2) <update_rate> 不生效（实测 1.7 kHz，跟物理步频一致），传感器层的 <topic> 也不生效
+                （gz 一律用自动命名 /world/<w>/model/<m>/link/<l>/sensor/<s>/contact）。
+             因为频率压不下去，这些话题**不桥接进 ROS**（17 kHz 的 DDS 流量会让 nav2/验收全部超时），
+             验收脚本用 gz topic 直接采样。 -->
+        <contact>
+          <collision>${wheel}_roller_${i}_link_fixed_joint_lump__roller_collision</collision>
+        </contact>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:macro name="omni_wheel" params="name theta">
+    <link name="${name}_wheel_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${omni_wheel_mass}"/>
+        <inertia
+          ixx="${omni_wheel_mass * (3.0*omni_wheel_radius*omni_wheel_radius + omni_wheel_width*omni_wheel_width) / 12.0}"
+          iyy="${omni_wheel_mass * omni_wheel_radius * omni_wheel_radius / 2.0}"
+          izz="${omni_wheel_mass * (3.0*omni_wheel_radius*omni_wheel_radius + omni_wheel_width*omni_wheel_width) / 12.0}"
+          ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2.0} 0 0"/>
+        <geometry><cylinder radius="${omni_hub_radius}" length="${omni_wheel_width}"/></geometry>
+        <material name="wheel_hub"><color rgba="0.55 0.57 0.60 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2.0} 0 0"/>
+        <geometry><cylinder radius="${omni_hub_radius}" length="${omni_wheel_width}"/></geometry>
+        <surface>
+          <friction>
+            <ode><mu>0.9</mu><mu2>0.9</mu2></ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="${omni_wheel_offset*cos(theta)} ${omni_wheel_offset*sin(theta)} ${omni_wheel_radius - omni_base_height}"
+              rpy="0 0 ${theta + pi/2.0}"/>
+      <!-- axis 取 -y_local（世界系 = +u_i 径向）：实测确认「正关节速度推底盘沿 +t_i」。
+           符号取反时四轮同向翻，纯前进/横移/自转会整体反向 —— 由 verify_omni_base.py
+           的方向用例判定，不靠推导。 -->
+      <axis xyz="0 -1 0"/>
+      <dynamics damping="0.02" friction="0.0"/>
+    </joint>
+
+    <!-- 滚子接触传感器：**接地确实发生在滚子上**（轮毂半径 0.030 < 滚子分布半径 0.038，
+         所以轮毂永远碰不到地面）。每轮取 0/2/4/6 四个相隔 90° 的滚子做见证者：
+         轮子转过 90° 之内必有一个见证滚子经过最低点，任意一个用例都能采到接触。
+         只给这四个滚子挂传感器（其余 4 个不挂）是为了少 16 路接触查询的仿真开销。 -->
+    <xacro:omni_roller wheel="${name}" i="0"/>
+    <xacro:omni_roller wheel="${name}" i="1"/>
+    <xacro:omni_roller wheel="${name}" i="2"/>
+    <xacro:omni_roller wheel="${name}" i="3"/>
+    <xacro:omni_roller wheel="${name}" i="4"/>
+    <xacro:omni_roller wheel="${name}" i="5"/>
+    <xacro:omni_roller wheel="${name}" i="6"/>
+    <xacro:omni_roller wheel="${name}" i="7"/>
+
+    <!-- 接地见证只给前轮 4 个相隔 90° 的滚子：轮子转过 90° 之内必有一个见证滚子经过最低点，
+         静止时也至少有一个压在最低点附近。其余三轮不挂，纯粹为了少 12 路 1.7 kHz 的接触流量。 -->
+    <xacro:if value="${name == 'front'}">
+      <xacro:omni_roller_contact wheel="${name}" i="0"/>
+      <xacro:omni_roller_contact wheel="${name}" i="2"/>
+      <xacro:omni_roller_contact wheel="${name}" i="4"/>
+      <xacro:omni_roller_contact wheel="${name}" i="6"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:omni_wheel name="front" theta="0.0"/>
+  <xacro:omni_wheel name="left"  theta="${pi/2.0}"/>
+  <xacro:omni_wheel name="back"  theta="${pi}"/>
+  <xacro:omni_wheel name="right" theta="${3.0*pi/2.0}"/>
+
+  <!-- ros2_control：四轮速度指令 + 位置/速度反馈（四固定全向轮只有轮关节可驱动，滚子全被动） -->
+  <ros2_control name="OmniBaseSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="front_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="back_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find sentry_bringup)/config/omni_control.yaml</parameters>
+      <!-- 控制器跑在 controller_manager 里；把 omni 控制器自己的 ~/odom 重映射成 /odom，
+           让 odin1_sim_bridge 仍从 /odom + /gt_odom 算 map->odom（enable_odom_tf=false，TF 单发布者）。 -->
+      <ros>
+        <remapping>/omni_base_controller/odom:=/odom</remapping>
+      </ros>
+    </plugin>
+  </gazebo>
+</robot>

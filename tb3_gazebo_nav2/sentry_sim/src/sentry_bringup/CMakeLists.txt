@@ -11,6 +11,7 @@ install(PROGRAMS
   scripts/verify_s1a.py
   scripts/verify_s1b.py
   scripts/safety_scan_relay.py
+  scripts/omni_cmd_adapter.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

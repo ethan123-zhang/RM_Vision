@@ -1,0 +1,657 @@
+{
+ "world": "rmul2027_3v3",
+ "model": "sentry",
+ "cases": {
+  "forward": {
+   "case": "forward",
+   "command": {
+    "vx": 0.15,
+    "vy": 0.0,
+    "wz": 0.0,
+    "duration_s": 2.0
+   },
+   "start_pose": [
+    0.006204391831811999,
+    1.8651341194394546e-06,
+    4.241941809972558e-07
+   ],
+   "end_pose": [
+    0.37390039708844797,
+    0.0009220563756761762,
+    0.00043453877616033126
+   ],
+   "displacement": {
+    "dx_body": 0.36769600564694266,
+    "dy_body": 0.0009200352670508483,
+    "dist": 0.36769715668415104,
+    "dyaw": 0.00043411458197928354
+   },
+   "direction": {
+    "command_deg": 0.0,
+    "actual_deg": 0.1433630689070208,
+    "error_deg": 0.14336306890702913
+   },
+   "spin_center_drift_m": null,
+   "stop_time_s": null,
+   "wheel_stop_time_s": null,
+   "wheel_speed_expected_geometric": {
+    "front": 0.0,
+    "left": -0.15,
+    "back": -1.8369701987210297e-17,
+    "right": 0.15
+   },
+   "wheel_speed_expected_urdf": {
+    "front": -0.0,
+    "left": 0.15,
+    "back": 1.8369701987210297e-17,
+    "right": -0.15
+   },
+   "wheel_speed_measured": {
+    "front": -7.609901597760428e-12,
+    "left": 0.1372499999956804,
+    "back": 1.885117617561605e-11,
+    "right": -0.13724999999302626
+   },
+   "joint_travel_rad": {
+    "front_wheel_joint": -3.0439606391041707e-10,
+    "left_wheel_joint": 5.489999999827216,
+    "back_wheel_joint": 7.540470470246419e-10,
+    "right_wheel_joint": -5.48999999972105
+   },
+   "motion_contacts": {
+    "front_roller_0": false,
+    "front_roller_2": false,
+    "front_roller_4": false,
+    "front_roller_6": false
+   },
+   "cmd_count_during": 57,
+   "cmd_last": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sample_count": 91
+  },
+  "strafe_left": {
+   "case": "strafe_left",
+   "command": {
+    "vx": 0.0,
+    "vy": 0.15,
+    "wz": 0.0,
+    "duration_s": 2.0
+   },
+   "start_pose": [
+    0.004880196021905558,
+    2.16813636016871e-06,
+    4.1134220401902365e-07
+   ],
+   "end_pose": [
+    0.007044108020383651,
+    0.2773272969128379,
+    -0.00037553781434989097
+   ],
+   "displacement": {
+    "dx_body": 0.0021640260740076107,
+    "dy_body": 0.27732512788634595,
+    "dist": 0.2773335709322388,
+    "dyaw": -0.000375949156553812
+   },
+   "direction": {
+    "command_deg": 90.0,
+    "actual_deg": 89.55291810282111,
+    "error_deg": 0.447081897178887
+   },
+   "spin_center_drift_m": null,
+   "stop_time_s": null,
+   "wheel_stop_time_s": null,
+   "wheel_speed_expected_geometric": {
+    "front": 0.15,
+    "left": 9.184850993605149e-18,
+    "back": -0.15,
+    "right": -2.7554552980815445e-17
+   },
+   "wheel_speed_expected_urdf": {
+    "front": -0.15,
+    "left": -9.184850993605149e-18,
+    "back": 0.15,
+    "right": 2.7554552980815445e-17
+   },
+   "wheel_speed_measured": {
+    "front": -0.1357499999881591,
+    "left": -1.0765788260869159e-11,
+    "back": 0.13574999999433587,
+    "right": 1.5422063626147065e-11
+   },
+   "joint_travel_rad": {
+    "front_wheel_joint": -5.4299999995263635,
+    "left_wheel_joint": -4.306315304347663e-10,
+    "back_wheel_joint": 5.429999999773434,
+    "right_wheel_joint": 6.168825450458826e-10
+   },
+   "motion_contacts": {
+    "front_roller_0": true,
+    "front_roller_2": true,
+    "front_roller_4": true,
+    "front_roller_6": true
+   },
+   "cmd_count_during": 57,
+   "cmd_last": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sample_count": 91
+  },
+  "strafe_right": {
+   "case": "strafe_right",
+   "command": {
+    "vx": 0.0,
+    "vy": -0.15,
+    "wz": 0.0,
+    "duration_s": 2.0
+   },
+   "start_pose": [
+    7.876236668032599e-08,
+    -4.436930037168165e-06,
+    3.7276856175240475e-07
+   ],
+   "end_pose": [
+    0.0035337612229163376,
+    -0.31189419371445665,
+    0.0005393876468094219
+   ],
+   "displacement": {
+    "dx_body": 0.0035335661978533497,
+    "dy_body": -0.31188975810164354,
+    "dist": 0.3119097742918236,
+    "dyaw": 0.0005390148782478121
+   },
+   "direction": {
+    "command_deg": -90.0,
+    "actual_deg": -89.3508931833665,
+    "error_deg": 0.6491068166335073
+   },
+   "spin_center_drift_m": null,
+   "stop_time_s": null,
+   "wheel_stop_time_s": null,
+   "wheel_speed_expected_geometric": {
+    "front": -0.15,
+    "left": -9.184850993605149e-18,
+    "back": 0.15,
+    "right": 2.7554552980815445e-17
+   },
+   "wheel_speed_expected_urdf": {
+    "front": 0.15,
+    "left": 9.184850993605149e-18,
+    "back": -0.15,
+    "right": -2.7554552980815445e-17
+   },
+   "wheel_speed_measured": {
+    "front": 0.13199999999596623,
+    "left": -2.2539303756730078e-11,
+    "back": -0.13199999999358183,
+    "right": 3.447597762828991e-11
+   },
+   "joint_travel_rad": {
+    "front_wheel_joint": 5.279999999838649,
+    "left_wheel_joint": -9.015721502692031e-10,
+    "back_wheel_joint": -5.279999999743273,
+    "right_wheel_joint": 1.3790391051315964e-09
+   },
+   "motion_contacts": {
+    "front_roller_0": true,
+    "front_roller_2": false,
+    "front_roller_4": true,
+    "front_roller_6": true
+   },
+   "cmd_count_during": 57,
+   "cmd_last": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sample_count": 88
+  },
+  "diagonal": {
+   "case": "diagonal",
+   "command": {
+    "vx": 0.106,
+    "vy": 0.106,
+    "wz": 0.0,
+    "duration_s": 2.0
+   },
+   "start_pose": [
+    -0.00010258632615748986,
+    -3.449701634103551e-06,
+    -1.8034678477101992e-05
+   ],
+   "end_pose": [
+    0.20619461967547434,
+    0.19396972569001783,
+    0.001346351334755439
+   ],
+   "displacement": {
+    "dx_body": 0.20629370772423158,
+    "dy_body": 0.19397689586388783,
+    "dist": 0.28316802428169796,
+    "dyaw": 0.0013643860132326324
+   },
+   "direction": {
+    "command_deg": 45.0,
+    "actual_deg": 43.23749553037737,
+    "error_deg": 1.762504469622634
+   },
+   "spin_center_drift_m": null,
+   "stop_time_s": null,
+   "wheel_stop_time_s": null,
+   "wheel_speed_expected_geometric": {
+    "front": 0.106,
+    "left": -0.106,
+    "back": -0.10600000000000001,
+    "right": 0.10599999999999998
+   },
+   "wheel_speed_expected_urdf": {
+    "front": -0.106,
+    "left": 0.106,
+    "back": 0.10600000000000001,
+    "right": -0.10599999999999998
+   },
+   "wheel_speed_measured": {
+    "front": -0.09646000001139252,
+    "left": 0.0964599999984209,
+    "back": 0.0964600000130738,
+    "right": -0.0964599999921294
+   },
+   "joint_travel_rad": {
+    "front_wheel_joint": -3.8584000004557004,
+    "left_wheel_joint": 3.858399999936836,
+    "back_wheel_joint": 3.8584000005229515,
+    "right_wheel_joint": -3.858399999685176
+   },
+   "motion_contacts": {
+    "front_roller_0": true,
+    "front_roller_2": false,
+    "front_roller_4": true,
+    "front_roller_6": true
+   },
+   "cmd_count_during": 57,
+   "cmd_last": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sample_count": 91
+  },
+  "spin_ccw": {
+   "case": "spin_ccw",
+   "command": {
+    "vx": 0.0,
+    "vy": 0.0,
+    "wz": 0.5,
+    "duration_s": 2.0
+   },
+   "start_pose": [
+    4.444346277649096e-06,
+    9.596401594024328e-05,
+    2.1283464910769722e-05
+   ],
+   "end_pose": [
+    -0.00536229551121054,
+    -0.002988070510165177,
+    0.93765942237056
+   ],
+   "displacement": {
+    "dx_body": -0.0053668054952132754,
+    "dy_body": -0.0030839203025874746,
+    "dist": 0.0061897629725347824,
+    "dyaw": 0.9376381389056494
+   },
+   "direction": {
+    "command_deg": null,
+    "actual_deg": null,
+    "error_deg": null
+   },
+   "spin_center_drift_m": 0.006361924191356024,
+   "stop_time_s": null,
+   "wheel_stop_time_s": null,
+   "wheel_speed_expected_geometric": {
+    "front": 0.1,
+    "left": 0.1,
+    "back": 0.1,
+    "right": 0.1
+   },
+   "wheel_speed_expected_urdf": {
+    "front": -0.1,
+    "left": -0.1,
+    "back": -0.1,
+    "right": -0.1
+   },
+   "wheel_speed_measured": {
+    "front": -0.09100000000230749,
+    "left": -0.09099999997394903,
+    "back": -0.09099999998851144,
+    "right": -0.09100000001356899
+   },
+   "joint_travel_rad": {
+    "front_wheel_joint": -3.640000000092299,
+    "left_wheel_joint": -3.6399999989579612,
+    "back_wheel_joint": -3.639999999540457,
+    "right_wheel_joint": -3.6400000005427593
+   },
+   "motion_contacts": {
+    "front_roller_0": true,
+    "front_roller_2": true,
+    "front_roller_4": true,
+    "front_roller_6": false
+   },
+   "cmd_count_during": 58,
+   "cmd_last": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sample_count": 91
+  },
+  "spin_cw": {
+   "case": "spin_cw",
+   "command": {
+    "vx": 0.0,
+    "vy": 0.0,
+    "wz": -0.5,
+    "duration_s": 2.0
+   },
+   "start_pose": [
+    -8.788460660904696e-07,
+    1.1100319656072561e-06,
+    -4.268696581990907e-08
+   ],
+   "end_pose": [
+    -0.004535310538861489,
+    -0.003229139660580065,
+    -0.9283211412551235
+   ],
+   "displacement": {
+    "dx_body": -0.004534431554905836,
+    "dy_body": -0.0032302498861067996,
+    "dist": 0.005567367766980977,
+    "dyaw": -0.9283210985681576
+   },
+   "direction": {
+    "command_deg": null,
+    "actual_deg": null,
+    "error_deg": null
+   },
+   "spin_center_drift_m": 0.0056414831302331134,
+   "stop_time_s": null,
+   "wheel_stop_time_s": null,
+   "wheel_speed_expected_geometric": {
+    "front": -0.1,
+    "left": -0.1,
+    "back": -0.1,
+    "right": -0.1
+   },
+   "wheel_speed_expected_urdf": {
+    "front": 0.1,
+    "left": 0.1,
+    "back": 0.1,
+    "right": 0.1
+   },
+   "wheel_speed_measured": {
+    "front": 0.08999999997311531,
+    "left": 0.09000000000273314,
+    "back": 0.09000000001912373,
+    "right": 0.08999999998710867
+   },
+   "joint_travel_rad": {
+    "front_wheel_joint": 3.599999998924612,
+    "left_wheel_joint": 3.6000000001093255,
+    "back_wheel_joint": 3.6000000007649486,
+    "right_wheel_joint": 3.5999999994843463
+   },
+   "motion_contacts": {
+    "front_roller_0": true,
+    "front_roller_2": true,
+    "front_roller_4": true,
+    "front_roller_6": false
+   },
+   "cmd_count_during": 58,
+   "cmd_last": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sample_count": 90
+  },
+  "timeout_stop": {
+   "case": "timeout_stop",
+   "command": {
+    "vx": 0.15,
+    "vy": 0.0,
+    "wz": 0.0,
+    "duration_s": 1.5
+   },
+   "start_pose": [
+    5.165001327735069e-06,
+    0.00011070900582237542,
+    2.1081203908749928e-05
+   ],
+   "end_pose": [
+    0.2496523319377798,
+    -0.0019538020576563,
+    0.0007502421581176266
+   ],
+   "displacement": {
+    "dx_body": 0.24964712335859962,
+    "dy_body": -0.0020697739258509623,
+    "dist": 0.24965570325015207,
+    "dyaw": 0.0007291609542088295
+   },
+   "direction": {
+    "command_deg": 0.0,
+    "actual_deg": -0.4750168631750699,
+    "error_deg": 0.4750168631750688
+   },
+   "spin_center_drift_m": null,
+   "stop_time_s": 0.5038414001464844,
+   "wheel_stop_time_s": 0.301699161529541,
+   "wheel_speed_expected_geometric": {
+    "front": 0.0,
+    "left": -0.15,
+    "back": -1.8369701987210297e-17,
+    "right": 0.15
+   },
+   "wheel_speed_expected_urdf": {
+    "front": -0.0,
+    "left": 0.15,
+    "back": 1.8369701987210297e-17,
+    "right": -0.15
+   },
+   "wheel_speed_measured": {
+    "front": -1.7216687335045814e-11,
+    "left": 0.16199999998216963,
+    "back": 1.3333364042485605e-11,
+    "right": -0.16199999999380843
+   },
+   "joint_travel_rad": {
+    "front_wheel_joint": -5.165006200513744e-10,
+    "left_wheel_joint": 4.859999999465089,
+    "back_wheel_joint": 4.000009212745681e-10,
+    "right_wheel_joint": -4.859999999814253
+   },
+   "motion_contacts": {
+    "front_roller_0": true,
+    "front_roller_2": false,
+    "front_roller_4": false,
+    "front_roller_6": false
+   },
+   "cmd_count_during": 38,
+   "cmd_last": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sample_count": 24
+  }
+ },
+ "checks": [
+  {
+   "check": "forward 方向偏差 ≤12°",
+   "pass": true,
+   "detail": "0.14°（实测 0.368 m）"
+  },
+  {
+   "check": "strafe_left 方向偏差 ≤12°",
+   "pass": true,
+   "detail": "0.45°（实测 0.277 m）"
+  },
+  {
+   "check": "strafe_right 方向偏差 ≤12°",
+   "pass": true,
+   "detail": "0.65°（实测 0.312 m）"
+  },
+  {
+   "check": "diagonal 方向偏差 ≤12°",
+   "pass": true,
+   "detail": "1.76°（实测 0.283 m）"
+  },
+  {
+   "check": "spin_ccw 旋转中心漂移 ≤0.10 m/360°",
+   "pass": true,
+   "detail": "0.0426 m/360°（转角 0.938 rad，位移 0.006 m）"
+  },
+  {
+   "check": "spin_cw 旋转中心漂移 ≤0.10 m/360°",
+   "pass": true,
+   "detail": "0.0382 m/360°（转角 -0.928 rad，位移 0.006 m）"
+  },
+  {
+   "check": "timeout_stop 轮子停转 ≤1.0 s",
+   "pass": true,
+   "detail": "轮子 0.302 s 停转；车体 0.504 s 才静止（gz 速度接口不构成刚体刹车，滑行属已知仿真保真度项）"
+  },
+  {
+   "check": "四个驱动关节都在推动底盘",
+   "pass": true,
+   "detail": "动过的: ['back_wheel_joint', 'front_wheel_joint', 'left_wheel_joint', 'right_wheel_joint']（每个关节角位移 > 0.05 rad）"
+  },
+  {
+   "check": "Gazebo 轮-地接触（滚子接地，静止或运动中抓到）",
+   "pass": true,
+   "detail": "静止 {'front_roller_0': False, 'front_roller_2': False, 'front_roller_4': False, 'front_roller_6': False}；运动 {'front_roller_0': True, 'front_roller_2': True, 'front_roller_4': True, 'front_roller_6': True}"
+  },
+  {
+   "check": "车体保险杠未接地/未撞",
+   "pass": true,
+   "detail": "保险杠接触: {'bumper': False}"
+  },
+  {
+   "check": "forward 四轮轮速与指令一致",
+   "pass": true,
+   "detail": {
+    "front": -0.0,
+    "left": 0.137,
+    "back": 0.0,
+    "right": -0.137
+   }
+  },
+  {
+   "check": "strafe_left 四轮轮速与指令一致",
+   "pass": true,
+   "detail": {
+    "front": -0.136,
+    "left": -0.0,
+    "back": 0.136,
+    "right": 0.0
+   }
+  },
+  {
+   "check": "strafe_right 四轮轮速与指令一致",
+   "pass": true,
+   "detail": {
+    "front": 0.132,
+    "left": -0.0,
+    "back": -0.132,
+    "right": 0.0
+   }
+  },
+  {
+   "check": "diagonal 四轮轮速与指令一致",
+   "pass": true,
+   "detail": {
+    "front": -0.096,
+    "left": 0.096,
+    "back": 0.096,
+    "right": -0.096
+   }
+  },
+  {
+   "check": "spin_ccw 四轮轮速与指令一致",
+   "pass": true,
+   "detail": {
+    "front": -0.091,
+    "left": -0.091,
+    "back": -0.091,
+    "right": -0.091
+   }
+  },
+  {
+   "check": "spin_cw 四轮轮速与指令一致",
+   "pass": true,
+   "detail": {
+    "front": 0.09,
+    "left": 0.09,
+    "back": 0.09,
+    "right": 0.09
+   }
+  },
+  {
+   "check": "纯自转四轮同号（同向转动）",
+   "pass": true,
+   "detail": {
+    "front": -0.091,
+    "left": -0.091,
+    "back": -0.091,
+    "right": -0.091
+   }
+  }
+ ],
+ "preflight": {
+  "smoke_joint_travel_rad": {
+   "front_wheel_joint": -5.703082450736474e-11,
+   "left_wheel_joint": 1.6499999998518877,
+   "back_wheel_joint": 1.6522117007866655e-10,
+   "right_wheel_joint": -1.6499999998499923
+  },
+  "rest_contacts": {
+   "front_roller_0": false,
+   "front_roller_2": false,
+   "front_roller_4": false,
+   "front_roller_6": false
+  },
+  "bumper_contacts": {
+   "bumper": false
+  }
+ },
+ "contact_evidence": {
+  "rest": {
+   "front_roller_0": false,
+   "front_roller_2": false,
+   "front_roller_4": false,
+   "front_roller_6": false
+  },
+  "motion": {
+   "front_roller_0": true,
+   "front_roller_2": true,
+   "front_roller_4": true,
+   "front_roller_6": true
+  },
+  "bumper": {
+   "bumper": false
+  }
+ },
+ "rtf": 1.0,
+ "summary": {
+  "passed": 17,
+  "total": 17
+ }
+}

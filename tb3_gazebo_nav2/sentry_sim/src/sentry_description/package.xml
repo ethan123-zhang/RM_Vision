@@ -11,6 +11,9 @@
 
   <exec_depend>xacro</exec_depend>
   <exec_depend>livox_gz_sim</exec_depend>
+  <!-- 任务 1.3/1.4: omni_base.xacro 里声明 ros2_control 硬件与 gz_ros2_control 插件 -->
+  <exec_depend>ros2_control</exec_depend>
+  <exec_depend>gz_ros2_control</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

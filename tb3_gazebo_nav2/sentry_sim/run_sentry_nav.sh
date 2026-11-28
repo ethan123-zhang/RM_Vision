@@ -11,7 +11,10 @@ WS="${HOME}/sentry_ws"
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-45}"
 LOG="${SENTRY_NAV_LOG:-/tmp/sentry_nav/nav.log}"
 
-PATTERN='gz sim|gz-sim-server|ros2 launch sentry|parameter_bridge|ros_gz_sim|odin1_sim_bridge|pointcloud_to_laserscan|robot_state_publisher|safety_scan_relay|map_click\.py|nav2_|map_server|controller_server|planner_server|bt_navigator|behavior_server|smoother_server|waypoint_follower|velocity_smoother|collision_monitor|route_server|docking_server|lifecycle_manager'
+# 注意（2026-11-28，任务 1）：新增脚本一定要加进 PATTERN。漏掉 omni_cmd_adapter 时
+# 每次重启都留一个孤儿适配器（实测四代同堂），孤儿会继续订阅 /cmd_vel 并往控制器发指令，
+# 症状是"停发指令后底盘还在走"，非常像控制器超时失效。
+PATTERN='gz sim|gz-sim-server|ros2 launch sentry|parameter_bridge|ros_gz_sim|odin1_sim_bridge|pointcloud_to_laserscan|robot_state_publisher|safety_scan_relay|omni_cmd_adapter\.py|controller_manager|spawner|map_click\.py|nav2_|map_server|controller_server|planner_server|bt_navigator|behavior_server|smoother_server|waypoint_follower|velocity_smoother|collision_monitor|route_server|docking_server|lifecycle_manager'
 
 domain_pids() {
   local p d

@@ -11,6 +11,10 @@
        所以默认不开，检测时才 camera:=true。 -->
   <xacro:arg name="camera" default="false"/>
 
+  <!-- 任务 1.3：底盘分支。mecanum = 原麦轮（默认，旧入口行为不变）；omni = 圆形四固定全向轮 -->
+  <xacro:arg name="drive_model" default="mecanum"/>
+  <xacro:property name="drive_model" value="$(arg drive_model)"/>
+
   <xacro:property name="base_x" value="0.50"/>
   <xacro:property name="base_y" value="0.50"/>
   <xacro:property name="base_z_size" value="0.12"/>
@@ -36,6 +40,8 @@
   <!-- base_link centre above ground: chassis bottom 0.03 m, wheel centre 0.075 m -->
   <xacro:property name="base_height" value="0.09"/>
 
+  <xacro:if value="${drive_model == 'mecanum'}">
+  <!-- ===== 旧麦轮底盘（默认分支）===== -->
   <link name="base_footprint"/>
 
   <joint name="base_footprint_joint" type="fixed">
@@ -156,6 +162,14 @@
   <xacro:mecanum_wheel name="front_right" x="${ wheelbase/2.0}" y="${-wheel_sep/2.0}" mirror="-1"/>
   <xacro:mecanum_wheel name="back_left"   x="${-wheelbase/2.0}" y="${ wheel_sep/2.0}" mirror="-1"/>
   <xacro:mecanum_wheel name="back_right"  x="${-wheelbase/2.0}" y="${-wheel_sep/2.0}" mirror="1"/>
+</xacro:if>
+
+<!-- ===== 任务 1.3：圆形四固定全向轮底盘 =====
+     base_footprint / base_link / 四轮 + 被动滚子 / 轮-地接触传感器 / ros2_control / gz 插件
+     都在 omni_base.xacro 里，取值依据见 docs/handoffs/2026-11-28-omni-base-geometry.md -->
+<xacro:unless value="${drive_model == 'mecanum'}">
+  <xacro:include filename="omni_base.xacro"/>
+</xacro:unless>
 
   <xacro:mid360 parent="base_link" name="livox"
                 slices="$(arg lidar_slices)"
@@ -239,35 +253,40 @@
   </xacro:if>
 
   <gazebo>
-    <plugin filename="gz-sim-mecanum-drive-system" name="gz::sim::systems::MecanumDrive">
-      <front_left_joint>front_left_wheel_joint</front_left_joint>
-      <front_right_joint>front_right_wheel_joint</front_right_joint>
-      <back_left_joint>back_left_wheel_joint</back_left_joint>
-      <back_right_joint>back_right_wheel_joint</back_right_joint>
-      <wheel_separation>${wheel_sep}</wheel_separation>
-      <wheelbase>${wheelbase}</wheelbase>
-      <wheel_radius>${wheel_r}</wheel_radius>
-      <max_velocity>1.2</max_velocity>
-      <max_acceleration>2.5</max_acceleration>
-      <!-- no max_jerk: gz SpeedLimiter with a jerk limit overshoots through zero on stop -->
-      <topic>/cmd_vel</topic>
-      <odom_topic>/mecanum_odom</odom_topic>
-      <odom_publish_frequency>50</odom_publish_frequency>
-    </plugin>
+    <xacro:if value="${drive_model == 'mecanum'}">
+      <plugin filename="gz-sim-mecanum-drive-system" name="gz::sim::systems::MecanumDrive">
+        <front_left_joint>front_left_wheel_joint</front_left_joint>
+        <front_right_joint>front_right_wheel_joint</front_right_joint>
+        <back_left_joint>back_left_wheel_joint</back_left_joint>
+        <back_right_joint>back_right_wheel_joint</back_right_joint>
+        <wheel_separation>${wheel_sep}</wheel_separation>
+        <wheelbase>${wheelbase}</wheelbase>
+        <wheel_radius>${wheel_r}</wheel_radius>
+        <max_velocity>1.2</max_velocity>
+        <max_acceleration>2.5</max_acceleration>
+        <!-- no max_jerk: gz SpeedLimiter with a jerk limit overshoots through zero on stop -->
+        <topic>/cmd_vel</topic>
+        <odom_topic>/mecanum_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+      </plugin>
 
-    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
-      <odometry_frame>odom</odometry_frame>
-      <robot_base_frame>base_footprint</robot_base_frame>
-      <odom_topic>/odom</odom_topic>
-      <odom_publish_frequency>50</odom_publish_frequency>
-      <dimensions>3</dimensions>
-    </plugin>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odometry_frame>odom</odometry_frame>
+        <robot_base_frame>base_footprint</robot_base_frame>
+        <odom_topic>/odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+      </plugin>
+    </xacro:if>
+    <!-- omni 分支不要 gz 侧 /odom：里程计由 omni_wheel_drive_controller 用关节反馈发布并重映射到 /odom，
+         故上面两个插件只在 mecanum 分支出现。 -->
 
     <!-- S1b: second odometry publisher = ground truth in the map frame.
          For this field the gz world frame and the map frame coincide, so the
          model pose is map_T_base. odin1_sim_bridge needs both this and /odom
          to build map -> odom. The plugin reports the model pose relative to
-         the world origin (verified: spawn_x:=1.0 -> x = 1.0). -->
+         the world origin (verified: spawn_x:=1.0 -> x = 1.0).
+         两种底盘都要：omni 分支的 /odom 来自控制器，真值仍从这里取。 -->
     <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
       <odometry_frame>map</odometry_frame>
       <robot_base_frame>base_footprint</robot_base_frame>
