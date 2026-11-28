@@ -5,13 +5,14 @@
 ## 1. 当前状态
 
 - 现在做什么、卡在哪、下一步：[PROGRESS.md](PROGRESS.md)（顶部区块，最新的在最前）。
-- 最近一次交接：[docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md](docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md)（任务 3 双车生成/开赛信号/中央驻留：clear 4/4 PASS、3 项注入用例、18 条离线用例；遗留：yield/blocked 场景需任务 6 重设计占位）。
-- 上一轮：[docs/handoffs/2026-11-28-two-car-session-closeout.md](docs/handoffs/2026-11-28-two-car-session-closeout.md)（任务 0–2 收尾与任务 3 进入点）。
+- 最近一次交接：[docs/handoffs/2026-11-28-two-car-task4-spin.md](docs/handoffs/2026-11-28-two-car-task4-spin.md)（任务 4 小陀螺与近障碍退出：spin_track/scan_loss/clear 全绿，SpinRateCritic + spin_permit + 静态地图直发；遗留：交会时刻与 TF 失效注入留任务 6）。
+- 上一轮：[docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md](docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md)（任务 3 双车生成/开赛信号/中央驻留）。
 
 ## 2. 交接记录（docs/handoffs/）
 
 按会话追加，新文件优先于旧文件：
 
+- [2026-11-28 任务 4：小陀螺与近障碍退出](docs/handoffs/2026-11-28-two-car-task4-spin.md)
 - [2026-11-28 任务 3：双车生成、开赛信号与中央驻留](docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md)
 - [2026-11-28 会话收尾：任务 0–2 与任务 3 进入点](docs/handoffs/2026-11-28-two-car-session-closeout.md) / [任务 2](docs/handoffs/2026-11-28-two-car-task2-zones-and-map.md) / [任务 1](docs/handoffs/2026-11-28-two-car-task1-omni-base.md)
 - [2026-11-26 哨兵仿真：footprint 0.62 收口 + 幽灵障碍根因 + 动力学敌车 + 比赛要素（相机/装甲板/让行）](docs/handoffs/2026-11-26-sentry-footprint-dynamics-competition.md)

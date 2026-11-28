@@ -1,13 +1,35 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-11-28 晚（RMUL 2027 双车全向哨兵计划：**任务 0 基线 + 任务 1 圆形四固定全向轮底盘 +
-> 任务 2 区域与限制图 + 任务 3 双车生成/开赛信号/中央驻留完成**；
-> 4 个提交 `cc4203d`/`fba1953`/`d727cd3`/`0b01f6d` **仅本地、未推送**（校园网禁代理）；
-> **下次会话从任务 4（小陀螺）开始**。遗留：参考 CAD 忠实度未验收、车体低阻滑行、
-> 区域侧别/中央区尺寸是约定值、yield/blocked 场景需任务 6 重设计占位方式）
+> 最后更新：2026-11-28 深夜（RMUL 2027 双车全向哨兵计划：**任务 0–4 完成**（基线、全向轮底盘、区域/限制图、
+> 双车开赛与中央驻留、小陀螺与断流停机）；
+> 提交 `cc4203d`/`fba1953`/`d727cd3`/`0b01f6d`/本轮任务 4 **仅本地、未推送**（校园网禁代理）；
+> **下次会话从任务 5（观测云台）开始**。遗留：参考 CAD 忠实度未验收、车体低阻滑行、
+> 区域侧别/中央区尺寸是约定值、`yield`/`blocked` 与 cross/head_on 交会时刻需任务 6 调参、
+> TF 失效注入未做）
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
+
+> **🆕 2026-11-28 深夜 任务 4（小陀螺与近障碍退出）**：交接
+> [2026-11-28-two-car-task4-spin.md](docs/handoffs/2026-11-28-two-car-task4-spin.md)。
+> - **新增**：`src/spin_rate_critic.cpp` + `spin_critics.xml` + `include/.../spin_rate_critic_core.hpp`
+>   （`mppi::critics::SpinRateCritic`，订阅 `/sentry/spin_request`，请求未收到/为零/过期时不加代价）、
+>   `scripts/spin_permit.py`（`/scan_safety` 动态簇 + 六条安全门 → 唯一发布 `/sentry/spin_request`，
+>   并负责 scan_loss 断流注入）、`scripts/static_map_publisher.py`（限制图直发 `/map`，绕开
+>   map_server 生命周期）、`bt/sentry_two_car_navigate.xml`（5 Hz 重规划、去掉自主动作恢复）、
+>   `tools/inject_adapter_loss.py`（控制器链断流注入）、`test/test_spin_rate_critic.cpp`（gtest 11 条）。
+> - **验收**：`spin_track` **PASS** —— 转+平移重叠 **27.60 s**、累计转角 **3.54 圈**、
+>   横向偏差 **0.091 m**、接触 0；`scan_loss` **PASS** —— 断流后速度指令 0.20 s 归零、
+>   轮子 0.22 s 停转、旋转请求 0 次重放、任务层进 `SAFE_STOP`；`clear` 回归 **2/2 PASS**。
+>   cross 场景冒烟：动态簇 60–70 点/1.23–1.69 m → 许可 0.8 rad/s → 近目标撤销。
+> - **踩到并修掉**：`extra_nav_params` 没挂到 `collision_monitor`/`velocity_smoother`（source_timeout
+>   停在 1.0 s、速度上限漏挂）；`map_server`+lifecycle 本机约一半启动丢 `change_state` 响应 →
+>   双车改静态地图直发（PGM 三分类**不能漏 `255-v`**）；停车判据分三层（指令/轮子/车体滑行）；
+>   验收脚本必须 `use_sim_time=true`（否则无戳消息用墙钟变成 1.79e9）；起栈前要等旧 action 从图里消失。
+> - **口径变更**：`collision_monitor.source_timeout` 0.35 → **0.25 s**（0.35 s 时"断流→停转"偶发 1.05 s）；
+>   双车 BT 不再自转/倒车恢复（移动恢复交给任务层 YIELD）。
+> - **下一步**：**任务 5（观测云台）**：`scripts/observation_gimbal.py` + 云台关节进 URDF/控制器 +
+>   相机方向保持验收。任务 6 再调 cross/head_on/yield/blocked 交会时刻与 TF 失效注入。
 
 > **🆕 2026-11-28 晚 任务 3（双车生成、开赛与中央驻留，提交 `0b01f6d`）**：交接
 > [2026-11-28-two-car-task3-match-and-hold.md](docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md)。
