@@ -15,6 +15,7 @@
 import collections
 import hashlib
 import importlib.util
+import math
 import os
 
 import numpy as np
@@ -27,6 +28,8 @@ CONFIG_PATH = os.path.join(SRC, 'sentry_bringup', 'config', 'two_car.yaml')
 TOOL_PATH = os.path.join(REPO, 'tb3_gazebo_nav2', 'sentry_sim', 'tools', 'build_two_car_map.py')
 
 FOOTPRINT_RADIUS = 0.325
+# 对方场景车外廓（scenario_car/model.sdf）：0.44 x 0.36 车体 -> 外接半径 0.284 m
+ENEMY_CIRCUMSCRIBED = math.hypot(0.22, 0.18)
 OCCUPIED = 0
 FREE = 254
 
@@ -192,3 +195,96 @@ def test_center_zone_not_overlapping_keepout(config, tool):
         assert not tool.point_in_polygon(spec['polygon'][0][0], spec['polygon'][0][1],
                                          config['zones']['center']['polygon'])
     assert xs.shape == ys.shape
+
+
+# ---------------------------------------------------------------------------
+# 任务 3.1：对方脚本路线的离线验证
+# ---------------------------------------------------------------------------
+
+# 我方的实测地面路线（任务 2 的 BFS 复核结果：北侧通道 → 中央走廊）；clear 场景要求不交会
+SENTRY_ROUTE = [(-5.09, -2.09), (-5.09, 0.91), (-5.01, 1.34), (-1.51, 1.34),
+                (-1.16, 0.69), (0.01, 0.01)]
+CLEAR_MIN_SEPARATION_M = 2.0
+
+
+def _segment_samples(points, step=0.05):
+    for a, b in zip(points, points[1:]):
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        steps = max(1, int(math.ceil(length / step)))
+        for k in range(steps + 1):
+            t = float(k) / steps
+            yield (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+
+
+def _polyline_distance(samples, other_polyline):
+    """samples（采样点）到另一条折线的最小距离。"""
+    best = float('inf')
+    for x, y in samples:
+        for a, b in zip(other_polyline, other_polyline[1:]):
+            best = min(best, _point_segment_distance(x, y, a[0], a[1], b[0], b[1]))
+    return best
+
+
+def _point_segment_distance(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    length_sq = dx * dx + dy * dy
+    if length_sq < 1e-12:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / length_sq))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def test_enemy_routes_are_ground_legal(restricted, config):
+    """每条对方路线都必须能按对方车外廓在地面走完（任务 3.1「离线验证过的地面路点」）。"""
+    pixels, origin, resolution, _ = restricted
+    forbidden = _dilate(pixels <= 100, ENEMY_CIRCUMSCRIBED / resolution)
+    limit = float(config['limits']['enemy_linear_velocity'])
+    routes = config.get('enemy_routes', {})
+    assert set(routes) >= {'clear'}, '任务 3.5 要用的 clear 路线缺失'
+    for name, spec in routes.items():
+        waypoints = [(float(p[0]), float(p[1])) for p in spec['waypoints']]
+        assert len(waypoints) >= 2, '路线 %s 少于两个路点' % name
+        assert float(spec.get('max_speed', limit)) <= limit + 1e-9, \
+            '路线 %s 的速度上限超过 limits.enemy_linear_velocity' % name
+        if 'hold_index' in spec:
+            assert 0 <= int(spec['hold_index']) < len(waypoints) - 1, \
+                '路线 %s 的 hold_index 必须是中间路点' % name
+        for x, y in waypoints:
+            row, col = _world_to_cell(x, y, pixels.shape, origin, resolution)
+            assert 0 <= row < pixels.shape[0] and 0 <= col < pixels.shape[1], \
+                '路线 %s 的路点 (%.2f, %.2f) 在地图外' % (name, x, y)
+            assert not forbidden[row, col], \
+                '路线 %s 的路点 (%.2f, %.2f) 对方车外廓放不下' % (name, x, y)
+        bad = []
+        for x, y in _segment_samples(waypoints):
+            row, col = _world_to_cell(x, y, pixels.shape, origin, resolution)
+            if not (0 <= row < pixels.shape[0] and 0 <= col < pixels.shape[1]):
+                bad.append((x, y))
+            elif forbidden[row, col]:
+                bad.append((round(x, 2), round(y, 2)))
+        assert not bad, '路线 %s 有 %d 个采样点落进障碍/贴墙: %s' % (name, len(bad), bad[:5])
+
+
+def test_clear_route_does_not_meet_sentry(config):
+    """clear 场景要求"不交会"：对方路线离我方实测路线的最小距离要留出余量。"""
+    spec = config['enemy_routes']['clear']
+    route = [(float(p[0]), float(p[1])) for p in spec['waypoints']]
+    separation = _polyline_distance(list(_segment_samples(route)), SENTRY_ROUTE)
+    assert separation >= CLEAR_MIN_SEPARATION_M, \
+        'clear 路线离我方路线只有 %.2f m（要求 ≥ %.1f m）' % (separation, CLEAR_MIN_SEPARATION_M)
+
+
+def test_scenario_params_are_complete(config):
+    """任务 3.2 的就绪/倒计时参数必须齐，且倒计时与驻留口径与计划一致。"""
+    scenario = config.get('scenario', {})
+    for key in ('match_topic', 'countdown_s', 'readiness_timeout_s', 'enemy_name',
+                'enemy_settle_s', 'enemy_route_timeout_s'):
+        assert key in scenario, 'scenario.%s 缺失（scenario_car.py 要用）' % key
+    assert scenario['enemy_name'] == 'enemy_robot'
+    assert abs(float(scenario['countdown_s']) - 3.0) < 1e-9
+    mission = config.get('mission', {})
+    assert abs(float(mission['dwell_seconds']) - 5.0) < 1e-9
+    assert abs(float(mission['dwell_max_linear']) - 0.05) < 1e-9
+    assert abs(float(mission['dwell_max_angular']) - 0.10) < 1e-9
+    assert int(mission['yield_retry_max']) == 3
+    assert abs(float(mission['yield_wait_timeout_s']) - 15.0) < 1e-9

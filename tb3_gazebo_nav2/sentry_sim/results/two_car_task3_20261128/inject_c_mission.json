@@ -1,0 +1,32 @@
+{
+ "states": [
+  {
+   "t_sim": 0.95,
+   "state": "WAIT_START"
+  },
+  {
+   "t_sim": 14.09,
+   "state": "GO_CENTER"
+  },
+  {
+   "t_sim": 45.49,
+   "state": "YIELD"
+  },
+  {
+   "t_sim": 60.6,
+   "state": "SAFE_STOP"
+  }
+ ],
+ "final_state": "SAFE_STOP",
+ "sentry_final": [
+  -0.20793430745145705,
+  1.5675829515200417,
+  -1.4385896392765316
+ ],
+ "distance_to_goal_m": 1.581,
+ "final_cmd_speed_m_s": 0.0,
+ "blocker_present": true,
+ "saw_yield": true,
+ "saw_safe_stop": true,
+ "pass": true
+}

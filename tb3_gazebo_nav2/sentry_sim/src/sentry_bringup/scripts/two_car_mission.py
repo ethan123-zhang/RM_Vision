@@ -1,0 +1,619 @@
+#!/usr/bin/env python3
+"""双车任务层：等开赛 → 去中央区 → 驻留 5 s →（堵路）等待/恢复 → 安全停车（计划 3.3/3.4）。
+
+状态机
+    WAIT_START  等 `/sim/match_started`（transient_local，所以本节点迟到也能拿到 true）
+    GO_CENTER   发一个 `/navigate_to_pose` 目标（中央区中心），按下面三条判据推进：
+                 · 驻留：车中心在 `zones.center` 多边形内，且平移 ≤0.05 m/s、角速度 ≤0.10 rad/s，
+                   持续 5.0 s **仿真时间** → HOLD_CENTER（中途超阈值立刻清零重计）
+                 · 堵路：安全层已限行（最终 /cmd_vel≈0 而上游 /cmd_vel_nav 仍要动）
+                   且 ≥2.0 s 没有有效推进；或 `ComputePathToPose` 确认规划失败 → YIELD
+                 · 到区时限 90 s 仿真时间，超时 → SAFE_STOP
+    YIELD       取消当前 action 并**确认取消完成**，停车等路通：用 `ComputePathToPose` 只规划
+                判前段是否恢复，恢复后**重发一次**目标。每局累计重试 ≤3 次；
+                单次等待 15 s 仿真时间仍无路 → SAFE_STOP
+    HOLD_CENTER 终止态：已完成 5.0 s 驻留
+    SAFE_STOP   终止态：停住不动（每局只能从 GO_CENTER/YIELD 进入）
+
+回执口径（计划 3.4）
+    * 每个目标只读一次结果 future；
+    * 回执按 **goal id** 过滤，旧目标的回执不会覆盖当前状态（`GoalTracker`，见
+      test/test_two_car_mission_logic.py 的滞后回执用例）；
+    * 取消后必须等到 cancel 回执才算"确认取消完成"，未确认前不重发目标。
+
+速度话题隔离：本节点**不发布**任何速度命令；它只发 action、任务状态与旋转请求。
+"""
+
+import collections
+import math
+import os
+import time
+import uuid
+
+# ---------------------------------------------------------------------------
+# 纯逻辑（不依赖 ROS，供离线用例直接 import）
+# ---------------------------------------------------------------------------
+
+
+def wrap_angle(angle):
+    return math.atan2(math.sin(angle), math.cos(angle))
+
+
+def point_in_polygon(x, y, polygon):
+    inside = False
+    n = len(polygon)
+    for i in range(n):
+        ax, ay = polygon[i]
+        bx, by = polygon[(i + 1) % n]
+        if (ay > y) != (by > y):
+            x_cross = (bx - ax) * (y - ay) / (by - ay) + ax
+            if x < x_cross:
+                inside = not inside
+    return inside
+
+
+class GoalTracker:
+    """goal id 记账：每个 goal 只消费一次回执，旧 goal 的回执一律丢弃。"""
+
+    def __init__(self):
+        self.current_id = None
+        self._consumed = set()
+
+    def start(self, goal_id):
+        self.current_id = str(goal_id)
+
+    def clear(self):
+        self.current_id = None
+
+    def is_current(self, goal_id):
+        return self.current_id is not None and str(goal_id) == self.current_id
+
+    def consume(self, goal_id):
+        """当前目标的第一次回执返回 True；重复回执或旧目标返回 False。"""
+        if not self.is_current(goal_id):
+            return False
+        if str(goal_id) in self._consumed:
+            return False
+        self._consumed.add(str(goal_id))
+        return True
+
+
+class DwellTracker:
+    """驻留计时：只在"区内 + 慢"的采样上累加，任一条件破坏立即清零。"""
+
+    def __init__(self, dwell_s, max_linear, max_angular):
+        self.dwell_s = float(dwell_s)
+        self.max_linear = float(max_linear)
+        self.max_angular = float(max_angular)
+        self.accumulated = 0.0
+        self.inside = False
+        self.linear = 0.0
+        self.angular = 0.0
+
+    def update(self, dt_s, inside, linear, angular):
+        self.inside = bool(inside)
+        self.linear = float(linear)
+        self.angular = float(angular)
+        ok = (inside and abs(linear) <= self.max_linear
+              and abs(angular) <= self.max_angular)
+        if ok:
+            self.accumulated += max(0.0, float(dt_s))
+        else:
+            self.accumulated = 0.0
+        # 0.1 s 累加 50 次在浮点下是 4.999999999999998，留 1 ns 容差
+        return self.accumulated >= self.dwell_s - 1e-9
+
+    def reset(self):
+        self.accumulated = 0.0
+
+
+class PoseHistory:
+    """位姿采样滑窗：用 TF 位姿差分算平移/角速度与 2 s 推进量（不看 /odom 噪声）。"""
+
+    def __init__(self, max_age_s=3.0):
+        self.max_age_s = max_age_s
+        self.samples = collections.deque()
+
+    def add(self, t_s, x, y, yaw):
+        self.samples.append((float(t_s), float(x), float(y), float(yaw)))
+        while self.samples and self.samples[0][0] < t_s - self.max_age_s:
+            self.samples.popleft()
+
+    def _at_or_before(self, t_s):
+        best = None
+        for sample in self.samples:
+            if sample[0] <= t_s:
+                best = sample
+        return best
+
+    def speed(self, t_s, window_s=0.5):
+        """返回 (平移速度 m/s, 角速度绝对值 rad/s)；样本不足返回 (0, 0)。"""
+        if len(self.samples) < 2:
+            return 0.0, 0.0
+        latest = self.samples[-1]
+        old = self._at_or_before(latest[0] - window_s)
+        if old is None or latest[0] - old[0] < 1e-3:
+            return 0.0, 0.0
+        dt = latest[0] - old[0]
+        dist = math.hypot(latest[1] - old[1], latest[2] - old[2])
+        return dist / dt, abs(wrap_angle(latest[3] - old[3])) / dt
+
+    def progress(self, t_s, window_s=2.0):
+        """最近 window_s 内的位移（m）；样本不足返回 None。"""
+        if len(self.samples) < 2:
+            return None
+        latest = self.samples[-1]
+        old = self._at_or_before(latest[0] - window_s)
+        if old is None:
+            return None
+        return math.hypot(latest[1] - old[1], latest[2] - old[2])
+
+    def displacement_since(self, t_s):
+        if len(self.samples) < 2:
+            return 0.0
+        first = self.samples[0]
+        last = self.samples[-1]
+        if first[0] > t_s:
+            return 0.0
+        return math.hypot(last[1] - first[1], last[2] - first[2])
+
+
+# ---------------------------------------------------------------------------
+# ROS 侧
+# ---------------------------------------------------------------------------
+
+try:                                        # pragma: no cover - Windows 上无 ROS
+    import rclpy
+    from geometry_msgs.msg import PoseStamped, Twist
+    from nav2_msgs.action import ComputePathToPose, NavigateToPose
+    from rclpy.action import ActionClient
+    from rclpy.duration import Duration
+    from rclpy.node import Node
+    from rclpy.qos import (QoSDurabilityPolicy, QoSHistoryPolicy, QoSProfile,
+                           QoSReliabilityPolicy)
+    from rclpy.time import Time
+    from std_msgs.msg import Bool, Float32, String
+    from tf2_ros import Buffer, TransformListener
+    _ROS_OK = True
+except ImportError:                          # pragma: no cover
+    _ROS_OK = False
+
+
+if _ROS_OK:
+
+    STATUS_SUCCEEDED = 4
+    STATUS_CANCELED = 5
+    STATUS_ABORTED = 6
+
+    class TwoCarMission(Node):
+
+        def __init__(self):
+            super().__init__('two_car_mission')
+
+            self.declare_parameter('config_file', '')
+            self.declare_parameter('spin_request_topic', '/sentry/spin_request')
+            self.declare_parameter('mission_state_topic', '/sentry/mission_state')
+
+            self.config = self._load_config(self.get_parameter('config_file').value)
+            mission = self.config.get('mission', {})
+            self.dwell_s = float(mission.get('dwell_seconds', 5.0))
+            self.dwell_max_linear = float(mission.get('dwell_max_linear', 0.05))
+            self.dwell_max_angular = float(mission.get('dwell_max_angular', 0.10))
+            self.goal_timeout_s = float(mission.get('goal_timeout_s', 90.0))
+            self.stuck_s = float(mission.get('yield_stuck_seconds', 2.0))
+            self.retry_max = int(mission.get('yield_retry_max', 3))
+            self.yield_wait_timeout_s = float(mission.get('yield_wait_timeout_s', 15.0))
+            self.match_topic = self.config.get('scenario', {}).get(
+                'match_topic', '/sim/match_started')
+
+            center = self.config['zones']['center']['polygon']
+            self.center_polygon = [(float(p[0]), float(p[1])) for p in center]
+            goal = self.config['goals']['center']
+            self.goal_xy = (float(goal['x']), float(goal['y']))
+
+            # 状态
+            self.state = ''
+            self.state_since = None
+            self.match_time = None
+            self._last_tick = None
+            self.match_started = False
+            self.goal_tracker = GoalTracker()
+            self.dwell = DwellTracker(self.dwell_s, self.dwell_max_linear,
+                                      self.dwell_max_angular)
+            self.poses = PoseHistory()
+            self.goal_handle = None
+            self.goal_finished = False
+            self.goal_sent_at = None
+            self.goal_send_future = None
+            self.goal_result_status = None
+            self.goal_result_consumed = False
+            self.cancel_future = None
+            self.cancel_confirmed = False
+            self.cancel_attempts = 0
+            self.retries = 0
+            self.yield_reason = ''
+            self.yield_entered = None
+            self.last_plan_request = 0.0
+            self.plan_pending = False
+            self.plan_result = None
+            self.last_cmd_nav = 0.0
+            self.last_cmd_out = 0.0
+            self.last_cmd_nav_t = None
+            self.last_cmd_out_t = None
+            self.last_good_progress_t = None
+            self.events = []
+
+            qos_state = QoSProfile(depth=1, history=QoSHistoryPolicy.KEEP_LAST,
+                                   reliability=QoSReliabilityPolicy.RELIABLE,
+                                   durability=QoSDurabilityPolicy.TRANSIENT_LOCAL)
+            self.state_pub = self.create_publisher(String, self.get_parameter(
+                'mission_state_topic').value, qos_state)
+            self.spin_pub = self.create_publisher(Float32, self.get_parameter(
+                'spin_request_topic').value, 10)
+            self.create_subscription(Bool, self.match_topic, self._on_match, qos_state)
+            qos_twist = QoSProfile(depth=5, history=QoSHistoryPolicy.KEEP_LAST,
+                                   reliability=QoSReliabilityPolicy.RELIABLE)
+            self.create_subscription(Twist, '/cmd_vel', self._on_cmd_out, qos_twist)
+            self.create_subscription(Twist, '/cmd_vel_nav', self._on_cmd_nav, qos_twist)
+
+            self.tf_buffer = Buffer()
+            self.tf_listener = TransformListener(self.tf_buffer, self)
+            self.nav_client = ActionClient(self, NavigateToPose, '/navigate_to_pose')
+            self.plan_client = ActionClient(self, ComputePathToPose, '/compute_path_to_pose')
+
+            self.create_timer(0.1, self._tick)
+            self.get_logger().info(
+                'two_car_mission: 状态机就绪（驻留 %.1f s、到区时限 %.0f s、'
+                '堵路判定 %.1f s、重试上限 %d 次、单次等待 %.0f s）'
+                % (self.dwell_s, self.goal_timeout_s, self.stuck_s,
+                   self.retry_max, self.yield_wait_timeout_s))
+
+        # -------------------------------------------------------------- config
+        def _load_config(self, path):
+            import yaml
+            if not path:
+                from ament_index_python.packages import get_package_share_directory
+                path = os.path.join(get_package_share_directory('sentry_bringup'),
+                                    'config', 'two_car.yaml')
+            with open(path, encoding='utf-8') as handle:
+                return yaml.safe_load(handle)
+
+        # ------------------------------------------------------------- callbacks
+        def _on_match(self, msg):
+            if msg.data and not self.match_started:
+                self.match_started = True
+
+        def _on_cmd_out(self, msg):
+            self.last_cmd_out = abs(msg.linear.x) + abs(msg.linear.y)
+            self.last_cmd_out_t = time.monotonic()
+
+        def _on_cmd_nav(self, msg):
+            self.last_cmd_nav = abs(msg.linear.x) + abs(msg.linear.y)
+            self.last_cmd_nav_t = time.monotonic()
+
+        # ------------------------------------------------------------- helpers
+        def _now(self):
+            return self.get_clock().now().nanoseconds / 1e9
+
+        def _set_state(self, state, reason=''):
+            if state == self.state:
+                return
+            self.state = state
+            self.state_since = self._now()
+            self.events.append({'state': state, 't_sim': round(self.state_since, 2),
+                                'reason': reason})
+            msg = String()
+            msg.data = state
+            self.state_pub.publish(msg)
+            self.get_logger().info('two_car_mission: -> %s（%s）' % (state, reason or '无'))
+
+        def _pose(self):
+            try:
+                tf = self.tf_buffer.lookup_transform('map', 'base_footprint', Time())
+            except Exception:                   # noqa: BLE001
+                return None
+            p = tf.transform.translation
+            q = tf.transform.rotation
+            yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y),
+                             1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+            return (p.x, p.y, yaw)
+
+        def _inside_center(self, pose):
+            return point_in_polygon(pose[0], pose[1], self.center_polygon)
+
+        def _send_goal(self):
+            if self.goal_send_future is not None:
+                return
+            if not self.nav_client.server_is_ready():
+                return
+            goal = NavigateToPose.Goal()
+            goal.pose = PoseStamped()
+            goal.pose.header.frame_id = 'map'
+            goal.pose.header.stamp = self.get_clock().now().to_msg()
+            goal.pose.pose.position.x = self.goal_xy[0]
+            goal.pose.pose.position.y = self.goal_xy[1]
+            goal.pose.pose.orientation.w = 1.0
+            self.goal_result_status = None
+            self.goal_result_consumed = False
+            self.goal_finished = False
+            self.goal_send_future = self.nav_client.send_goal_async(goal)
+            self.goal_send_future.add_done_callback(self._on_goal_accepted)
+
+        def _on_goal_accepted(self, future):
+            self.goal_send_future = None
+            try:
+                handle = future.result()
+            except Exception:                   # noqa: BLE001
+                handle = None
+            if handle is None or not handle.accepted:
+                self.get_logger().warn('two_car_mission: 目标被拒绝/发送失败')
+                return
+            if self.state in ('YIELD', 'SAFE_STOP', 'HOLD_CENTER'):
+                self.get_logger().warn('two_car_mission: 目标在 %s 才被接受，立即取消'
+                                       % self.state)
+                handle.cancel_goal_async()
+                return
+            goal_id = str(uuid.UUID(bytes=bytes(handle.goal_id.uuid)))
+            self.goal_handle = handle
+            self.goal_tracker.start(goal_id)
+            self.goal_result_consumed = False
+            self.goal_sent_at = self._now()
+            result_future = handle.get_result_async()      # 每个目标只取一次
+            result_future.add_done_callback(
+                lambda fut, gid=goal_id: self._on_goal_result(gid, fut))
+            self.get_logger().info('two_car_mission: 目标已接受 id=%s' % goal_id[:8])
+
+        def _on_goal_result(self, goal_id, future):
+            """回执按 goal id 过滤：旧目标的结果直接丢弃（滞后回执用例）。"""
+            if not self.goal_tracker.consume(goal_id):
+                self.get_logger().warn(
+                    'two_car_mission: 丢弃非当前/重复回执 id=%s（当前 %s）'
+                    % (goal_id[:8], (self.goal_tracker.current_id or '无')[:8]))
+                return
+            try:
+                self.goal_result_status = int(future.result().status)
+            except Exception:                   # noqa: BLE001
+                self.goal_result_status = None
+            self.goal_result_consumed = True
+
+        def _cancel_goal(self):
+            if self.goal_handle is None or self.cancel_future is not None:
+                return
+            self.cancel_confirmed = False
+            self.cancel_future = self.goal_handle.cancel_goal_async()
+            self.cancel_future.add_done_callback(self._on_cancel_response)
+
+        def _on_cancel_response(self, future):
+            self.cancel_future = None
+            self.cancel_attempts += 1
+            try:
+                response = future.result()
+                ids = [str(uuid.UUID(bytes=bytes(g.goal_id.uuid)))
+                       for g in response.goals_canceling]
+            except Exception:                   # noqa: BLE001
+                ids = []
+            if self.goal_tracker.current_id in ids:
+                self.cancel_confirmed = True
+            elif (self.goal_result_consumed or self.goal_result_status is not None
+                  or self.goal_tracker.current_id is None):
+                # 目标已经结束（回执在路上或已消费），取消等价于完成
+                self.cancel_confirmed = True
+            elif self.cancel_attempts >= 3:
+                self.cancel_confirmed = True
+                self.get_logger().warn('two_car_mission: 取消回执不含当前目标，按确认处理'
+                                       '（已重试 %d 次）' % self.cancel_attempts)
+            self.get_logger().info('two_car_mission: 取消回执 confirmed=%s'
+                                   % self.cancel_confirmed)
+
+        def _request_plan(self, now):
+            """用 ComputePathToPose 只规划一次，判断"前段是否还有路"。"""
+            if self.plan_pending or not self.plan_client.server_is_ready():
+                return
+            if now - self.last_plan_request < 1.0:
+                return
+            self.last_plan_request = now
+            goal = ComputePathToPose.Goal()
+            goal.goal = PoseStamped()
+            goal.goal.header.frame_id = 'map'
+            goal.goal.header.stamp = self.get_clock().now().to_msg()
+            goal.goal.pose.position.x = self.goal_xy[0]
+            goal.goal.pose.position.y = self.goal_xy[1]
+            goal.goal.pose.orientation.w = 1.0
+            goal.use_start = False
+            self.plan_pending = True
+            self.plan_result = None
+            future = self.plan_client.send_goal_async(goal)
+            future.add_done_callback(self._on_plan_accepted)
+
+        def _on_plan_accepted(self, future):
+            try:
+                handle = future.result()
+            except Exception:                   # noqa: BLE001
+                handle = None
+            if handle is None or not handle.accepted:
+                self.plan_pending = False
+                self.plan_result = 'fail'
+                return
+            result_future = handle.get_result_async()
+            result_future.add_done_callback(self._on_plan_result)
+
+        def _on_plan_result(self, future):
+            self.plan_pending = False
+            try:
+                status = int(future.result().status)
+                path = future.result().result.path
+            except Exception:                   # noqa: BLE001
+                status, path = None, None
+            ok = (status == STATUS_SUCCEEDED and path is not None
+                  and len(path.poses) > 2)
+            self.plan_result = 'ok' if ok else 'fail'
+
+        def _safety_limited(self):
+            """安全层已限行：最终速度≈0，而上游 nav 仍在下达 >0.05 m/s 的平移。"""
+            fresh_nav = (self.last_cmd_nav_t is not None
+                         and time.monotonic() - self.last_cmd_nav_t < 0.5)
+            fresh_out = (self.last_cmd_out_t is not None
+                         and time.monotonic() - self.last_cmd_out_t < 0.5)
+            return fresh_nav and fresh_out and self.last_cmd_nav > 0.05 \
+                and self.last_cmd_out < 0.02
+
+        # --------------------------------------------------------------- states
+        def _tick(self):
+            now = self._now()
+            if now <= 0.0:
+                return
+            dt = 0.1 if self._last_tick is None else max(0.0, now - self._last_tick)
+            self._last_tick = now
+            spin = Float32()
+            spin.data = 0.0
+            self.spin_pub.publish(spin)
+
+            pose = self._pose()
+            if pose is not None:
+                self.poses.add(now, pose[0], pose[1], pose[2])
+
+            if self.state in ('', 'WAIT_START'):
+                if self.state == '':
+                    self._set_state('WAIT_START', '等待 /sim/match_started')
+                if self.match_started:
+                    # 到区时限从**开赛**算，不从最后一次 GO_CENTER 进入算（计划 6.3）
+                    self.match_time = now
+                    self._set_state('GO_CENTER', '开赛信号已到，发送中央目标')
+                return
+
+            if self.state == 'GO_CENTER':
+                self._tick_go_center(now, pose, dt)
+                return
+
+            if self.state == 'YIELD':
+                self._tick_yield(now)
+                return
+
+            if self.state == 'HOLD_CENTER':
+                return
+
+            if self.state == 'SAFE_STOP':
+                self._cancel_goal()
+                return
+
+        def _tick_go_center(self, now, pose, dt):
+            # 到区时限：从开赛算（计划 6.3：开赛起 ≤90 s 完成驻留）
+            started = self.match_time if self.match_time is not None else self.state_since
+            if started is not None and now - started > self.goal_timeout_s:
+                self._set_state('SAFE_STOP', '开赛起 %.0f s 未完成驻留' % self.goal_timeout_s)
+                self._cancel_goal()
+                return
+
+            if pose is None:
+                return
+
+            # 驻留计时（车中心在区内 + 慢）
+            linear, angular = self.poses.speed(now)
+            if self.dwell.update(dt, self._inside_center(pose), linear, angular):
+                self._set_state('HOLD_CENTER', '驻留 %.1f s 完成（平移 %.3f m/s、角速度 %.3f rad/s）'
+                                % (self.dwell_s, linear, angular))
+                self._cancel_goal()
+                self.get_logger().info('two_car_mission: 中央区驻留完成，累计 %.2f s'
+                                       % self.dwell.accumulated)
+                return
+
+            # 目标回执（每个目标只消费一次；旧目标已在 _on_goal_result 里被丢弃）
+            if self.goal_result_consumed:
+                status = self.goal_result_status
+                self.goal_result_consumed = False
+                self.goal_result_status = None
+                self.goal_finished = True
+                self.goal_tracker.clear()
+                if status == STATUS_ABORTED:
+                    self._enter_yield('目标 ABORTED（控制/规划失败）')
+                    return
+                if status == STATUS_SUCCEEDED:
+                    self.goal_handle = None
+                    if not self._inside_center(pose):
+                        self.get_logger().info('two_car_mission: 目标成功但车不在中央区，重发目标')
+
+            # 出界后重新发送中央目标（计划 3.3）
+            if (self.goal_finished and self.goal_handle is None
+                    and not self._inside_center(pose) and self.goal_send_future is None):
+                self.goal_finished = False
+                self._send_goal()
+
+            # 推进监测：只在**目标还在跑**时才算"堵路"。
+            # 目标已结束（到点在驻留）时车本来就不动，无位移是正常的，不能判成堵路
+            # —— 2026-11-28 实测过这个假阳性：到点后 2 s 没位移 → 去只规划 → 规划失败
+            # → YIELD → SAFE_STOP，驻留被打断。
+            progress = self.poses.progress(now)
+            if progress is None or progress >= 0.05:
+                self.last_good_progress_t = now
+            goal_active = (self.goal_handle is not None and not self.goal_finished)
+            # 刚发目标的前 3 s 允许原地等规划/起步，不算堵路
+            grace = (self.goal_sent_at is not None
+                     and now - self.goal_sent_at > 3.0)
+            stuck = (goal_active and grace and self.last_good_progress_t is not None
+                     and now - self.last_good_progress_t >= self.stuck_s)
+            if stuck:
+                if self._safety_limited():
+                    self._enter_yield('安全层限行 + %.1f s 无有效推进' % self.stuck_s)
+                    return
+                self._request_plan(now)
+                if self.plan_result == 'fail':
+                    self._enter_yield('确认规划失败（动态占道）')
+                    return
+
+            if self.goal_handle is None and not self.goal_finished:
+                self._send_goal()
+
+        def _enter_yield(self, reason):
+            self.yield_reason = reason
+            self.yield_entered = self._now()
+            self.cancel_confirmed = self.goal_handle is None
+            self.cancel_attempts = 0
+            self._set_state('YIELD', reason)
+            self._cancel_goal()
+            self.plan_result = None
+
+        def _tick_yield(self, now):
+            if self.state_since is not None and now - self.state_since > self.yield_wait_timeout_s:
+                self._set_state('SAFE_STOP', '让行等待 %.0f s 仍无路' % self.yield_wait_timeout_s)
+                self._cancel_goal()
+                return
+            if not self.cancel_confirmed:
+                # 还没确认取消完：继续等（期间也不重发目标）
+                self._cancel_goal()
+                return
+
+            # 路通判定：用只规划的结果
+            if self.retries >= self.retry_max:
+                self._set_state('SAFE_STOP', '重试已达上限 %d 次' % self.retry_max)
+                return
+            self._request_plan(now)
+            if self.plan_result == 'ok':
+                self.retries += 1
+                self.plan_result = None
+                self.goal_handle = None
+                self.goal_finished = False
+                self.goal_tracker.clear()
+                self.cancel_future = None
+                self.cancel_confirmed = True
+                self.last_good_progress_t = now
+                self.get_logger().info('two_car_mission: 路已通，重发目标（第 %d 次）'
+                                       % self.retries)
+                self._set_state('GO_CENTER', '恢复可通行，重发目标')
+                return
+
+
+def main(argv=None):
+    import rclpy as _rclpy
+    _rclpy.init(args=argv)
+    node = TwoCarMission()
+    try:
+        _rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        _rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

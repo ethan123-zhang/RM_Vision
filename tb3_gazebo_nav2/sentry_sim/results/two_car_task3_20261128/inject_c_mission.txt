@@ -1,0 +1,38 @@
+  [t=1.0] WAIT_START
+开赛；在中央目标 (0,0) 放一块 0.8x0.8x0.35 静态挡板（未建图障碍）
+spawn blocker: True
+  [t=14.1] GO_CENTER
+  [t=45.5] YIELD
+  [t=60.6] SAFE_STOP
+{
+ "states": [
+  {
+   "t_sim": 0.95,
+   "state": "WAIT_START"
+  },
+  {
+   "t_sim": 14.09,
+   "state": "GO_CENTER"
+  },
+  {
+   "t_sim": 45.49,
+   "state": "YIELD"
+  },
+  {
+   "t_sim": 60.6,
+   "state": "SAFE_STOP"
+  }
+ ],
+ "final_state": "SAFE_STOP",
+ "sentry_final": [
+  -0.20793430745145705,
+  1.5675829515200417,
+  -1.4385896392765316
+ ],
+ "distance_to_goal_m": 1.581,
+ "final_cmd_speed_m_s": 0.0,
+ "blocker_present": true,
+ "saw_yield": true,
+ "saw_safe_stop": true,
+ "pass": true
+}

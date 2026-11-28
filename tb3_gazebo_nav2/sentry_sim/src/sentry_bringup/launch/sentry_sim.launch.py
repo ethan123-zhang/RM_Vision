@@ -73,6 +73,7 @@ def _launch_setup(context, *args, **kwargs):
     is_omni = drive_model == 'omni'
     spawn = [context.perform_substitution(LaunchConfiguration(a))
              for a in ('spawn_x', 'spawn_y', 'spawn_z')]
+    spawn_yaw = context.perform_substitution(LaunchConfiguration('spawn_yaw'))
     # S3e: 相机话题只在开相机时桥接（不桥的话 gz 侧多一路大图，DDS 也白占带宽）。
     bridge_args = list(BRIDGE_ARGS)
     bridge_args += list(OMNI_CONTACT_BRIDGE_ARGS) if is_omni else list(MECANUM_BRIDGE_ARGS)
@@ -157,14 +158,16 @@ def _launch_setup(context, *args, **kwargs):
             output='screen',
         ),
         TimerAction(period=3.0, actions=[
-            Node(
-                package='ros_gz_sim',
-                executable='create',
-                arguments=['-name', 'sentry', '-topic', 'robot_description',
-                           '-x', spawn[0], '-y', spawn[1], '-z', spawn[2]],
-                output='screen',
-            ),
-        ]),
+                Node(
+                    package='ros_gz_sim',
+                    executable='create',
+                    arguments=['-name', 'sentry', '-topic', 'robot_description',
+                               '-x', spawn[0], '-y', spawn[1], '-z', spawn[2],
+                               # 任务 3.2: 出生朝向从上层透传（-Y 是 create 的 yaw 参数）
+                               '-Y', spawn_yaw],
+                    output='screen',
+                ),
+            ]),
         Node(
             package='ros_gz_bridge',
             executable='parameter_bridge',
@@ -239,6 +242,8 @@ def generate_launch_description():
         DeclareLaunchArgument('spawn_x', default_value='0.0'),
         DeclareLaunchArgument('spawn_y', default_value='0.0'),
         DeclareLaunchArgument('spawn_z', default_value='0.09'),
+        # 任务 3.2: 出生朝向（rad）。旧入口默认 0，与旧行为一致。
+        DeclareLaunchArgument('spawn_yaw', default_value='0.0'),
         DeclareLaunchArgument('lidar_slices', default_value='1'),
         DeclareLaunchArgument('lidar_resolution', default_value='1.0'),
         # S3a: low safety lidar; false = old behaviour (reproduce the blind spot).

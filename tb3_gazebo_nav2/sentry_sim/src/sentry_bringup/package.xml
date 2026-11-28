@@ -29,6 +29,13 @@
   <exec_depend>omni_wheel_drive_controller</exec_depend>
   <exec_depend>gz_ros2_control</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
+  <!-- 任务 3: 场景控制（gz transport: python3-gz-transport13 / gz-msgs10）+ 任务层状态发布 -->
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>gz-transport13</exec_depend>
+  <exec_depend>gz-msgs10</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

@@ -1,0 +1,30 @@
+== T+70s 证据 ==
+-- /sim/match_started --
+data: false
+---
+-- /sentry/mission_state --
+data: WAIT_START
+---
+-- /cmd_vel 发布者（应只有 collision_monitor） --
+Publisher count: 1
+
+Node name: collision_monitor
+Node namespace: /
+-- ROS 侧有没有对方速度话题（不应该有 /cmd_vel 之外的东西） --
+（无）
+-- gz 侧有没有 enemy_robot（应为空） --
+/model/enemy_robot/cmd_vel
+/model/enemy_robot/odometry
+-- 世界里有几个模型 --
+
+Requesting state for world [rmul2027_3v3]...
+
+Available models:
+    - site_ground
+    - rmul2027_3v3_field_up
+    - sentry
+-- sentry 真值（两次采样，应完全不动） --
+x: -5.1
+y: -2.1000000000000925
+z: -8.997249390657603e-11
+---

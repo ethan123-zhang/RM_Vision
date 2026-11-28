@@ -1,0 +1,18 @@
+== T+75s 证据（spin_track）==
+-- /sim/match_started（期望 true） --
+data: true
+---
+-- /sentry/mission_state --
+data: HOLD_CENTER
+---
+-- gz 侧模型（不应有 enemy_robot） --
+Requesting state for world [rmul2027_3v3]...
+
+Available models:
+    - site_ground
+    - rmul2027_3v3_field_up
+    - sentry
+-- scenario_car 跳过对方的日志 --
+[scenario_car.py-9] [INFO] [1795869731.926696018] [scenario_car]: scenario_car: scenario=spin_track single_car=True enemy=True route=no
+[scenario_car.py-9] [INFO] [1795869747.954146997] [scenario_car]: scenario_car: 就绪检查通过，开始 3.0 s 仿真倒计时
+[scenario_car.py-9] [INFO] [1795869751.048411080] [scenario_car]: scenario_car: /sim/match_started=true，开赛

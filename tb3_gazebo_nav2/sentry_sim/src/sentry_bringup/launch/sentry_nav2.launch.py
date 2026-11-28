@@ -65,6 +65,7 @@ def generate_launch_description():
             'map_offset_yaw': LaunchConfiguration('map_offset_yaw'),
             # 任务 1.3/1.4: 底盘分支，默认 mecanum（旧入口行为不变）
             'spawn_z': LaunchConfiguration('spawn_z'),
+            'spawn_yaw': LaunchConfiguration('spawn_yaw'),
             'drive_model': LaunchConfiguration('drive_model'),
         }.items())
 
@@ -114,12 +115,17 @@ def generate_launch_description():
 
         Nav2 的代价地图子节点从父节点的参数覆盖里拿参数，所以覆盖文件要挂在
         controller_server / planner_server 的参数列表里（排在基础参数文件之后才生效）。
+        任务 3 追加：extra_nav_params 给双车入口传速度上限覆盖（sentry_two_car_nav2.yaml）。
         """
         drive_model = context.perform_substitution(
             LaunchConfiguration('drive_model')).strip().lower()
         footprint_files = []
         if drive_model == 'omni':
             footprint_files = [os.path.join(bringup, 'config', 'omni_nav2.yaml')]
+        extra = context.perform_substitution(
+            LaunchConfiguration('extra_nav_params')).strip()
+        if extra:
+            footprint_files.append(extra)
         return [
             nav_node('nav2_controller', 'controller_server', 'controller_server', CMD_VEL_NAV,
                      extra_param_files=footprint_files),
@@ -127,8 +133,10 @@ def generate_launch_description():
             nav_node('nav2_planner', 'planner_server', 'planner_server',
                      extra_param_files=footprint_files),
             nav_node('nav2_behaviors', 'behavior_server', 'behavior_server', CMD_VEL_NAV),
+            # 任务 3：速度上限覆盖也要挂到 velocity_smoother（它是 cmd_vel_nav → cmd_vel
+            # 之间的硬限幅；漏挂的话 MPPI 的 vx_max 只是采样范围，实测 /cmd_vel 出过 0.361 m/s）
             nav_node('nav2_velocity_smoother', 'velocity_smoother', 'velocity_smoother',
-                     CMD_VEL_NAV),
+                     CMD_VEL_NAV, extra_param_files=footprint_files),
             nav_node('nav2_collision_monitor', 'collision_monitor', 'collision_monitor'),
             nav_node('nav2_bt_navigator', 'bt_navigator', 'bt_navigator',
                      extra_params={'default_nav_to_pose_bt_xml': bt_xml}),
@@ -171,10 +179,19 @@ def generate_launch_description():
         # 任务 1.3/1.4: 底盘分支，透传给 sentry_sim.launch.py
         DeclareLaunchArgument('drive_model', default_value='mecanum'),
         DeclareLaunchArgument('spawn_z', default_value='0.09'),
+        # 任务 3.2: 出生朝向透传（rad）
+        DeclareLaunchArgument('spawn_yaw', default_value='0.0'),
+        # 任务 3: 双车入口追加的 Nav2 参数覆盖（速度上限等）；旧入口默认空
+        DeclareLaunchArgument('extra_nav_params', default_value=''),
+        # 任务 3: map_server 起始延时（秒，墙钟）；旧入口 4.0，双车入口传 8.0
+        DeclareLaunchArgument('map_start_delay', default_value='4.0'),
         sim,
         map_click,
-        # map_server only needs the yaml; give gz a few seconds to settle so the
-        # first costmap activation already has map -> odom from the odin bridge.
-        TimerAction(period=4.0, actions=[map_server, map_lifecycle]),
+        # map_server 只需要 yaml；先给 gz 一点时间，让第一张代价地图激活时已经有来自
+        # odin bridge 的 map -> odom。任务 3 起这段延时做成参数：双车入口在 gz 建好机器人
+        # （T+3 s）之后再起地图，避开 gz 加载最重的窗口（2026-11-28 实测过一次
+        # map_server change_state 响应超时 → 地图没起来 → 双车就绪检查永远等不到）。
+        TimerAction(period=LaunchConfiguration('map_start_delay'),
+                    actions=[map_server, map_lifecycle]),
         TimerAction(period=12.0, actions=[OpaqueFunction(function=_nav_nodes)]),
     ])
