@@ -1,12 +1,39 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-11-28（RMUL 2027 双车全向哨兵计划：**任务 0 基线 + 任务 1 圆形四固定全向轮底盘 + 任务 2 区域与限制图完成**；
-> 3 个提交 `cc4203d`/`fba1953`/`d727cd3` **仅本地、未推送**（用户要求先不推，校园网禁代理）；
-> **下次会话从任务 3 开始**。遗留：敌车"发速度但不动"未解（会挡任务 3）、参考 CAD 忠实度未验收、
-> 车体低阻滑行、区域侧别/中央区尺寸是约定值）
+> 最后更新：2026-11-28 晚（RMUL 2027 双车全向哨兵计划：**任务 0 基线 + 任务 1 圆形四固定全向轮底盘 +
+> 任务 2 区域与限制图 + 任务 3 双车生成/开赛信号/中央驻留完成**；
+> 4 个提交 `cc4203d`/`fba1953`/`d727cd3`/`0b01f6d` **仅本地、未推送**（校园网禁代理）；
+> **下次会话从任务 4（小陀螺）开始**。遗留：参考 CAD 忠实度未验收、车体低阻滑行、
+> 区域侧别/中央区尺寸是约定值、yield/blocked 场景需任务 6 重设计占位方式）
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
+
+> **🆕 2026-11-28 晚 任务 3（双车生成、开赛与中央驻留，提交 `0b01f6d`）**：交接
+> [2026-11-28-two-car-task3-match-and-hold.md](docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md)。
+> - **新增**：`scenario_car/model.sdf`（2 驱动轮 + 2 辅助支撑 + gz DiffDrive，实体名 `enemy_robot`）、
+>   `scripts/scenario_car.py`（生成对方 + 就绪检查 → `/sim/match_started`(transient_local) + 3 s 倒计时 +
+>   按真值跟踪路线）、`scripts/two_car_mission.py`（`WAIT_START/GO_CENTER/HOLD_CENTER/YIELD/SAFE_STOP`）、
+>   `launch/sentry_two_car.launch.py`（复用单车 Nav2 + 限制图 + `spawn_yaw` 透传 + 速度上限）、
+>   `run_sentry_two_car.sh`（域 46 + `GZ_PARTITION` + 清场 + 未占用 shm 清理）、
+>   `tools/verify_two_car.py`（真值验收 10 条）、`tools/inject_two_car_mission.py`（YIELD/SAFE_STOP 注入）。
+> - **验收**：`clear` **4/4 PASS**（出生 0 偏差、开赛前位移 0、中央区连续驻留 20.4 s、只发 1 个目标、
+>   两车最小间距 3.05–3.19 m、对方位移 6.52 m、无接触）；`/cmd_vel` 峰值 0.350/0.291/0.987（上限 0.35/0.35/1.0）。
+>   注入：资源缺失 → `WAIT_START` 保持且 `/cmd_vel` 只有 `collision_monitor`；静态占道 →
+>   `GO_CENTER → YIELD(15.1 s) → SAFE_STOP`（离目标 1.581 m 停稳）；`spin_track` 跳过对方。
+>   离线用例 **18 passed**（路线地面合法、clear 不交会、滞后回执、驻留计时等）。
+> - **踩到并修掉**：SDF 关节轴要写在子 link 系（`0 0 1` 而非 `0 1 0`）；`wheel_radius` 是标定值
+>   （有效 0.0474 vs 几何 0.06，轮-地 ~21% 滑动）；脚本改真值跟踪（里程计 6 m 累计漂 17–20%）；
+>   rclpy logger 不能用 `getattr(level)`（同调用行换等级直接抛异常打死节点）；`is_active` call_async
+>   可能永不返回（加 3 s 超时重问）；`map_server` 挪到 T+8 s（T+4 s 偶发 change_state 超时）；
+>   限速要挂 `velocity_smoother`（只写 MPPI 时实测 0.361 m/s）；堵路判定只在 goal 还跑时生效
+>   （否则到点驻留被误判成 YIELD/SAFE_STOP）。
+> - **下一步**：**任务 4（小陀螺 + 近障碍退出）**：`spin_rate_critic.cpp` + `sentry_two_car_nav2.yaml` +
+>   `/scan_safety` 动态簇提取 + `sentry_two_car_navigate.xml`；`two_car_mission.py` 已按 10 Hz 发
+>   `0.0` 的 `/sentry/spin_request`，接 nonzero 许可即可。
+> - **给任务 6 的口径**：本场地中心对称，对方从蓝方启动区绕到中央约 10.4 m（0.30 m/s → ~40 s），
+>   我方到中央约 24 s；同速上限下 `yield`/`blocked` 的"对方先占位"不会自然发生，需场景专用
+>   出生/预置位姿。
 
 > **🆕 2026-11-28 会话收尾**：交接
 > [2026-11-28-two-car-session-closeout.md](docs/handoffs/2026-11-28-two-car-session-closeout.md)
