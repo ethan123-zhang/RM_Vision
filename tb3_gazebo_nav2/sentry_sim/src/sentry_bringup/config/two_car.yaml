@@ -127,6 +127,29 @@ mission:
   yield_retry_max: 3
   yield_wait_timeout_s: 15.0
 
+# 旋转许可 / 小陀螺（计划 4.2；spin_permit.py 读这一节，SpinRateCritic 读 limits.spin_target_rate）
+spin:
+  # 隔离调试场景用固定请求（任务 4.1 允许夹具）；正常双车场景用动态簇判据
+  fixture_scenarios: [spin_track, scan_loss]
+  fixture_rate: 0.8              # rad/s，与 limits.spin_target_rate 一致
+  cluster:
+    min_distance: 0.9            # 对方车代理簇最近点进入这个距离才允许旋转
+    max_distance: 2.0            # 超过这个距离不转（计划 4.2 初值 0.9–2.0 m）
+    min_points: 3                # 单帧簇最少点数
+    persist_frames: 3            # 连续 3 帧都出现才算稳定（计划 4.2）
+    centroid_tol: 0.35           # 相邻帧质心漂移容差（m）
+    reassess_hold_s: 0.5         # 撤销后条件要连续稳定这么久才重新申请
+  safety:
+    scan_timeout_s: 0.35         # /scan_safety 超过这么久没更新 → 立即撤销（=critic 的 request_timeout 口径）
+    static_min_range: 0.45       # 静态回波最近距离（m），更近判"窄道"撤销
+    path_clearance: 0.35         # 前向 1.5 m 路径点到静态回波的最小距离（m）
+    path_forward_m: 1.5          # "前向"取多长
+    path_cost_max: 60            # fixture 模式下本地代价地图沿前向路径的最大允许代价（0-100）
+    near_goal_m: 0.5             # 离目标这么近立即撤销（计划 4.2）
+    min_speed_m_s: 0.05          # 停车（速度低于这个）立即撤销
+  scan_loss:
+    blackout_after_s: 6.0        # scan_loss 场景：开赛后多久让安全雷达断流
+
 # 对方脚本车路线（任务 3.1 消费）。
 #
 # 约定：

@@ -184,6 +184,11 @@ def _launch_setup(context, *args, **kwargs):
                 'input_topic': '/scan_safety_raw',
                 'output_topic': '/scan_safety',
                 'frame_id': 'base_footprint',
+                # 任务 4.4: 双车入口传 false —— 让 collision_monitor 对真实断流停机；
+                # 单车入口保持 true（旧行为：源静默时发空扫描，安全层变瞎但车不被冻住）。
+                'publish_empty_when_stale': ParameterValue(
+                    LaunchConfiguration('relay_publish_empty_when_stale'),
+                    value_type=bool),
             }],
             output='screen',
         ),
@@ -244,6 +249,9 @@ def generate_launch_description():
         DeclareLaunchArgument('spawn_z', default_value='0.09'),
         # 任务 3.2: 出生朝向（rad）。旧入口默认 0，与旧行为一致。
         DeclareLaunchArgument('spawn_yaw', default_value='0.0'),
+        # 任务 4.4: 低位安全雷达 relay 的行为。true = 源静默时发空扫描（旧行为）；
+        # 双车入口传 false，让 collision_monitor 对真实断流停机。
+        DeclareLaunchArgument('relay_publish_empty_when_stale', default_value='true'),
         DeclareLaunchArgument('lidar_slices', default_value='1'),
         DeclareLaunchArgument('lidar_resolution', default_value='1.0'),
         # S3a: low safety lidar; false = old behaviour (reproduce the blind spot).

@@ -14,8 +14,10 @@ TF 里没有这个名字，于是两张 costmap 的 MessageFilter 把整帧丢�
 import rclpy
 from rclpy.node import Node
 from rclpy.parameter import Parameter
-from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
+from rclpy.qos import (QoSProfile, ReliabilityPolicy, HistoryPolicy,
+                       DurabilityPolicy)
 from sensor_msgs.msg import LaserScan
+from std_msgs.msg import Bool
 
 import math
 
@@ -30,11 +32,16 @@ class SafetyScanRelay(Node):
         self.declare_parameter('frame_id', 'base_footprint')
         self.declare_parameter('stale_after', 0.5)
         self.declare_parameter('publish_empty_when_stale', True)
+        # 任务 4.4: 断流注入（scan_loss 场景）——为 true 时本节点完全不发扫描，
+        # 让 collision_monitor 按 source_timeout 真实地"看不到数据"。
+        self.declare_parameter('blackout_topic', '/sim/safety_scan_blackout')
         in_topic = self.get_parameter('input_topic').value
         out_topic = self.get_parameter('output_topic').value
         self.frame_id = self.get_parameter('frame_id').value
         self.stale_after = float(self.get_parameter('stale_after').value)
         self.publish_empty = bool(self.get_parameter('publish_empty_when_stale').value)
+        blackout_topic = self.get_parameter('blackout_topic').value
+        self.blackout = False
 
         # 传感器源用 best-effort（gz 桥可能也是 best-effort），输出用 reliable：
         # reliable 发布者 + best-effort 订阅者、reliable 订阅者都能收到，两边都不挑。
@@ -42,8 +49,12 @@ class SafetyScanRelay(Node):
                                 history=HistoryPolicy.KEEP_LAST)
         out_qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE,
                              history=HistoryPolicy.KEEP_LAST)
+        latched_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                                 history=HistoryPolicy.KEEP_LAST,
+                                 durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.pub = self.create_publisher(LaserScan, out_topic, out_qos)
         self.sub = self.create_subscription(LaserScan, in_topic, self.on_scan, sensor_qos)
+        self.create_subscription(Bool, blackout_topic, self.on_blackout, latched_qos)
         self.count = 0
         self.last_rx = None
         self.silent_cycles = 0
@@ -69,7 +80,19 @@ class SafetyScanRelay(Node):
         msg.intensities = []
         return msg
 
+    def on_blackout(self, msg):
+        if bool(msg.data) != self.blackout:
+            self.blackout = bool(msg.data)
+            if self.blackout:
+                self.get_logger().warn(
+                    '安全雷达断流注入生效：本节点停止发布（collision_monitor 将按 '
+                    'source_timeout 停机）')
+            else:
+                self.get_logger().info('安全雷达断流注入解除，恢复转发')
+
     def on_timer(self):
+        if self.blackout:
+            return
         if not self.publish_empty:
             return
         now = self.get_clock().now().nanoseconds / 1e9
@@ -86,6 +109,8 @@ class SafetyScanRelay(Node):
                 f'（安全层暂时是瞎的）；已发 {self.empty_sent} 帧')
 
     def on_scan(self, msg):
+        if self.blackout:
+            return
         msg.header.frame_id = self.frame_id
         self.pub.publish(msg)
         self.last_rx = self.get_clock().now().nanoseconds / 1e9

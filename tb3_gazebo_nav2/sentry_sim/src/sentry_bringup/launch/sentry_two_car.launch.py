@@ -81,6 +81,13 @@ def generate_launch_description():
             # gz 在 T+3 s 建机器人、T+4~8 s 是加载最重的窗口；地图挪到 T+8 s 再起
             # （2026-11-28 实测：T+4 s 起 map_server 偶发 change_state 响应超时 → 无地图）
             'map_start_delay': '8.0',
+            # 任务 4.3: 双车用独立 BT（去掉自转/倒车恢复，失败直接交回任务层）
+            'nav_to_pose_bt': os.path.join(share, 'bt', 'sentry_two_car_navigate.xml'),
+            # 任务 4.4: 关掉"静默发空扫描"，让 collision_monitor 对真实断流停机
+            'relay_publish_empty_when_stale': 'false',
+            # 任务 4: 不用 map_server+lifecycle（本机 change_state 响应偶发丢包），
+            # 直接由 static_map_publisher.py 把限制图发到 /map（内容同一份文件）
+            'map_publisher': 'static',
         }.items())
 
     # 3) 对方车 + 开赛信号（scenario_car.py 自己生成 enemy_robot、做就绪检查、发 match_started）
@@ -115,6 +122,21 @@ def generate_launch_description():
         ),
     ])
 
+    # 5) 任务 4: 旋转许可（/sentry/spin_request 的唯一发布者；任务层不再发这个话题）
+    spin_permit = TimerAction(period=5.0, actions=[
+        Node(
+            package='sentry_bringup',
+            executable='spin_permit.py',
+            name='spin_permit',
+            output='screen',
+            parameters=[{
+                'use_sim_time': True,
+                'config_file': config_file,
+                'scenario': LaunchConfiguration('scenario'),
+            }],
+        ),
+    ])
+
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='false'),
         DeclareLaunchArgument('scenario', default_value='clear'),
@@ -125,4 +147,5 @@ def generate_launch_description():
         nav,
         scenario_car,
         mission,
+        spin_permit,
     ])

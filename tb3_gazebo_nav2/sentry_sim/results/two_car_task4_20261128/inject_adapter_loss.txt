@@ -1,0 +1,8 @@
+机器人已在运动：轮缘 0.24 m/s（t=11.4 s）
+杀掉 omni_cmd_adapter.py rc=0，t=11.38 s
+{
+ "t_kill_sim": 11.38,
+ "wheel_speed_before_m_s": 0.243,
+ "time_to_wheels_stop_s": 0.3,
+ "wheels_stopped_within_1s": true
+}

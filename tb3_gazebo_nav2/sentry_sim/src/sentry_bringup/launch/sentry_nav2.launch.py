@@ -29,7 +29,7 @@ from launch.actions import (DeclareLaunchArgument, ExecuteProcess,
                             IncludeLaunchDescription, OpaqueFunction, TimerAction)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 MAP_YAML = '/mnt/e/RM/tb3_gazebo_nav2/rm_field/maps/rmul2027_3v3_up.yaml'
@@ -67,6 +67,9 @@ def generate_launch_description():
             'spawn_z': LaunchConfiguration('spawn_z'),
             'spawn_yaw': LaunchConfiguration('spawn_yaw'),
             'drive_model': LaunchConfiguration('drive_model'),
+            # 任务 4.4: 低位安全雷达 relay 是否在静默时发空扫描（双车入口传 false）
+            'relay_publish_empty_when_stale': LaunchConfiguration(
+                'relay_publish_empty_when_stale'),
         }.items())
 
     map_server = Node(
@@ -91,6 +94,23 @@ def generate_launch_description():
             'autostart': True,
             'node_names': ['map_server'],
         }])
+
+    # 任务 4：双车入口用"直接发 /map"的静态发布器替代 map_server+lifecycle。
+    # 原因：本机 map_server 的 change_state 响应偶发丢包（实测约一半启动），
+    # lifecycle_manager_map 停住 → 地图永不发布 → 代价地图退回 5x5 → 规划必失败。
+    use_map_server = PythonExpression(
+        ["'", LaunchConfiguration('map_publisher'), "' == 'map_server'"])
+    use_static_map = PythonExpression(
+        ["'", LaunchConfiguration('map_publisher'), "' == 'static'"])
+    static_map = Node(
+        package='sentry_bringup',
+        executable='static_map_publisher.py',
+        name='static_map_publisher',
+        output='screen',
+        parameters=[{'use_sim_time': True,
+                     'yaml_file': LaunchConfiguration('map')}],
+        condition=IfCondition(use_static_map),
+    )
 
     def nav_node(package, executable, name, extra_remaps=(), extra_params=None,
                  extra_param_files=()):
@@ -126,6 +146,10 @@ def generate_launch_description():
             LaunchConfiguration('extra_nav_params')).strip()
         if extra:
             footprint_files.append(extra)
+        # 任务 4.3: 双车入口用独立 BT（去掉自转/倒车恢复，把移动恢复交给任务层）
+        bt_arg = context.perform_substitution(
+            LaunchConfiguration('nav_to_pose_bt')).strip()
+        active_bt = bt_arg or bt_xml
         return [
             nav_node('nav2_controller', 'controller_server', 'controller_server', CMD_VEL_NAV,
                      extra_param_files=footprint_files),
@@ -137,9 +161,10 @@ def generate_launch_description():
             # 之间的硬限幅；漏挂的话 MPPI 的 vx_max 只是采样范围，实测 /cmd_vel 出过 0.361 m/s）
             nav_node('nav2_velocity_smoother', 'velocity_smoother', 'velocity_smoother',
                      CMD_VEL_NAV, extra_param_files=footprint_files),
-            nav_node('nav2_collision_monitor', 'collision_monitor', 'collision_monitor'),
+            nav_node('nav2_collision_monitor', 'collision_monitor', 'collision_monitor',
+                     extra_param_files=footprint_files),
             nav_node('nav2_bt_navigator', 'bt_navigator', 'bt_navigator',
-                     extra_params={'default_nav_to_pose_bt_xml': bt_xml}),
+                     extra_params={'default_nav_to_pose_bt_xml': active_bt}),
             Node(
                 package='nav2_lifecycle_manager',
                 executable='lifecycle_manager',
@@ -185,13 +210,22 @@ def generate_launch_description():
         DeclareLaunchArgument('extra_nav_params', default_value=''),
         # 任务 3: map_server 起始延时（秒，墙钟）；旧入口 4.0，双车入口传 8.0
         DeclareLaunchArgument('map_start_delay', default_value='4.0'),
+        # 任务 4.3: `navigate_to_pose` 用的 BT；空 = 单车入口的 5 Hz BT
+        DeclareLaunchArgument('nav_to_pose_bt', default_value=''),
+        # 任务 4.4: 低位安全雷达 relay 静默时是否发空扫描；双车入口传 false
+        DeclareLaunchArgument('relay_publish_empty_when_stale', default_value='true'),
+        # 任务 4: 地图发布方式。map_server（旧行为）/ static（直接发 /map，双车入口用）
+        DeclareLaunchArgument('map_publisher', default_value='map_server'),
         sim,
         map_click,
+        # 静态地图发布器：自己等文件生成，不需要生命周期；比 map_server 链路短
+        TimerAction(period=2.0, actions=[static_map]),
         # map_server 只需要 yaml；先给 gz 一点时间，让第一张代价地图激活时已经有来自
         # odin bridge 的 map -> odom。任务 3 起这段延时做成参数：双车入口在 gz 建好机器人
         # （T+3 s）之后再起地图，避开 gz 加载最重的窗口（2026-11-28 实测过一次
         # map_server change_state 响应超时 → 地图没起来 → 双车就绪检查永远等不到）。
         TimerAction(period=LaunchConfiguration('map_start_delay'),
-                    actions=[map_server, map_lifecycle]),
+                    actions=[map_server, map_lifecycle],
+                    condition=IfCondition(use_map_server)),
         TimerAction(period=12.0, actions=[OpaqueFunction(function=_nav_nodes)]),
     ])

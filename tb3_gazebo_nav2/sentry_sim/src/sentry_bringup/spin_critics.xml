@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!--
+  MPPI 小陀螺 critic 的 pluginlib 描述（计划任务 4.3）。
+  基类包名是 `nav2_mppi_controller`（它的 critics.xml 用同一个 key 注册内置 critic），
+  所以本包 package.xml 的 export 也写成 <nav2_mppi_controller plugin="..."/>。
+-->
+<library path="spin_rate_critic">
+  <class type="mppi::critics::SpinRateCritic"
+         base_class_type="mppi::critics::CriticFunction">
+    <description>小陀螺：按 /sentry/spin_request 的参考角速度给候选轨迹加软代价</description>
+  </class>
+</library>

@@ -91,7 +91,8 @@ class ScenarioCar(Node):
         self.scenario = str(self.get_parameter('scenario').value).strip().lower()
         self.world = str(self.get_parameter('world').value)
         self.spawn_enemy = bool(self.get_parameter('spawn_enemy').value)
-        self.single_car = self.scenario == 'spin_track'
+        # 单车调试场景：不生成对方车（spin_track = 小陀螺调试；scan_loss = 安全雷达断流）
+        self.single_car = self.scenario in ('spin_track', 'scan_loss')
 
         sc = self.config.get('scenario', {})
         self.match_topic = sc.get('match_topic', '/sim/match_started')
@@ -146,14 +147,21 @@ class ScenarioCar(Node):
         self.last_scan_safety = None
         self.global_costmap_seen = False
         self.local_costmap_seen = False
+        self.map_ok = False
         qos_scan = QoSProfile(depth=5, history=QoSHistoryPolicy.KEEP_LAST,
                               reliability=QoSReliabilityPolicy.BEST_EFFORT)
+        qos_map = QoSProfile(depth=1, history=QoSHistoryPolicy.KEEP_LAST,
+                             reliability=QoSReliabilityPolicy.RELIABLE,
+                             durability=QoSDurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(LaserScan, '/scan', self._on_scan, qos_scan)
         self.create_subscription(LaserScan, '/scan_safety', self._on_scan_safety, qos_scan)
         self.create_subscription(OccupancyGrid, '/global_costmap/costmap',
                                  self._on_global_costmap, qos_scan)
         self.create_subscription(OccupancyGrid, '/local_costmap/costmap',
                                  self._on_local_costmap, qos_scan)
+        # 任务 4: 没有真地图时"代价地图有消息"也可能只是 5x5 默认图，
+        # 所以把 /map 本身也作为就绪条件（宽 >100 格才算真图）
+        self.create_subscription(OccupancyGrid, '/map', self._on_map, qos_map)
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -225,6 +233,10 @@ class ScenarioCar(Node):
 
     def _on_local_costmap(self, msg):
         self.local_costmap_seen = True
+
+    def _on_map(self, msg):
+        if msg.info.width > 100 and msg.info.height > 100 and msg.data:
+            self.map_ok = True
 
     def _on_pose_info(self, msg):
         poses = {}
@@ -478,6 +490,7 @@ class ScenarioCar(Node):
                 'tf': self._tf_ok(),
                 'global_costmap': self.global_costmap_seen,
                 'local_costmap': self.local_costmap_seen,
+                'map': self.map_ok,
                 'nav2_active': self.lifecycle_active is True,
                 'action_ready': self.nav_client.server_is_ready(),
             }

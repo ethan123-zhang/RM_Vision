@@ -8,6 +8,16 @@
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_gtest</buildtool_depend>
+
+  <!-- 任务 4.3: MPPI 小陀螺 critic 是 C++ pluginlib 插件 -->
+  <build_depend>rclcpp</build_depend>
+  <build_depend>pluginlib</build_depend>
+  <build_depend>nav2_mppi_controller</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <exec_depend>rclcpp</exec_depend>
+  <exec_depend>pluginlib</exec_depend>
+  <exec_depend>nav2_mppi_controller</exec_depend>
 
   <exec_depend>sentry_description</exec_depend>
   <exec_depend>odin1_sim_bridge</exec_depend>
@@ -39,5 +49,7 @@
 
   <export>
     <build_type>ament_cmake</build_type>
+    <!-- 任务 4.3: 本包的 MPPI critic 注册在 nav2_mppi_controller 的基类包名下 -->
+    <nav2_mppi_controller plugin="${prefix}/spin_critics.xml" />
   </export>
 </package>

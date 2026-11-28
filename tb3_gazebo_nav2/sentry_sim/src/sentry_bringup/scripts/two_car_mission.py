@@ -21,7 +21,8 @@
       test/test_two_car_mission_logic.py 的滞后回执用例）；
     * 取消后必须等到 cancel 回执才算"确认取消完成"，未确认前不重发目标。
 
-速度话题隔离：本节点**不发布**任何速度命令；它只发 action、任务状态与旋转请求。
+速度话题隔离：本节点**不发布**任何速度命令；它只发 action 与任务状态。
+旋转请求 `/sentry/spin_request` 自任务 4 起由 `spin_permit.py` 单独发布（本节点不再发）。
 """
 
 import collections
@@ -172,7 +173,8 @@ try:                                        # pragma: no cover - Windows 上无 
     from rclpy.qos import (QoSDurabilityPolicy, QoSHistoryPolicy, QoSProfile,
                            QoSReliabilityPolicy)
     from rclpy.time import Time
-    from std_msgs.msg import Bool, Float32, String
+    from sensor_msgs.msg import LaserScan
+    from std_msgs.msg import Bool, String
     from tf2_ros import Buffer, TransformListener
     _ROS_OK = True
 except ImportError:                          # pragma: no cover
@@ -191,7 +193,6 @@ if _ROS_OK:
             super().__init__('two_car_mission')
 
             self.declare_parameter('config_file', '')
-            self.declare_parameter('spin_request_topic', '/sentry/spin_request')
             self.declare_parameter('mission_state_topic', '/sentry/mission_state')
 
             self.config = self._load_config(self.get_parameter('config_file').value)
@@ -248,13 +249,17 @@ if _ROS_OK:
                                    durability=QoSDurabilityPolicy.TRANSIENT_LOCAL)
             self.state_pub = self.create_publisher(String, self.get_parameter(
                 'mission_state_topic').value, qos_state)
-            self.spin_pub = self.create_publisher(Float32, self.get_parameter(
-                'spin_request_topic').value, 10)
             self.create_subscription(Bool, self.match_topic, self._on_match, qos_state)
             qos_twist = QoSProfile(depth=5, history=QoSHistoryPolicy.KEEP_LAST,
                                    reliability=QoSReliabilityPolicy.RELIABLE)
             self.create_subscription(Twist, '/cmd_vel', self._on_cmd_out, qos_twist)
             self.create_subscription(Twist, '/cmd_vel_nav', self._on_cmd_nav, qos_twist)
+            # 任务 4.4: 让行/重发前要"新鲜的安全扫描"——断流期间不重发目标（计划 3.4 原文）
+            self.safety_scan_t = None
+            qos_scan = QoSProfile(depth=5, history=QoSHistoryPolicy.KEEP_LAST,
+                                  reliability=QoSReliabilityPolicy.BEST_EFFORT)
+            self.create_subscription(LaserScan, '/scan_safety', self._on_safety_scan,
+                                     qos_scan)
 
             self.tf_buffer = Buffer()
             self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -290,6 +295,13 @@ if _ROS_OK:
         def _on_cmd_nav(self, msg):
             self.last_cmd_nav = abs(msg.linear.x) + abs(msg.linear.y)
             self.last_cmd_nav_t = time.monotonic()
+
+        def _on_safety_scan(self, msg):
+            self.safety_scan_t = time.monotonic()
+
+        def _safety_scan_fresh(self, max_age_s=0.5):
+            return (self.safety_scan_t is not None
+                    and time.monotonic() - self.safety_scan_t <= max_age_s)
 
         # ------------------------------------------------------------- helpers
         def _now(self):
@@ -464,9 +476,6 @@ if _ROS_OK:
                 return
             dt = 0.1 if self._last_tick is None else max(0.0, now - self._last_tick)
             self._last_tick = now
-            spin = Float32()
-            spin.data = 0.0
-            self.spin_pub.publish(spin)
 
             pose = self._pose()
             if pose is not None:
@@ -493,7 +502,10 @@ if _ROS_OK:
                 return
 
             if self.state == 'SAFE_STOP':
-                self._cancel_goal()
+                # 只取消一次：否则每 tick 都发 cancel_goal_async，日志 10 Hz 刷"取消回执"
+                if not getattr(self, '_safe_stop_cancelled', False):
+                    self._safe_stop_cancelled = True
+                    self._cancel_goal()
                 return
 
         def _tick_go_center(self, now, pose, dt):
@@ -582,7 +594,9 @@ if _ROS_OK:
                 self._cancel_goal()
                 return
 
-            # 路通判定：用只规划的结果
+            # 路通判定：用只规划的结果，但**安全扫描也要新鲜**（断流期间不重发）
+            if not self._safety_scan_fresh():
+                return
             if self.retries >= self.retry_max:
                 self._set_state('SAFE_STOP', '重试已达上限 %d 次' % self.retry_max)
                 return

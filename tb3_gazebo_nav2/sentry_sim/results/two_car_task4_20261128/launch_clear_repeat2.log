@@ -1,0 +1,514 @@
+[INFO] [launch]: All log files can be found below /home/ethan/.ros/log/2026-11-28-21-45-03-541409-LAPTOP-GUABRCU8-22486
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [python3-1]: process started with pid [22497]
+[INFO] [gz-2]: process started with pid [22498]
+[INFO] [robot_state_publisher-3]: process started with pid [22499]
+[INFO] [parameter_bridge-4]: process started with pid [22500]
+[INFO] [safety_scan_relay.py-5]: process started with pid [22501]
+[INFO] [odin1_sim_bridge-6]: process started with pid [22502]
+[INFO] [pointcloud_to_laserscan_node-7]: process started with pid [22503]
+[INFO] [omni_cmd_adapter.py-8]: process started with pid [22504]
+[INFO] [scenario_car.py-9]: process started with pid [22507]
+[parameter_bridge-4] [INFO] [1795873503.871448363] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1795873503.872491699] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/gt_odom (gz.msgs.Odometry) -> /gt_odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[robot_state_publisher-3] [INFO] [1795873503.873389553] [robot_state_publisher]: Robot initialized
+[parameter_bridge-4] [INFO] [1795873503.875452409] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/scan_safety_raw (gz.msgs.LaserScan) -> /scan_safety_raw (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[omni_cmd_adapter.py-8] [INFO] [1795873504.082286513] [omni_cmd_adapter]: omni_cmd_adapter: /cmd_vel(Twist) -> /omni_base_controller/cmd_vel(TwistStamped)
+[safety_scan_relay.py-5] [INFO] [1795873504.087770830] [safety_scan_relay]: /scan_safety_raw -> /scan_safety (frame_id=base_footprint)
+[odin1_sim_bridge-6] [INFO] [1795873504.159795980] [odin1_sim_bridge]: odin1_sim_bridge: odom -> base_footprint TF on /odom
+[odin1_sim_bridge-6] [INFO] [1795873504.160358455] [odin1_sim_bridge]: odin1_sim_bridge up: rate=10.0 Hz noise_xy=0.000 noise_yaw=0.000 cloud=False
+[odin1_sim_bridge-6] [INFO] [1795873504.160714010] [odin1_sim_bridge]: odin1_sim_bridge: map_offset x=0.000 y=0.000 yaw=0.0000 rad (0.00 deg)
+[gz-2] [1;33m[Wrn] [Conversions.cc:735] [0m[1;33m<gui><camera> can't be converted yet[0m[1;33m[0m
+[gz-2] [1;33m[Wrn] [Conversions.cc:735] [0m[1;33m<gui><camera> can't be converted yet[0m[1;33m[0m
+[python3-1] 原图 sha256: 463e23e096306434ee235af901aa0486b52c123053b57fb248b31ef55dcb9b1c（与配置一致）
+[python3-1] 尺寸 512x352 @ 0.025 m，origin [-6.4, -4.4, 0.0]
+[python3-1]   禁行区 high_ground_red    新增占据     0 格
+[python3-1]   禁行区 high_ground_blue   新增占据     0 格
+[python3-1]   禁行区 tunnel_south       新增占据     0 格
+[python3-1]   禁行区 tunnel_north       新增占据     0 格
+[python3-1] 占据格 56240 -> 56240
+[python3-1] 禁行区外与原图逐格一致: True
+[python3-1] 输出: /tmp/sentry_two_car/map/two_car_restricted.{pgm,yaml}  +  two_car_zones.png
+[INFO] [python3-1]: process has finished cleanly [pid 22497]
+[scenario_car.py-9] [INFO] [1795873504.343683541] [scenario_car]: scenario_car: config /home/ethan/sentry_ws/install/sentry_bringup/share/sentry_bringup/config/two_car.yaml
+[scenario_car.py-9] [INFO] [1795873504.361017332] [scenario_car]: scenario_car: scenario=clear single_car=False enemy=True route=yes
+[pointcloud_to_laserscan_node-7] [INFO] [1795873504.429732260] [pointcloud_to_laserscan]: Got a subscriber to laserscan, starting pointcloud subscriber
+[INFO] [static_map_publisher.py-10]: process started with pid [22644]
+[static_map_publisher.py-10] [INFO] [1795873506.081628193] [static_map_publisher]: static_map_publisher: /tmp/sentry_two_car/map/two_car_restricted.yaml -> /map  512x352 @ 0.025 m  origin=(-6.40, -4.40)
+[scenario_car.py-9] [INFO] [1795873506.136009718] [scenario_car]: scenario_car: enemy_robot 已生成 @ (5.10, 2.10, 0.00) yaw=-1.57
+[scenario_car.py-9] [INFO] [1795873506.289907942] [scenario_car]: scenario_car: 等待就绪: action_ready, enemy_settled, global_costmap, local_costmap, map, nav2_active, scan, scan_safety, sentry_spawn, tf
+[INFO] [create-11]: process started with pid [22668]
+[create-11] [INFO] [1795873506.868018046] [ros_gz_sim]: Requesting list of world names.
+[create-11] [INFO] [1795873507.294643368] [ros_gz_sim]: Waiting messages on topic [robot_description].
+[create-11] [INFO] [1795873507.644630858] [ros_gz_sim]: Entity creation successful.
+[gz-2] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="sentry"]/link[@name="base_footprint"]/sensor[@name="livox"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[INFO] [create-11]: process has finished cleanly [pid 22668]
+[gz-2] [INFO] [1795873508.729556156] [gz_ros_control]: Loading controller_manager
+[gz-2] [INFO] [1795873508.746556984] [controller_manager]: Using ROS clock for triggering controller manager cycles.
+[gz-2] [WARN] [1795873508.746609178] [controller_manager]: The resource manager is not yet initialized, will wait for the robot description to initialize it..
+[gz-2] [INFO] [1795873508.755210783] [controller_manager]: Subscribing to '/robot_description' topic for robot description.
+[gz-2] [WARN] [1795873508.755286401] [gz_ros_control]: Waiting RM to load and initialize hardware...
+[INFO] [two_car_mission.py-12]: process started with pid [22729]
+[INFO] [spin_permit.py-13]: process started with pid [22730]
+[gz-2] [INFO] [1795873509.303200711] [controller_manager]: Received robot description from topic.
+[gz-2] [INFO] [1795873509.303304568] [controller_manager]: Enforcing command limits is disabled. Command limits from URDF will be ignored.
+[gz-2] [INFO] [1795873509.310718926] [gz_ros_control]: The position_proportional_gain has been set to: 0.1
+[gz-2] [INFO] [1795873509.310818931] [gz_ros_control]: Loading joint: front_wheel_joint
+[gz-2] [INFO] [1795873509.310824682] [gz_ros_control]: 	State:
+[gz-2] [INFO] [1795873509.310829345] [gz_ros_control]: 		 position
+[gz-2] [INFO] [1795873509.310832369] [gz_ros_control]: 		 velocity
+[gz-2] [INFO] [1795873509.310838437] [gz_ros_control]: 	Command:
+[gz-2] [INFO] [1795873509.310840398] [gz_ros_control]: 		 velocity
+[gz-2] [INFO] [1795873509.310859936] [gz_ros_control]: Loading joint: left_wheel_joint
+[gz-2] [INFO] [1795873509.310862225] [gz_ros_control]: 	State:
+[gz-2] [INFO] [1795873509.310864107] [gz_ros_control]: 		 position
+[gz-2] [INFO] [1795873509.310866901] [gz_ros_control]: 		 velocity
+[gz-2] [INFO] [1795873509.310868945] [gz_ros_control]: 	Command:
+[gz-2] [INFO] [1795873509.310870752] [gz_ros_control]: 		 velocity
+[gz-2] [INFO] [1795873509.310884948] [gz_ros_control]: Loading joint: back_wheel_joint
+[gz-2] [INFO] [1795873509.310886880] [gz_ros_control]: 	State:
+[gz-2] [INFO] [1795873509.310888784] [gz_ros_control]: 		 position
+[gz-2] [INFO] [1795873509.310891133] [gz_ros_control]: 		 velocity
+[gz-2] [INFO] [1795873509.310893057] [gz_ros_control]: 	Command:
+[gz-2] [INFO] [1795873509.310894818] [gz_ros_control]: 		 velocity
+[gz-2] [INFO] [1795873509.310906991] [gz_ros_control]: Loading joint: right_wheel_joint
+[gz-2] [INFO] [1795873509.310909018] [gz_ros_control]: 	State:
+[gz-2] [INFO] [1795873509.310910835] [gz_ros_control]: 		 position
+[gz-2] [INFO] [1795873509.310912938] [gz_ros_control]: 		 velocity
+[gz-2] [INFO] [1795873509.310914789] [gz_ros_control]: 	Command:
+[gz-2] [INFO] [1795873509.310918125] [gz_ros_control]: 		 velocity
+[gz-2] [INFO] [1795873509.310992012] [gz_ros_control]: Loading sensor: livox_imu
+[gz-2] [INFO] [1795873509.310996432] [gz_ros_control]: 	State:
+[gz-2] [WARN] [1795873509.310999105] [gz_ros_control]: IMU sensor 'livox_imu' not found in hardware_info, skipping.
+[gz-2] [INFO] [1795873509.311082230] [controller_manager]: Initialize hardware 'OmniBaseSystem' 
+[gz-2] [WARN] [1795873509.311096565] [controller_manager.hardware_component.system.OmniBaseSystem]: Executor is not available during hardware component initialization for 'OmniBaseSystem'. Skipping node creation!
+[gz-2] [INFO] [1795873509.311145226] [controller_manager]: Successful initialization of hardware 'OmniBaseSystem'
+[gz-2] [INFO] [1795873509.311235751] [controller_manager]: Activating component 'OmniBaseSystem'.
+[gz-2] [INFO] [1795873509.311243245] [resource_manager]: 'configure' hardware 'OmniBaseSystem' 
+[gz-2] [INFO] [1795873509.311246576] [gz_ros_control]: System Successfully configured!
+[gz-2] [INFO] [1795873509.311249595] [resource_manager]: Successful 'configure' of hardware 'OmniBaseSystem'
+[gz-2] [INFO] [1795873509.311254575] [resource_manager]: 'activate' hardware 'OmniBaseSystem' 
+[gz-2] [INFO] [1795873509.311264449] [resource_manager]: Successful 'activate' of hardware 'OmniBaseSystem'
+[gz-2] [WARN] [1795873509.311319859] [controller_manager]: Component 'OmniBaseSystem' does not have read or write statistics initialized, skipping registration.
+[gz-2] [INFO] [1795873509.311323904] [controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[spin_permit.py-13] [INFO] [1795873509.367535894] [spin_permit]: spin_permit: scenario=clear mode=cluster fixture_rate=0.80 cluster_target=0.80
+[two_car_mission.py-12] [INFO] [1795873509.395251585] [two_car_mission]: two_car_mission: 状态机就绪（驻留 5.0 s、到区时限 90 s、堵路判定 2.0 s、重试上限 3 次、单次等待 15 s）
+[two_car_mission.py-12] [INFO] [1795873511.060908374] [two_car_mission]: two_car_mission: -> WAIT_START（等待 /sim/match_started）
+[spin_permit.py-13] [INFO] [1795873511.061209186] [spin_permit]: spin_permit: request=0.00 reason=no_tf cluster=None speed=None
+[gz-2] [WARN] [1795873511.067768983] [gz_ros_control]:  Desired controller update period (0.01 s) is slower than the gazebo simulation period (0.001 s).
+[scenario_car.py-9] [INFO] [1795873512.031799695] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active, tf
+[INFO] [spawner-14]: process started with pid [22889]
+[INFO] [spawner-15]: process started with pid [22890]
+[scenario_car.py-9] [INFO] [1795873514.083823206] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active, tf
+[spawner-15] [INFO] [1795873514.108439611] [spawner_omni_base_controller]: waiting for service /controller_manager/list_controllers to become available...
+[gz-2] [INFO] [1795873515.110690636] [controller_manager]: Loading controller : 'omni_base_controller' of type 'omni_wheel_drive_controller/OmniWheelDriveController'
+[gz-2] [INFO] [1795873515.110784903] [controller_manager]: Loading controller 'omni_base_controller'
+[gz-2] [WARN] [1795873515.114763744] [controller_manager]: The use of remapping arguments to the controller_manager node is deprecated. Please use the '--controller-ros-args' argument of the spawner to pass remapping arguments to the controller node.
+[gz-2] [INFO] [1795873515.114816062] [controller_manager]: Controller 'omni_base_controller' node arguments: --ros-args --params-file /home/ethan/sentry_ws/install/sentry_bringup/share/sentry_bringup/config/omni_control.yaml --ros-args --remap /omni_base_controller/odom:=/odom -p use_sim_time:=true --param use_sim_time:=true 
+[spawner-15] [INFO] [1795873515.146798741] [spawner_omni_base_controller]: Loaded omni_base_controller
+[gz-2] [INFO] [1795873515.148147538] [controller_manager]: Configuring controller: 'omni_base_controller'
+[gz-2] [INFO] [1795873515.158265247] [controller_manager]: Activating controllers: [ omni_base_controller ]
+[gz-2] [INFO] [1795873515.168419895] [controller_manager]: Successfully switched controllers!
+[spawner-15] [INFO] [1795873515.179102941] [spawner_omni_base_controller]: Configured and activated omni_base_controller
+[spawner-14] [INFO] [1795873515.272676239] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [spawner-15]: process has finished cleanly [pid 22890]
+[spin_permit.py-13] [INFO] [1795873515.505698576] [spin_permit]: spin_permit: request=0.00 reason=pre_match cluster=None speed=0.0
+[omni_cmd_adapter.py-8] [INFO] [1795873515.606807631] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 0 commands
+[INFO] [controller_server-16]: process started with pid [22922]
+[INFO] [smoother_server-17]: process started with pid [22923]
+[INFO] [planner_server-18]: process started with pid [22924]
+[INFO] [behavior_server-19]: process started with pid [22925]
+[INFO] [velocity_smoother-20]: process started with pid [22926]
+[INFO] [collision_monitor-21]: process started with pid [22927]
+[INFO] [bt_navigator-22]: process started with pid [22928]
+[INFO] [lifecycle_manager-23]: process started with pid [22929]
+[controller_server-16] [INFO] [1795873515.923989457] [controller_server]: 
+[controller_server-16] 	controller_server lifecycle node launched. 
+[controller_server-16] 	Waiting on external lifecycle transitions to activate
+[controller_server-16] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-22] [INFO] [1795873515.925853910] [bt_navigator]: 
+[bt_navigator-22] 	bt_navigator lifecycle node launched. 
+[bt_navigator-22] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-22] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-22] [INFO] [1795873515.927437034] [bt_navigator]: Creating
+[controller_server-16] [INFO] [1795873515.928922607] [controller_server]: Creating controller server
+[collision_monitor-21] [INFO] [1795873515.931820326] [collision_monitor]: 
+[collision_monitor-21] 	collision_monitor lifecycle node launched. 
+[collision_monitor-21] 	Waiting on external lifecycle transitions to activate
+[collision_monitor-21] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[smoother_server-17] [INFO] [1795873515.933527328] [smoother_server]: 
+[smoother_server-17] 	smoother_server lifecycle node launched. 
+[smoother_server-17] 	Waiting on external lifecycle transitions to activate
+[smoother_server-17] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[smoother_server-17] [INFO] [1795873515.934929756] [smoother_server]: Creating smoother server
+[velocity_smoother-20] [INFO] [1795873515.936152285] [velocity_smoother]: 
+[velocity_smoother-20] 	velocity_smoother lifecycle node launched. 
+[velocity_smoother-20] 	Waiting on external lifecycle transitions to activate
+[velocity_smoother-20] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-18] [INFO] [1795873515.939886248] [planner_server]: 
+[planner_server-18] 	planner_server lifecycle node launched. 
+[planner_server-18] 	Waiting on external lifecycle transitions to activate
+[planner_server-18] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-18] [INFO] [1795873515.941905307] [planner_server]: Creating
+[behavior_server-19] [INFO] [1795873515.952381663] [behavior_server]: 
+[behavior_server-19] 	behavior_server lifecycle node launched. 
+[behavior_server-19] 	Waiting on external lifecycle transitions to activate
+[behavior_server-19] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-23] [INFO] [1795873515.953043316] [lifecycle_manager_navigation]: Creating
+[lifecycle_manager-23] [INFO] [1795873515.959870934] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[controller_server-16] [INFO] [1795873515.962967904] [local_costmap.local_costmap]: 
+[controller_server-16] 	local_costmap lifecycle node launched. 
+[controller_server-16] 	Waiting on external lifecycle transitions to activate
+[controller_server-16] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-16] [INFO] [1795873515.963629762] [local_costmap.local_costmap]: Creating Costmap
+[planner_server-18] [INFO] [1795873515.969442543] [global_costmap.global_costmap]: 
+[planner_server-18] 	global_costmap lifecycle node launched. 
+[planner_server-18] 	Waiting on external lifecycle transitions to activate
+[planner_server-18] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-18] [INFO] [1795873515.970221286] [global_costmap.global_costmap]: Creating Costmap
+[scenario_car.py-9] [INFO] [1795873516.169650708] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active
+[lifecycle_manager-23] [INFO] [1795873516.586168967] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-23] [INFO] [1795873516.586227813] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-16] [INFO] [1795873517.085440639] [controller_server]: Configuring controller interface
+[controller_server-16] [INFO] [1795873517.085485649] [controller_server]: getting progress checker plugins..
+[controller_server-16] [INFO] [1795873517.085690267] [controller_server]: getting goal checker plugins..
+[controller_server-16] [INFO] [1795873517.085788939] [controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-16] [INFO] [1795873517.085815077] [local_costmap.local_costmap]: Configuring
+[controller_server-16] [INFO] [1795873517.097571244] [local_costmap.local_costmap]: Using plugin "static_layer"
+[controller_server-16] [INFO] [1795873517.101604448] [local_costmap.local_costmap]: Subscribing to the map topic (/map) with transient local durability
+[controller_server-16] [INFO] [1795873517.104096415] [local_costmap.local_costmap]: Initialized plugin "static_layer"
+[controller_server-16] [INFO] [1795873517.104138693] [local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[controller_server-16] [INFO] [1795873517.105473289] [local_costmap.local_costmap]: Subscribed to Topics: scan scan_safety
+[controller_server-16] [INFO] [1795873517.116674090] [local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[controller_server-16] [INFO] [1795873517.116738342] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-16] [INFO] [1795873517.118042018] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-16] [INFO] [1795873517.156693244] [local_costmap.local_costmap]: StaticLayer: Resizing static layer to 512 X 352 at 0.025000 m/pix
+[controller_server-16] [INFO] [1795873517.156717906] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-16] [INFO] [1795873517.157229678] [controller_server]: Controller Server has progress_checker  progress checkers available.
+[controller_server-16] [INFO] [1795873517.157958313] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-16] [INFO] [1795873517.158806749] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-16] [INFO] [1795873517.160208807] [controller_server]: Created controller : FollowPath of type nav2_mppi_controller::MPPIController
+[controller_server-16] [INFO] [1795873517.164204764] [controller_server]: Controller period is equal to model dt. Control sequence shifting is ON
+[controller_server-16] [INFO] [1795873517.165758260] [controller_server]: ConstraintCritic instantiated with 1 power and 4.000000 weight.
+[controller_server-16] [INFO] [1795873517.166166989] [controller_server]: Critic loaded : mppi::critics::ConstraintCritic
+[controller_server-16] [INFO] [1795873517.168022511] [controller_server]: InflationCostCritic instantiated with 1 power and 300.000000 / 0.015000 weights. Critic will collision check based on footprint cost.
+[controller_server-16] [INFO] [1795873517.168056082] [controller_server]: Critic loaded : mppi::critics::CostCritic
+[controller_server-16] [INFO] [1795873517.169096462] [controller_server]: GoalCritic instantiated with 1 power and 5.000000 weight.
+[controller_server-16] [INFO] [1795873517.169128752] [controller_server]: Critic loaded : mppi::critics::GoalCritic
+[controller_server-16] [INFO] [1795873517.170071979] [controller_server]: GoalAngleCritic instantiated with 1 power, 3.000000 weight, 0.500000 angular threshold and symmetric_yaw_tolerance disabled
+[controller_server-16] [INFO] [1795873517.170968582] [controller_server]: Critic loaded : mppi::critics::GoalAngleCritic
+[controller_server-16] [INFO] [1795873517.171809916] [controller_server]: ReferenceTrajectoryCritic instantiated with 1 power and 14.000000 weight
+[controller_server-16] [INFO] [1795873517.171847406] [controller_server]: Critic loaded : mppi::critics::PathAlignCritic
+[controller_server-16] [INFO] [1795873517.173932965] [controller_server]: Critic loaded : mppi::critics::PathFollowCritic
+[controller_server-16] [INFO] [1795873517.175861118] [controller_server]: PathAngleCritic instantiated with 1 power and 0.500000 weight. Mode set to: Forward Preference
+[controller_server-16] [INFO] [1795873517.175939999] [controller_server]: Critic loaded : mppi::critics::PathAngleCritic
+[controller_server-16] [INFO] [1795873517.182662541] [controller_server]: SpinRateCritic: topic=/sentry/spin_request weight=30.00 tolerance=0.15 rad/s timeout=0.30 s
+[controller_server-16] [INFO] [1795873517.182728686] [controller_server]: Critic loaded : mppi::critics::SpinRateCritic
+[controller_server-16] [INFO] [1795873517.184112502] [controller_server]: Optimizer reset
+[controller_server-16] [INFO] [1795873517.190926970] [MPPIController]: Configured MPPI Controller: FollowPath
+[controller_server-16] [INFO] [1795873517.190984687] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-23] [INFO] [1795873517.206592023] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[smoother_server-17] [INFO] [1795873517.206852680] [smoother_server]: Configuring smoother server
+[smoother_server-17] [INFO] [1795873517.223370444] [smoother_server]: Created smoother : simple_smoother of type nav2_smoother::SimpleSmoother
+[smoother_server-17] [INFO] [1795873517.224405128] [smoother_server]: Smoother Server has simple_smoother  smoothers available.
+[lifecycle_manager-23] [INFO] [1795873517.234515183] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-18] [INFO] [1795873517.234940902] [planner_server]: Configuring
+[planner_server-18] [INFO] [1795873517.235001130] [global_costmap.global_costmap]: Configuring
+[planner_server-18] [INFO] [1795873517.248387250] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-18] [INFO] [1795873517.251776735] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[planner_server-18] [INFO] [1795873517.254733574] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-18] [INFO] [1795873517.254775190] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[planner_server-18] [INFO] [1795873517.255852996] [global_costmap.global_costmap]: Subscribed to Topics: scan scan_safety
+[planner_server-18] [INFO] [1795873517.266687587] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[planner_server-18] [INFO] [1795873517.266730483] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-18] [INFO] [1795873517.267286246] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-18] [INFO] [1795873517.307570289] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 512 X 352 at 0.025000 m/pix
+[planner_server-18] [INFO] [1795873517.307633169] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[planner_server-18] [INFO] [1795873517.307658058] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[planner_server-18] [INFO] [1795873517.308406381] [planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-23] [INFO] [1795873517.329920130] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-19] [INFO] [1795873517.330888196] [behavior_server]: Configuring
+[behavior_server-19] [INFO] [1795873517.337541334] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors::Spin
+[behavior_server-19] [INFO] [1795873517.338568919] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors::BackUp
+[behavior_server-19] [INFO] [1795873517.339388937] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors::DriveOnHeading
+[behavior_server-19] [INFO] [1795873517.340276406] [behavior_server]: Creating behavior plugin assisted_teleop of type nav2_behaviors::AssistedTeleop
+[behavior_server-19] [INFO] [1795873517.342256893] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors::Wait
+[behavior_server-19] [INFO] [1795873517.351732394] [behavior_server]: Configuring spin
+[behavior_server-19] [INFO] [1795873517.362858556] [behavior_server]: Configuring backup
+[behavior_server-19] [INFO] [1795873517.373002461] [behavior_server]: Configuring drive_on_heading
+[behavior_server-19] [INFO] [1795873517.382373775] [behavior_server]: Configuring assisted_teleop
+[behavior_server-19] [INFO] [1795873517.395550038] [behavior_server]: Configuring wait
+[lifecycle_manager-23] [INFO] [1795873517.404853118] [lifecycle_manager_navigation]: [34m[1mConfiguring velocity_smoother[0m[0m
+[velocity_smoother-20] [INFO] [1795873517.405172235] [velocity_smoother]: Configuring velocity smoother
+[lifecycle_manager-23] [INFO] [1795873517.411358672] [lifecycle_manager_navigation]: [34m[1mConfiguring collision_monitor[0m[0m
+[collision_monitor-21] [INFO] [1795873517.411774740] [collision_monitor]: Configuring
+[collision_monitor-21] [INFO] [1795873517.417803272] [collision_monitor]: [scan]: Creating Scan
+[collision_monitor-21] [INFO] [1795873517.421142645] [collision_monitor]: [scan_safety]: Creating Scan
+[collision_monitor-21] [INFO] [1795873517.423176156] [collision_monitor]: [NoTouch]: Creating Polygon
+[collision_monitor-21] [INFO] [1795873517.425790295] [collision_monitor]: [FootprintApproach]: Creating Polygon
+[collision_monitor-21] [INFO] [1795873517.426005147] [collision_monitor]: [FootprintApproach]: Polygon points are not defined. Using dynamic subscription instead.
+[collision_monitor-21] [INFO] [1795873517.427782310] [collision_monitor]: [FootprintApproach]: Making footprint subscriber on /local_costmap/published_footprint topic
+[lifecycle_manager-23] [INFO] [1795873517.443391028] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-22] [INFO] [1795873517.443815678] [bt_navigator]: Configuring
+[bt_navigator-22] [INFO] [1795873517.451968950] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
+[bt_navigator-22] [INFO] [1795873517.527674282] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
+[lifecycle_manager-23] [INFO] [1795873517.563277062] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-16] [INFO] [1795873517.563656640] [controller_server]: Activating
+[controller_server-16] [INFO] [1795873517.563681589] [local_costmap.local_costmap]: Activating
+[controller_server-16] [INFO] [1795873517.563686412] [local_costmap.local_costmap]: Checking transform
+[controller_server-16] [INFO] [1795873517.563824583] [local_costmap.local_costmap]: start
+[controller_server-16] [WARN] [1795873517.666516562] [controller_server]: Parameter controller_server.verbose not found
+[controller_server-16] [INFO] [1795873517.667498257] [controller_server]: Optimizer reset
+[controller_server-16] [INFO] [1795873517.667840228] [MPPIController]: Activated MPPI Controller: FollowPath
+[controller_server-16] [INFO] [1795873517.667862525] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[lifecycle_manager-23] [INFO] [1795873517.777048307] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[lifecycle_manager-23] [INFO] [1795873517.777094079] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[smoother_server-17] [INFO] [1795873517.777365320] [smoother_server]: Activating
+[smoother_server-17] [INFO] [1795873517.777388756] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[lifecycle_manager-23] [INFO] [1795873517.884914143] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[lifecycle_manager-23] [INFO] [1795873517.885025142] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-18] [INFO] [1795873517.885543679] [planner_server]: Activating
+[planner_server-18] [INFO] [1795873517.885572522] [global_costmap.global_costmap]: Activating
+[planner_server-18] [INFO] [1795873517.885577723] [global_costmap.global_costmap]: Checking transform
+[planner_server-18] [INFO] [1795873517.885711013] [global_costmap.global_costmap]: start
+[planner_server-18] [INFO] [1795873518.138858493] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[planner_server-18] [INFO] [1795873518.141320640] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-23] [INFO] [1795873518.250207730] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[lifecycle_manager-23] [INFO] [1795873518.250252881] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-19] [INFO] [1795873518.250689224] [behavior_server]: Activating
+[behavior_server-19] [INFO] [1795873518.250752705] [behavior_server]: Activating spin
+[behavior_server-19] [INFO] [1795873518.250770803] [behavior_server]: Activating backup
+[behavior_server-19] [INFO] [1795873518.250783305] [behavior_server]: Activating drive_on_heading
+[behavior_server-19] [INFO] [1795873518.250793994] [behavior_server]: Activating assisted_teleop
+[behavior_server-19] [INFO] [1795873518.250804661] [behavior_server]: Activating wait
+[behavior_server-19] [INFO] [1795873518.250820776] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[scenario_car.py-9] [INFO] [1795873518.258277726] [scenario_car]: scenario_car: 等待就绪: nav2_active
+[planner_server-18] [INFO] [1795873518.307580323] [global_costmap.global_costmap]: Message Filter dropping message: frame 'base_footprint' at time 7.100 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-16] [INFO] [1795873518.309341898] [local_costmap.local_costmap]: Message Filter dropping message: frame 'base_footprint' at time 7.100 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[lifecycle_manager-23] [INFO] [1795873518.359555893] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[lifecycle_manager-23] [INFO] [1795873518.359615408] [lifecycle_manager_navigation]: [34m[1mActivating velocity_smoother[0m[0m
+[velocity_smoother-20] [INFO] [1795873518.360109319] [velocity_smoother]: Activating
+[velocity_smoother-20] [INFO] [1795873518.360248935] [velocity_smoother]: Creating bond (velocity_smoother) to lifecycle manager.
+[lifecycle_manager-23] [INFO] [1795873518.470572274] [lifecycle_manager_navigation]: Server velocity_smoother connected with bond.
+[lifecycle_manager-23] [INFO] [1795873518.470675096] [lifecycle_manager_navigation]: [34m[1mActivating collision_monitor[0m[0m
+[collision_monitor-21] [INFO] [1795873518.471093000] [collision_monitor]: Activating
+[collision_monitor-21] [INFO] [1795873518.471145422] [collision_monitor]: Creating bond (collision_monitor) to lifecycle manager.
+[gz-2] [INFO] [1795873518.527979178] [controller_manager]: Loading controller : 'joint_state_broadcaster' of type 'joint_state_broadcaster/JointStateBroadcaster'
+[gz-2] [INFO] [1795873518.528061658] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[gz-2] [WARN] [1795873518.532435768] [controller_manager]: The use of remapping arguments to the controller_manager node is deprecated. Please use the '--controller-ros-args' argument of the spawner to pass remapping arguments to the controller node.
+[gz-2] [INFO] [1795873518.532549126] [controller_manager]: Controller 'joint_state_broadcaster' node arguments: --ros-args --params-file /home/ethan/sentry_ws/install/sentry_bringup/share/sentry_bringup/config/omni_control.yaml --ros-args --remap /omni_base_controller/odom:=/odom -p use_sim_time:=true --param use_sim_time:=true 
+[lifecycle_manager-23] [INFO] [1795873518.580980232] [lifecycle_manager_navigation]: Server collision_monitor connected with bond.
+[lifecycle_manager-23] [INFO] [1795873518.581073859] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[spawner-14] [INFO] [1795873518.581031411] [spawner_joint_state_broadcaster]: Loaded joint_state_broadcaster
+[bt_navigator-22] [INFO] [1795873518.581483002] [bt_navigator]: Activating
+[gz-2] [INFO] [1795873518.664988234] [controller_manager]: Configuring controller: 'joint_state_broadcaster'
+[gz-2] [INFO] [1795873518.665183225] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[gz-2] [INFO] [1795873518.687672550] [controller_manager]: Activating controllers: [ joint_state_broadcaster ]
+[gz-2] [INFO] [1795873518.702242750] [controller_manager]: Successfully switched controllers!
+[bt_navigator-22] [INFO] [1795873518.705060807] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[spawner-14] [INFO] [1795873518.717122026] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+[lifecycle_manager-23] [INFO] [1795873518.814863583] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[lifecycle_manager-23] [INFO] [1795873518.814994035] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-23] [INFO] [1795873518.815010944] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[INFO] [spawner-14]: process has finished cleanly [pid 22889]
+[scenario_car.py-9] [WARN] [1795873520.079198807] [scenario_car]: scenario_car: is_active 请求 3 s 无响应，重发
+[scenario_car.py-9] [INFO] [1795873520.286153530] [scenario_car]: scenario_car: 等待就绪: nav2_active
+[omni_cmd_adapter.py-8] [INFO] [1795873521.121706217] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 0 commands
+[scenario_car.py-9] [INFO] [1795873522.159892864] [scenario_car]: scenario_car: 就绪检查通过，开始 3.0 s 仿真倒计时
+[safety_scan_relay.py-5] [INFO] [1795873522.510976032] [safety_scan_relay]: relayed 100 scans
+[scenario_car.py-9] [INFO] [1795873525.359509723] [scenario_car]: scenario_car: /sim/match_started=true，开赛
+[spin_permit.py-13] [INFO] [1795873525.463355477] [spin_permit]: spin_permit: request=0.00 reason=state:WAIT_START cluster=None speed=0.0
+[two_car_mission.py-12] [INFO] [1795873525.463349541] [two_car_mission]: two_car_mission: -> GO_CENTER（开赛信号已到，发送中央目标）
+[scenario_car.py-9] [INFO] [1795873525.463606864] [scenario_car]: scenario_car: 开始执行 clear 路线（位姿来源 truth）
+[spin_permit.py-13] [INFO] [1795873525.571229263] [spin_permit]: spin_permit: request=0.00 reason=not_translating cluster=None speed=0.0
+[bt_navigator-22] [INFO] [1795873525.571639969] [bt_navigator]: Begin navigating from current location (-5.10, -2.10) to (0.00, 0.00)
+[two_car_mission.py-12] [INFO] [1795873525.572123745] [two_car_mission]: two_car_mission: 目标已接受 id=1eeff53f
+[controller_server-16] [INFO] [1795873525.593509334] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-16] [WARN] [1795873525.593556661] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
+[controller_server-16] [WARN] [1795873525.593566198] [controller_server]: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+[controller_server-16] [INFO] [1795873525.843810959] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873525.898154253] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.091
+[controller_server-16] [INFO] [1795873526.093860879] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873526.110175286] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=0.975 speed=0.269
+[controller_server-16] [INFO] [1795873526.293798544] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873526.319771210] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.437
+[omni_cmd_adapter.py-8] [INFO] [1795873526.422084176] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 17 commands
+[spin_permit.py-13] [INFO] [1795873526.530429358] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.084 speed=0.485
+[controller_server-16] [INFO] [1795873526.543801016] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873526.743794867] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873526.993827133] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873527.060384901] [spin_permit]: spin_permit: request=0.80 reason=permit cluster=1.182 speed=0.475
+[controller_server-16] [INFO] [1795873527.193803908] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873527.271262088] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.473
+[controller_server-16] [INFO] [1795873527.443821292] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873527.484198648] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.229 speed=0.462
+[controller_server-16] [INFO] [1795873527.643806029] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873527.802895667] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.457
+[controller_server-16] [INFO] [1795873527.893812099] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873527.907307968] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.256 speed=0.443
+[controller_server-16] [INFO] [1795873528.093807778] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873528.343802912] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873528.452476392] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.261
+[controller_server-16] [INFO] [1795873528.543975892] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873528.671073929] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.384 speed=0.305
+[controller_server-16] [INFO] [1795873528.793823551] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873528.993816480] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873529.132163392] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.491
+[controller_server-16] [INFO] [1795873529.243841781] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873529.362397571] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.586 speed=0.485
+[controller_server-16] [INFO] [1795873529.443810646] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873529.479029615] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.482
+[controller_server-16] [INFO] [1795873529.693836266] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873529.843947260] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.436 speed=0.468
+[controller_server-16] [INFO] [1795873529.893792270] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873530.143798214] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873530.343825033] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873530.372661233] [spin_permit]: spin_permit: request=0.80 reason=permit cluster=1.261 speed=0.487
+[spin_permit.py-13] [INFO] [1795873530.483015063] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.478
+[controller_server-16] [INFO] [1795873530.593847513] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873530.698321306] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.231 speed=0.441
+[controller_server-16] [INFO] [1795873530.793802215] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873530.911471800] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.424
+[controller_server-16] [INFO] [1795873531.043815460] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873531.243830890] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873531.443857739] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.217 speed=0.456
+[controller_server-16] [INFO] [1795873531.493813626] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873531.693825902] [controller_server]: Passing new path to controller.
+[omni_cmd_adapter.py-8] [INFO] [1795873531.872234935] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 126 commands
+[controller_server-16] [INFO] [1795873531.943833201] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873531.978454372] [spin_permit]: spin_permit: request=0.80 reason=permit cluster=1.228 speed=0.45
+[controller_server-16] [INFO] [1795873532.143799649] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873532.194300722] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.484
+[controller_server-16] [INFO] [1795873532.393823316] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873532.406119980] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.22 speed=0.483
+[controller_server-16] [INFO] [1795873532.593806521] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873532.621593176] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.475
+[controller_server-16] [INFO] [1795873532.843806008] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873532.955730872] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.195 speed=0.465
+[controller_server-16] [INFO] [1795873533.043811119] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873533.293805101] [controller_server]: Passing new path to controller.
+[safety_scan_relay.py-5] [INFO] [1795873533.353699360] [safety_scan_relay]: relayed 200 scans
+[controller_server-16] [INFO] [1795873533.493805122] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873533.540676962] [spin_permit]: spin_permit: request=0.80 reason=permit cluster=1.198 speed=0.491
+[controller_server-16] [INFO] [1795873533.743826987] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873533.881054438] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.419
+[controller_server-16] [INFO] [1795873533.943801267] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873534.095235853] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.215 speed=0.393
+[controller_server-16] [INFO] [1795873534.193818042] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873534.393813975] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873534.414005927] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.442
+[spin_permit.py-13] [INFO] [1795873534.631219822] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.271 speed=0.473
+[controller_server-16] [INFO] [1795873534.643865626] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873534.843827802] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873535.093825697] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873535.182788589] [spin_permit]: spin_permit: request=0.80 reason=permit cluster=1.373 speed=0.496
+[controller_server-16] [INFO] [1795873535.293804077] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873535.544028907] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873535.636160805] [spin_permit]: spin_permit: request=0.00 reason=no_dynamic_cluster cluster=None speed=0.389
+[controller_server-16] [INFO] [1795873535.743891838] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873535.745835300] [spin_permit]: spin_permit: request=0.00 reason=stabilizing cluster=1.306 speed=0.365
+[controller_server-16] [INFO] [1795873535.993826311] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873536.193821539] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873536.299050359] [spin_permit]: spin_permit: request=0.80 reason=permit cluster=1.319 speed=0.448
+[controller_server-16] [INFO] [1795873536.393879694] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873536.643814818] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873536.893819534] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873537.093801513] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873537.293838323] [controller_server]: Passing new path to controller.
+[omni_cmd_adapter.py-8] [INFO] [1795873537.418849195] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 236 commands
+[controller_server-16] [INFO] [1795873537.543808644] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873537.793838231] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873537.993829197] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873538.243800015] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873538.443856027] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873538.693802030] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873538.893807317] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873539.143798967] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873539.343764029] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873539.593779867] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873539.793809281] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873540.043835262] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873540.243825597] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873540.493812804] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873540.693844590] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873540.943887236] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873541.143812969] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873541.393816002] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873541.593863622] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873541.843847823] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873542.043801630] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873542.293801841] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873542.493799507] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873542.743804043] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873542.943794655] [controller_server]: Passing new path to controller.
+[omni_cmd_adapter.py-8] [INFO] [1795873543.068605179] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 349 commands
+[controller_server-16] [INFO] [1795873543.193809109] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873543.393807285] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873543.643818730] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873543.843803455] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873544.043799522] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873544.293813603] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873544.543834219] [controller_server]: Passing new path to controller.
+[safety_scan_relay.py-5] [INFO] [1795873544.635827881] [safety_scan_relay]: relayed 300 scans
+[controller_server-16] [INFO] [1795873544.743794843] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873544.993831072] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873545.193797405] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873545.443886152] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873545.643803187] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873545.893817191] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873546.093809028] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873546.343789605] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873546.543802140] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873546.793803638] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873546.993864401] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873547.243822555] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873547.443827611] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873547.693826450] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873547.893814367] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873548.143811179] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873548.343804811] [controller_server]: Passing new path to controller.
+[scenario_car.py-9] [INFO] [1795873548.402950723] [scenario_car]: scenario_car: 到终点 (1.4, -3.3)，输出零速（保持在场）
+[controller_server-16] [INFO] [1795873548.593861547] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873548.793796624] [controller_server]: Passing new path to controller.
+[omni_cmd_adapter.py-8] [INFO] [1795873548.870426497] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 465 commands
+[controller_server-16] [INFO] [1795873549.043804758] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873549.243811951] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873549.493830630] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873549.693845449] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873549.943832506] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873550.143823680] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873550.393810613] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873550.593799970] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873550.843813265] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873551.043814118] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873551.293810253] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873551.493766722] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873551.743824478] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873551.943865433] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873552.193789287] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873552.393803602] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873552.643823852] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873552.843840961] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873553.093866679] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873553.293830457] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873553.543829261] [controller_server]: Passing new path to controller.
+[spin_permit.py-13] [INFO] [1795873553.711535255] [spin_permit]: spin_permit: request=0.00 reason=near_goal cluster=None speed=0.445
+[controller_server-16] [INFO] [1795873553.743847060] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873553.993819605] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873554.193823543] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873554.393798218] [controller_server]: Passing new path to controller.
+[controller_server-16] [INFO] [1795873554.593908660] [controller_server]: Reached the goal!
+[controller_server-16] [INFO] [1795873554.594538102] [controller_server]: Optimizer reset
+[bt_navigator-22] [INFO] [1795873554.622084730] [bt_navigator]: Goal succeeded
+[omni_cmd_adapter.py-8] [INFO] [1795873554.635535252] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 581 commands
+[safety_scan_relay.py-5] [INFO] [1795873556.131784526] [safety_scan_relay]: relayed 400 scans
+[omni_cmd_adapter.py-8] [INFO] [1795873560.162886902] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 602 commands
+[two_car_mission.py-12] [INFO] [1795873560.815555810] [two_car_mission]: two_car_mission: -> HOLD_CENTER（驻留 5.0 s 完成（平移 0.000 m/s、角速度 0.000 rad/s））
+[two_car_mission.py-12] [INFO] [1795873560.815845134] [two_car_mission]: two_car_mission: 中央区驻留完成，累计 5.00 s
+[spin_permit.py-13] [INFO] [1795873560.921359639] [spin_permit]: spin_permit: request=0.00 reason=state:HOLD_CENTER cluster=None speed=0.0
+[omni_cmd_adapter.py-8] [INFO] [1795873565.644925635] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 602 commands
+[safety_scan_relay.py-5] [INFO] [1795873567.103743335] [safety_scan_relay]: relayed 500 scans
+[omni_cmd_adapter.py-8] [INFO] [1795873571.155061859] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 602 commands
+[omni_cmd_adapter.py-8] [INFO] [1795873576.657783776] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 602 commands
+[safety_scan_relay.py-5] [INFO] [1795873578.117880042] [safety_scan_relay]: relayed 600 scans
+[lifecycle_manager-23] [INFO] [1795873579.171490507] [rclcpp]: signal_handler(SIGINT/SIGTERM)
