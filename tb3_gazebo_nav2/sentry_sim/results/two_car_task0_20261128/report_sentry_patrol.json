@@ -1,0 +1,518 @@
+{
+ "points_file": "/home/ethan/sentry_ws/src/sentry_bringup/config/patrol_points.yaml",
+ "points": [
+  {
+   "x": -0.037,
+   "y": 1.488,
+   "yaw": 0.0
+  },
+  {
+   "x": -4.362,
+   "y": 2.388,
+   "yaw": -0.501
+  },
+  {
+   "x": -4.787,
+   "y": -1.613,
+   "yaw": 0.325
+  },
+  {
+   "x": 4.362,
+   "y": -2.362,
+   "yaw": 2.645
+  },
+  {
+   "x": 4.763,
+   "y": 2.013,
+   "yaw": -2.742
+  }
+ ],
+ "ready_wall_s": 1.88,
+ "map": {
+  "width": 512,
+  "height": 352,
+  "resolution": 0.02500000037252903,
+  "origin": [
+   -6.4,
+   -4.4
+  ],
+  "occupied_cells": 56240
+ },
+ "scan_at_spawn": {
+  "frame": "base_footprint",
+  "rays": 720,
+  "finite": 695,
+  "r_min": 1.398,
+  "r_max": 7.165,
+  "r_median": 4.025,
+  "frac_3.3_3.5": 0.0144,
+  "hist_0p5m": {
+   "1.0": 47,
+   "1.5": 127,
+   "2.0": 38,
+   "2.5": 40,
+   "3.0": 30,
+   "3.5": 43,
+   "4.0": 177,
+   "4.5": 39,
+   "5.0": 29,
+   "5.5": 23,
+   "6.0": 52,
+   "6.5": 38,
+   "7.0": 12
+  },
+  "band_3.3_3.5_rays": 10,
+  "band_azimuth_deg": [
+   -9.5,
+   171.5
+  ],
+  "band_azimuth_hist": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   7,
+   0,
+   0,
+   1,
+   0,
+   0,
+   2
+  ],
+  "band_azimuth_hist_bins_deg": [
+   -180,
+   -150,
+   -120,
+   -90,
+   -60,
+   -30,
+   0,
+   30,
+   60,
+   90,
+   120,
+   150
+  ],
+  "band_to_nearest_box_m": {
+   "median": 0.0,
+   "p90": 0.0025,
+   "max": 0.0246,
+   "frac_within_5cm": 1.0
+  },
+  "band_world_xy_sample": [
+   [
+    3.449,
+    -0.577
+   ],
+   [
+    3.383,
+    -0.536
+   ],
+   [
+    3.438,
+    -0.483
+   ],
+   [
+    3.427,
+    -0.421
+   ],
+   [
+    3.449,
+    -0.393
+   ],
+   [
+    3.431,
+    -0.33
+   ],
+   [
+    3.41,
+    -0.238
+   ],
+   [
+    1.475,
+    2.959
+   ]
+  ]
+ },
+ "start_gt": [
+  27.096,
+  -0.0,
+  0.0,
+  0.0
+ ],
+ "server_ready": true,
+ "rest": {
+  "sim_s": 4.88,
+  "wall_s": 5.0,
+  "rtf": 0.975,
+  "cpu_pct_of_one_core": 549.3,
+  "procs": 16
+ },
+ "legs": [
+  {
+   "index": 1,
+   "point": [
+    -0.037,
+    1.488,
+    0.0
+   ],
+   "accepted": true,
+   "status": 4,
+   "status_name": "SUCCEEDED",
+   "error_code": 0,
+   "error_msg": "",
+   "recoveries": 0,
+   "distance_remaining_fb": 0.215,
+   "sim_s": 6.17,
+   "wall_s": 6.3,
+   "start_gt": [
+    31.976,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "end_gt": [
+    38.156,
+    0.024,
+    1.326,
+    0.185
+   ],
+   "arrival_err_m_gt": 0.173,
+   "yaw_err_rad_gt": 0.185,
+   "min_clear_m_gt": 1.386,
+   "min_clear_at_gt": [
+    0.114,
+    1.197
+   ],
+   "costmap_at_goal": 4,
+   "truth_samples": 334,
+   "travelled_m": 1.43,
+   "avg_speed_mps": 0.232,
+   "plan_msgs": 28,
+   "plan_len_m": 1.51,
+   "cmd_mean_speed": 0.245,
+   "cmd_peak_speed": 0.524,
+   "cmd_zero_frac": 0.0,
+   "longest_stall_sim_s": 0.0,
+   "planner_fail_log": 0,
+   "progress_fail_log": 0
+  },
+  {
+   "index": 2,
+   "point": [
+    -4.362,
+    2.388,
+    -0.501
+   ],
+   "accepted": true,
+   "status": 4,
+   "status_name": "SUCCEEDED",
+   "error_code": 0,
+   "error_msg": "",
+   "recoveries": 0,
+   "distance_remaining_fb": 0.0,
+   "sim_s": 14.99,
+   "wall_s": 16.0,
+   "start_gt": [
+    38.156,
+    0.024,
+    1.326,
+    0.185
+   ],
+   "end_gt": [
+    53.136,
+    -4.367,
+    2.385,
+    -0.682
+   ],
+   "arrival_err_m_gt": 0.006,
+   "yaw_err_rad_gt": 0.181,
+   "min_clear_m_gt": 1.367,
+   "min_clear_at_gt": [
+    -3.591,
+    2.633
+   ],
+   "costmap_at_goal": 0,
+   "truth_samples": 774,
+   "travelled_m": 5.35,
+   "avg_speed_mps": 0.357,
+   "plan_msgs": 72,
+   "plan_len_m": 4.93,
+   "cmd_mean_speed": 0.361,
+   "cmd_peak_speed": 0.884,
+   "cmd_zero_frac": 0.047,
+   "longest_stall_sim_s": 0.38,
+   "planner_fail_log": 0,
+   "progress_fail_log": 0
+  },
+  {
+   "index": 3,
+   "point": [
+    -4.787,
+    -1.613,
+    0.325
+   ],
+   "accepted": true,
+   "status": 4,
+   "status_name": "SUCCEEDED",
+   "error_code": 0,
+   "error_msg": "",
+   "recoveries": 0,
+   "distance_remaining_fb": 0.055,
+   "sim_s": 11.36,
+   "wall_s": 12.25,
+   "start_gt": [
+    53.136,
+    -4.367,
+    2.385,
+    -0.682
+   ],
+   "end_gt": [
+    64.496,
+    -4.776,
+    -1.562,
+    0.121
+   ],
+   "arrival_err_m_gt": 0.052,
+   "yaw_err_rad_gt": 0.204,
+   "min_clear_m_gt": 1.083,
+   "min_clear_at_gt": [
+    -4.633,
+    -0.985
+   ],
+   "costmap_at_goal": 9,
+   "truth_samples": 593,
+   "travelled_m": 4.17,
+   "avg_speed_mps": 0.367,
+   "plan_msgs": 55,
+   "plan_len_m": 4.06,
+   "cmd_mean_speed": 0.36,
+   "cmd_peak_speed": 0.961,
+   "cmd_zero_frac": 0.016,
+   "longest_stall_sim_s": 0.09,
+   "planner_fail_log": 0,
+   "progress_fail_log": 0
+  },
+  {
+   "index": 4,
+   "point": [
+    4.362,
+    -2.362,
+    2.645
+   ],
+   "accepted": true,
+   "status": 4,
+   "status_name": "SUCCEEDED",
+   "error_code": 0,
+   "error_msg": "",
+   "recoveries": 0,
+   "distance_remaining_fb": 0.017,
+   "sim_s": 69.35,
+   "wall_s": 75.15,
+   "start_gt": [
+    64.496,
+    -4.776,
+    -1.562,
+    0.121
+   ],
+   "end_gt": [
+    133.856,
+    4.362,
+    -2.343,
+    2.86
+   ],
+   "arrival_err_m_gt": 0.019,
+   "yaw_err_rad_gt": 0.215,
+   "min_clear_m_gt": 1.049,
+   "min_clear_at_gt": [
+    -4.599,
+    -0.266
+   ],
+   "costmap_at_goal": 0,
+   "truth_samples": 3493,
+   "travelled_m": 16.72,
+   "avg_speed_mps": 0.241,
+   "plan_msgs": 334,
+   "plan_len_m": 16.22,
+   "cmd_mean_speed": 0.249,
+   "cmd_peak_speed": 0.755,
+   "cmd_zero_frac": 0.015,
+   "longest_stall_sim_s": 0.1,
+   "planner_fail_log": 0,
+   "progress_fail_log": 0
+  },
+  {
+   "index": 5,
+   "point": [
+    4.763,
+    2.013,
+    -2.742
+   ],
+   "accepted": true,
+   "status": 4,
+   "status_name": "SUCCEEDED",
+   "error_code": 0,
+   "error_msg": "",
+   "recoveries": 1,
+   "distance_remaining_fb": 0.043,
+   "sim_s": 12.69,
+   "wall_s": 15.51,
+   "start_gt": [
+    133.856,
+    4.362,
+    -2.343,
+    2.86
+   ],
+   "end_gt": [
+    146.536,
+    4.769,
+    1.966,
+    -2.957
+   ],
+   "arrival_err_m_gt": 0.047,
+   "yaw_err_rad_gt": 0.215,
+   "min_clear_m_gt": 1.09,
+   "min_clear_at_gt": [
+    4.59,
+    1.479
+   ],
+   "costmap_at_goal": 8,
+   "truth_samples": 659,
+   "travelled_m": 4.5,
+   "avg_speed_mps": 0.354,
+   "plan_msgs": 69,
+   "plan_len_m": 4.5,
+   "cmd_mean_speed": 0.34,
+   "cmd_peak_speed": 0.93,
+   "cmd_zero_frac": 0.01,
+   "longest_stall_sim_s": 0.04,
+   "planner_fail_log": 1,
+   "progress_fail_log": 0
+  }
+ ],
+ "patrol": {
+  "n_points": 5,
+  "succeeded": 5,
+  "sim_s_total": 114.56,
+  "wall_s_total": 125.21,
+  "rtf_run": 0.915,
+  "cpu_pct_of_one_core": 533.6,
+  "cpu_pct_of_24_cores": 22.2,
+  "procs": 16,
+  "planner_fail_log_total": 1,
+  "progress_fail_log_total": 0
+ },
+ "safety": {
+  "min_clear_m_gt": 1.049,
+  "min_clear_at_gt": [
+   -4.599,
+   -0.266
+  ],
+  "min_clear_sim_t": 71.48,
+  "truth_samples": 5853,
+  "below_0p35_m_samples": 0,
+  "below_0p25_m_samples": 0,
+  "collision": false,
+  "map_occupied_samples": 0,
+  "map_lethal_samples": 0
+ },
+ "scan_late": {
+  "frame": "base_footprint",
+  "rays": 720,
+  "finite": 693,
+  "r_min": 1.164,
+  "r_max": 10.933,
+  "r_median": 2.267,
+  "frac_3.3_3.5": 0.0231,
+  "hist_0p5m": {
+   "1.0": 126,
+   "1.5": 117,
+   "2.0": 155,
+   "2.5": 87,
+   "3.0": 66,
+   "3.5": 21,
+   "4.0": 38,
+   "4.5": 3,
+   "5.0": 1,
+   "5.5": 16,
+   "6.0": 29,
+   "6.5": 4,
+   "7.0": 2
+  },
+  "band_3.3_3.5_rays": 16,
+  "band_azimuth_deg": [
+   -41.0,
+   105.5
+  ],
+  "band_azimuth_hist": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   10,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "band_azimuth_hist_bins_deg": [
+   -180,
+   -150,
+   -120,
+   -90,
+   -60,
+   -30,
+   0,
+   30,
+   60,
+   90,
+   120,
+   150
+  ],
+  "band_to_nearest_box_m": {
+   "median": 0.0,
+   "p90": 0.1909,
+   "max": 0.2231,
+   "frac_within_5cm": 0.8125
+  },
+  "band_world_xy_sample": [
+   [
+    1.879,
+    3.664
+   ],
+   [
+    1.825,
+    3.627
+   ],
+   [
+    1.715,
+    3.654
+   ],
+   [
+    1.735,
+    0.643
+   ],
+   [
+    1.764,
+    0.561
+   ],
+   [
+    1.784,
+    0.506
+   ],
+   [
+    1.773,
+    0.468
+   ],
+   [
+    1.72,
+    0.375
+   ]
+  ]
+ },
+ "elapsed_wall_s": 130.4
+}

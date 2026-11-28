@@ -1,0 +1,7 @@
+leg 1 [-0.037, 1.488, 0.0]: SUCCEEDED err=0.173 m clear=1.386 sim=6.2s trav=1.43 m plan=1.51 m vmean=0.24 vpeak=0.52 stall=-1.0s plfail=0 progfail=0
+leg 2 [-4.362, 2.388, -0.501]: SUCCEEDED err=0.006 m clear=1.367 sim=15.0s trav=5.35 m plan=4.93 m vmean=0.36 vpeak=0.88 stall=0.4s plfail=0 progfail=0
+leg 3 [-4.787, -1.613, 0.325]: SUCCEEDED err=0.052 m clear=1.083 sim=11.4s trav=4.17 m plan=4.06 m vmean=0.36 vpeak=0.96 stall=0.1s plfail=0 progfail=0
+leg 4 [4.362, -2.362, 2.645]: SUCCEEDED err=0.019 m clear=1.049 sim=69.3s trav=16.72 m plan=16.22 m vmean=0.25 vpeak=0.76 stall=0.1s plfail=0 progfail=0
+leg 5 [4.763, 2.013, -2.742]: SUCCEEDED err=0.047 m clear=1.090 sim=12.7s trav=4.50 m plan=4.50 m vmean=0.34 vpeak=0.93 stall=0.0s plfail=1 progfail=0
+{"patrol": {"n_points": 5, "succeeded": 5, "sim_s_total": 114.56, "wall_s_total": 125.21, "rtf_run": 0.915, "cpu_pct_of_one_core": 533.6, "cpu_pct_of_24_cores": 22.2, "procs": 16, "planner_fail_log_total": 1, "progress_fail_log_total": 0}, "safety": {"min_clear_m_gt": 1.049, "min_clear_at_gt": [-4.599, -0.266], "min_clear_sim_t": 71.48, "truth_samples": 5853, "below_0p35_m_samples": 0, "below_0p25_m_samples": 0, "collision": false, "map_occupied_samples": 0, "map_lethal_samples": 0}}
+REPORT /home/ethan/sentry_ws/results/report_sentry_patrol.json

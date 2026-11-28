@@ -1,0 +1,6 @@
+[run_sentry_nav] remaining in domain 45: 
+[run_sentry_nav] ROS_DOMAIN_ID=45 launching sentry_nav2 (args: gui:=false)
+[run_sentry_nav] OK  action=/navigate_to_pose  map_resolution=0.02500000037252903   map->base_footprint_echo_lines=9  log=/tmp/sentry_nav/nav.log
+[controller_server-10] [INFO] [1795862400.226755708] [local_costmap.local_costmap]: Message Filter dropping message: frame 'base_footprint' at time 13.200 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-12] [INFO] [1795862400.230944432] [global_costmap.global_costmap]: Message Filter dropping message: frame 'base_footprint' at time 13.200 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[safety_scan_relay.py-4] [INFO] [1795862407.861004445] [safety_scan_relay]: relayed 200 scans
