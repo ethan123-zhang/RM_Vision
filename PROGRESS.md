@@ -1,16 +1,44 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-11-29 下午（**GUI 演示验收**：`clear` 与 `spin_track` 各现场跑一局，
+> 最后更新：2026-11-29 傍晚（**任务 5 独立观测云台完成**：5.1–5.3 全部 PASS（17/17 判据，
+> 独立复现 3.95°）；`camera:=false` 回归 6/6。**下次会话从任务 6（双车验收矩阵）开始**）
+> 上一轮：2026-11-29 下午（GUI 演示验收：`clear` 与 `spin_track` 各现场跑一局，
 > 界面上确认"双车到中央驻留"与"边走边转 + 近目标自动收旋转"都正常；**无代码改动**）
-> 上一轮：2026-11-28 深夜（RMUL 2027 双车全向哨兵计划：**任务 0–4 完成**（基线、全向轮底盘、区域/限制图、
-> 双车开赛与中央驻留、小陀螺与断流停机）；
-> 提交 `cc4203d`/`fba1953`/`d727cd3`/`0b01f6d`/本轮任务 4 **仅本地、未推送**（校园网禁代理）；
-> **下次会话从任务 5（观测云台）开始**。遗留：参考 CAD 忠实度未验收、车体低阻滑行、
-> 区域侧别/中央区尺寸是约定值、`yield`/`blocked` 与 cross/head_on 交会时刻需任务 6 调参、
-> TF 失效注入未做）
+> 再上一轮：2026-11-28 深夜（RMUL 2027 双车全向哨兵计划：任务 0–4 完成（基线、全向轮底盘、
+> 区域/限制图、双车开赛与中央驻留、小陀螺与断流停机）；遗留：参考 CAD 忠实度未验收、
+> 车体低阻滑行、区域侧别/中央区尺寸是约定值、交会时刻需任务 6 调参、TF 失效注入未做）
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
+
+> **🆕 2026-11-29 傍晚 任务 5（独立观测云台）**：交接
+> [2026-11-29-two-car-task5-observation-gimbal.md](docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md)。
+> - **新增**：`scripts/observation_gimbal.py`（TF→相对 yaw、unwrap+角速度外推、限位 clamp/斜坡、
+>   `/gimbal/debug`）、`tools/verify_gimbal.py`（17 条判据 + `--replay`）；URDF 在
+>   `omni + camera:=true` 分支加 `gimbal_yaw_joint(±2.6)`/`gimbal_pitch_joint`/`camera_link`/
+>   `camera_optical_frame`，相机 sensor 挂 pitch link；两轴进 `ros2_control`（position 指令）+
+>   `gimbal_controller`（JointGroupPositionController）；`two_car.yaml` 新 `gimbal` 节。
+> - **验收**：**17/17 PASS**（两次独立运行）—— 可达角域相机地图方位误差 95% 分位 **3.95°/3.96°**
+>   （判据 ≤10°）；`map->camera_optical_frame` 覆盖图像 stamp **513/513、516/516（100%）**，
+>   最大插值 0.060 s；静止段"只动云台"时 `/cmd_vel`、`/cmd_vel_nav` **0 条**、底盘真值位移/转角 0；
+>   gz 侧云台 link 姿态 vs 指令准静态 **0.0150 rad**；图像时刻相机相对姿态 3.61°；标记像素对照 0.0186 rad。
+>   回归：`camera:=false` spin_track **6/6**（重叠 27.40 s、3.54 圈、横向 0.082 m、接触 0）、pytest **16/16**；
+>   `camera:=false` 的 xacro 输出与任务 4 逐行一致（只差 autogen 注释路径）。
+> - **口径变更（重要）**：①yaw ±2.6 rad **有限行程**，底盘连续自转每圈必饱和一次（15.2% 时间）+
+>   1.4–1.5 s 回归；整圈连续保持物理不可行，5.3 只在**有效可达**样本取 95% 分位，全部可达样本
+>   的 95% 分位 **152.4°** 也写进报告。②云台桅杆穿过低位安全雷达 0.18 m 平面（正前方 ±8.9°、
+>   0.11–0.12 m 自回波）会让 NoTouch 永久停车 → `safety_scan_relay.py` 加**仅 camera:=true 生效**的
+>   正前方 ±11°/≤0.16 m 自遮挡过滤（默认关，`camera:=false` 逐位不变；0.16 m 在车体外廓内）。
+>   ③`gz_ros2_control` position 实为 P 速度环，`position_proportional_gain` 0.1→**20**。
+> - **下一步**：**任务 6 双车验收矩阵** —— `verify_two_car.py --scenario <名称> --repeats <n>`
+>   （clear×3、cross×5、head_on×5、yield×5、blocked×3、scan_loss×3、spin_track×3）；
+>   cross/head_on/yield/blocked **交会时刻调参**；TF 失效注入（停 `odin1_sim_bridge`）；
+>   scan_loss"断流后保持停车至结束"时序；每局 `report.json`（RTF/接触对/禁区交集/恢复次数）。
+>   **spin_track 行的相机判据复用本轮"有效可达"口径**，或先决定是否改连续回转云台。
+>
+> **🆕 2026-11-29 下午 GUI 演示（无代码改动）**：`clear` 与 `spin_track` 各现场跑一局，
+> 界面确认双车到中央驻留、边走边转 + 近目标自动收旋转正常；一局观察到 spin_permit 因对方靠近
+> （簇 1.27 m）短暂许可 0.8 rad/s（任务 3+4 同场生效）。
 
 > **🆕 2026-11-28 深夜 任务 4（小陀螺与近障碍退出）**：交接
 > [2026-11-28-two-car-task4-spin.md](docs/handoffs/2026-11-28-two-car-task4-spin.md)。

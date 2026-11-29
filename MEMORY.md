@@ -5,13 +5,14 @@
 ## 1. 当前状态
 
 - 现在做什么、卡在哪、下一步：[PROGRESS.md](PROGRESS.md)（顶部区块，最新的在最前）。
-- 最近一次交接：[docs/handoffs/2026-11-28-two-car-task4-spin.md](docs/handoffs/2026-11-28-two-car-task4-spin.md)（任务 4 小陀螺与近障碍退出：spin_track/scan_loss/clear 全绿，SpinRateCritic + spin_permit + 静态地图直发；遗留：交会时刻与 TF 失效注入留任务 6）。
-- 上一轮：[docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md](docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md)（任务 3 双车生成/开赛信号/中央驻留）。
+- 最近一次交接：[docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md](docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md)（任务 5 独立观测云台：5.1–5.3 全 PASS（17/17，可达角域 3.95°），`camera:=false` 回归 6/6；遗留：yaw 有限行程整圈不可连续保持、云台自遮挡过滤口径、任务 6 交会时刻）。
+- 上一轮：[docs/handoffs/2026-11-28-two-car-task4-spin.md](docs/handoffs/2026-11-28-two-car-task4-spin.md)（任务 4 小陀螺与近障碍退出：spin_track/scan_loss/clear 全绿，SpinRateCritic + spin_permit + 静态地图直发；遗留：交会时刻与 TF 失效注入留任务 6）。
 
 ## 2. 交接记录（docs/handoffs/）
 
 按会话追加，新文件优先于旧文件：
 
+- [2026-11-29 任务 5：独立观测云台（云台关节 + 地图固定方向保持 + 验收）](docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md)
 - [2026-11-28 任务 4：小陀螺与近障碍退出](docs/handoffs/2026-11-28-two-car-task4-spin.md)
 - [2026-11-28 任务 3：双车生成、开赛信号与中央驻留](docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md)
 - [2026-11-28 会话收尾：任务 0–2 与任务 3 进入点](docs/handoffs/2026-11-28-two-car-session-closeout.md) / [任务 2](docs/handoffs/2026-11-28-two-car-task2-zones-and-map.md) / [任务 1](docs/handoffs/2026-11-28-two-car-task1-omni-base.md)
