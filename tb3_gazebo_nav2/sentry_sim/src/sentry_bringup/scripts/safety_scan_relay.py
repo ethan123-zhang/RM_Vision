@@ -35,12 +35,27 @@ class SafetyScanRelay(Node):
         # 任务 4.4: 断流注入（scan_loss 场景）——为 true 时本节点完全不发扫描，
         # 让 collision_monitor 按 source_timeout 真实地"看不到数据"。
         self.declare_parameter('blackout_topic', '/sim/safety_scan_blackout')
+        # 任务 5.1：云台桅杆自遮挡过滤。低位雷达在 base_link +0.09 m（离地 0.18 m），
+        # 云台 yaw 桅杆（x=+0.13、半径 0.02 m，从车顶 0.15 m 升到俯仰轴 0.29 m）正好穿过
+        # 这个扫描平面，会在**正前方 ±8.9°** 产生 0.11~0.123 m 的自回波；NoTouch 多边形
+        # （0.5 m）把它当障碍 → collision_monitor 永久停住底盘（2026-11-29 实测：车 90 s
+        # 不动，任务层 SAFE_STOP）。这里按已知自车几何把正前方小扇区内的近距离点置 inf。
+        # 只在 camera:=true（云台存在）时由 launch 打开；默认 0 = 不过滤（旧行为不变）。
+        self.declare_parameter('self_mask_center_deg', 0.0)
+        self.declare_parameter('self_mask_half_deg', 0.0)
+        self.declare_parameter('self_mask_max_range', 0.0)
         in_topic = self.get_parameter('input_topic').value
         out_topic = self.get_parameter('output_topic').value
         self.frame_id = self.get_parameter('frame_id').value
         self.stale_after = float(self.get_parameter('stale_after').value)
         self.publish_empty = bool(self.get_parameter('publish_empty_when_stale').value)
         blackout_topic = self.get_parameter('blackout_topic').value
+        self.mask_center = math.radians(float(
+            self.get_parameter('self_mask_center_deg').value))
+        self.mask_half = math.radians(float(
+            self.get_parameter('self_mask_half_deg').value))
+        self.mask_range = float(self.get_parameter('self_mask_max_range').value)
+        self.masked_points = 0
         self.blackout = False
 
         # 传感器源用 best-effort（gz 桥可能也是 best-effort），输出用 reliable：
@@ -64,6 +79,11 @@ class SafetyScanRelay(Node):
         # safety_lidar:=false 时整车 216 s 纹丝不动，故障现象和"导航坏了"一样）。
         self.timer = self.create_timer(0.1, self.on_timer)
         self.get_logger().info(f'{in_topic} -> {out_topic} (frame_id={self.frame_id})')
+        if self.mask_half > 0.0 and self.mask_range > 0.0:
+            self.get_logger().info(
+                '云台桅杆自遮挡过滤开启：中心 %.1f°、半角 %.1f°、距离 ≤%.2f m 置 inf'
+                % (math.degrees(self.mask_center), math.degrees(self.mask_half),
+                   self.mask_range))
 
     def _empty_scan(self):
         msg = LaserScan()
@@ -108,15 +128,38 @@ class SafetyScanRelay(Node):
                 f'低位安全雷达 {self.stale_after:.1f} s 无数据，改发空扫描'
                 f'（安全层暂时是瞎的）；已发 {self.empty_sent} 帧')
 
+    def _apply_self_mask(self, msg):
+        """把云台桅杆自回波所在的窄扇区（近距）置 inf；返回被屏蔽点数。"""
+        if self.mask_half <= 0.0 or self.mask_range <= 0.0:
+            return 0
+        masked = 0
+        ranges = list(msg.ranges)
+        angle = msg.angle_min
+        for i, value in enumerate(ranges):
+            if math.isfinite(value) and value <= self.mask_range:
+                delta = math.atan2(math.sin(angle - self.mask_center),
+                                   math.cos(angle - self.mask_center))
+                if abs(delta) <= self.mask_half:
+                    ranges[i] = float('inf')
+                    masked += 1
+            angle += msg.angle_increment
+        if masked:
+            msg.ranges = ranges
+        return masked
+
     def on_scan(self, msg):
         if self.blackout:
             return
         msg.header.frame_id = self.frame_id
+        self.masked_points += self._apply_self_mask(msg)
         self.pub.publish(msg)
         self.last_rx = self.get_clock().now().nanoseconds / 1e9
         self.count += 1
         if self.count % 100 == 0:
-            self.get_logger().info(f'relayed {self.count} scans')
+            self.get_logger().info(
+                f'relayed {self.count} scans; self-mask dropped {self.masked_points} '
+                f'points (±{math.degrees(self.mask_half):.1f}° / '
+                f'{self.mask_range:.2f} m)')
 
 
 def main():

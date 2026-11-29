@@ -24,7 +24,7 @@ STATE_DIR="${SENTRY_TWO_CAR_STATE:-/tmp/sentry_two_car}"
 PGID_FILE="${STATE_DIR}/launch.pgid"
 
 # 注意：新增节点一定要加进 PATTERN（任务 1 的教训：漏了 omni_cmd_adapter 就会留孤儿）
-PATTERN='gz sim|gz-sim-server|ros2 launch sentry|parameter_bridge|ros_gz_sim|odin1_sim_bridge|pointcloud_to_laserscan|robot_state_publisher|safety_scan_relay|omni_cmd_adapter\.py|controller_manager|spawner|map_click\.py|nav2_|map_server|controller_server|planner_server|bt_navigator|behavior_server|smoother_server|waypoint_follower|velocity_smoother|collision_monitor|route_server|docking_server|lifecycle_manager|scenario_car\.py|two_car_mission\.py|spin_permit\.py'
+PATTERN='gz sim|gz-sim-server|ros2 launch sentry|parameter_bridge|ros_gz_sim|odin1_sim_bridge|pointcloud_to_laserscan|robot_state_publisher|safety_scan_relay|omni_cmd_adapter\.py|controller_manager|spawner|map_click\.py|nav2_|map_server|controller_server|planner_server|bt_navigator|behavior_server|smoother_server|waypoint_follower|velocity_smoother|collision_monitor|route_server|docking_server|lifecycle_manager|scenario_car\.py|two_car_mission\.py|spin_permit\.py|observation_gimbal\.py'
 
 domain_pids() {
   local p d

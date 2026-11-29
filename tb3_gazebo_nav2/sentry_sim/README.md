@@ -322,6 +322,42 @@ goal handle）：
 等待 → RESUME → SUCCEEDED 到点 0.06 m**，全程 17.6 s、与敌车最小面距 +0.750 m，**5/5 判据过**。
 对比"死路→取消→停住"：让行多一步"等 + 恢复"，不把任务丢在地上。
 
+## 2.14 独立观测云台（任务 5，2026-11-29）
+
+**只装在双车用的 omni 底盘上**（`camera:=true` 时才有）：`base_link → gimbal_yaw_joint(z，
+±2.6 rad 有限行程) → gimbal_pitch_joint(y，[-0.6,+0.25]) → camera_link → camera_optical_frame`。
+yaw 轴在车顶前缘 `(0.13, 0, 0.06)`，pitch 轴再高 0.14 m（离地 0.29 m，与原固定相机同高）。
+相机 sensor 挂 `gimbal_pitch_link`（fixed 关节转换会被合并，挂 revolute 子 link 才不会丢），
+topic/分辨率/视场与 2.13 完全一致。**麦轮 + camera 仍走 2.13 的 base_link 固定相机**；
+`camera:=false` 的 URDF 与任务 4 完全一致（结构用例 16/16 不变）。
+
+```bash
+./run_sentry_two_car.sh scenario:=spin_track camera:=true gui:=false   # 起栈（含云台）
+# 云台调试： /gimbal/debug（JSON 10 Hz，目标/指令/反馈/饱和/原因）
+# 指令：     /gimbal_controller/commands（Float64MultiArray [yaw,pitch]，position 接口）
+python3 tools/verify_gimbal.py --output results/two_car_task5_20261129  # 验收（自己起停栈）
+./run_sentry_two_car.sh stop
+```
+
+**控制**：`scripts/observation_gimbal.py` 20 Hz，用 map→base_footprint TF（unwrap + 角速度
+外推到当前仿真时间）算 `yaw_cmd = wrap(target_map_yaw − base_yaw)`，按 `yaw.max_rate` 斜坡、
+clamp 到 ±2.6；pitch 固定 0.06 rad。`target_map_yaw`、限位、标记坐标全部在
+`config/two_car.yaml` 的 `gimbal` 节；验收脚本用同一份配置，不写死。`gz_ros2_control` 的
+position 指令是 P 速度环，`position_proportional_gain` 从默认 0.1 调到 20（时间常数 10 s→50 ms，
+否则跟不上小陀螺）。
+
+**验收**（`tools/verify_gimbal.py`，17 条判据全 PASS，证据在 `results/two_car_task5_20261129/`）：
+可达角域相机地图方位误差 95% 分位 **3.96°**（判据 ≤10°）；图像 stamp 查 TF **516/516**；
+静止段"只动云台"时 `/cmd_vel`、`/cmd_vel_nav` **0 条指令**、底盘真值 0 位移；gz 侧云台
+link 姿态 vs 指令准静态 **0.0166 rad**；固定标记 (2.0,-2.0) 的像素/方位对照 **0.9°**。
+
+**坑**：① yaw 是有限行程，底盘连续自转时每圈必然饱和一次、之后要 1.4–1.5 s 才回到目标；
+"整圈连续保持地面方位"物理上做不到，验收只在有效可达角域取 95% 分位，饱和/回归如实记录。
+② 桅杆穿过低位安全雷达 0.18 m 扫描平面，正前方 ±8.9° 有 0.11–0.12 m 自回波，会让
+collision_monitor 的 NoTouch 把车永久停住 —— `safety_scan_relay.py` 加了**只在该开关下生效**
+的正前方 ±11°/0.16 m 自遮挡过滤（默认关，`camera:=false` 旧行为不变）。
+③ 云台位置环用 20 Hz 指令；相机渲染仍压 RTF（llvmpipe 约 0.6），只在验收时开。
+
 ## 3. 已验证读数（全部可复跑）
 
 | 项 | 读数 |

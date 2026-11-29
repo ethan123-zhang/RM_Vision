@@ -222,12 +222,130 @@
     </gazebo>
   </xacro:if>
 
-  <!-- S3e: 前视相机（装甲板检测）。默认关；llvmpipe 下多一路 RGB 渲染会压 RTF。
-       装车顶前缘：base_link 系 (0.10, 0, 0.20) = 离地 0.29 m（略低于 Mid-360 的 0.30 m），
-       下俯 0.08 rad，480x360 @10 Hz、hfov 1.2 rad —— 1~4 m 处的 0.135 m 装甲板宽度
-       约 40~10 px，够 HSV 阈值检出。
-       帧名同安全雷达：gz 会给作用域名，检测节点用 TF 而不是 header.frame_id 做投影。 -->
+  <!-- ===== 任务 5.1：独立观测云台（omni + camera:=true）=====
+       链路：base_link → gimbal_yaw_joint(z) → gimbal_yaw_link
+                    → gimbal_pitch_joint(y) → gimbal_pitch_link
+                    → camera_link（fixed）→ camera_optical_frame（fixed）
+
+       安装关系（写死在这里，和 config/two_car.yaml 的 gimbal.mount 一致，验收脚本读配置核对）：
+         * yaw 轴：车顶前缘（base_link x=+0.13, z=+0.06；omni 车体顶面 = base_link +0.06）
+         * pitch 轴：yaw 轴正上方 0.14 m -> 离地 0.09+0.06+0.14 = 0.29 m（与原固定相机同高）
+         * 相机本体坐标系 = camera_link：+x 光轴、+z 向上；optical frame 按 ROS 光学约定
+           rpy=(-pi/2, 0, -pi/2)：z 朝前、x 朝右、y 朝下。
+       关节轴与机械限位：yaw 绕 +z、有限行程 ±2.6 rad（**不是**连续回转）；
+         pitch 绕 +y，正角向下俯，行程 [-0.6, +0.25]。
+       限位同时写进 config/two_car.yaml 的 gimbal 节（控制端 clamp 用），这里是物理端。
+
+       为什么相机 sensor 挂在 gimbal_pitch_link 而不是 camera_link：URDF->SDF 会把
+       camera_link 这个 fixed 关节合并掉（本文件 S3a 备注的老坑），<gazebo reference>
+       会一起丢；pitch 关节是 revolute，不会被合并，sensor pose 相对它写 ~0
+       （= camera_link 原点），所以物理成像原点与 TF 的 camera_optical_frame 一致。 -->
   <xacro:if value="$(arg camera)">
+    <xacro:if value="${drive_model == 'omni'}">
+    <link name="gimbal_yaw_link">
+      <inertial>
+        <origin xyz="0 0 0.07" rpy="0 0 0"/>
+        <mass value="0.20"/>
+        <inertia ixx="0.00070" iyy="0.00070" izz="0.00005"
+                 ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0.07" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.020" length="0.14"/></geometry>
+        <material name="gimbal_grey"><color rgba="0.35 0.37 0.40 1.0"/></material>
+      </visual>
+    </link>
+
+    <joint name="gimbal_yaw_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="gimbal_yaw_link"/>
+      <origin xyz="0.13 0 0.06" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-2.6" upper="2.6" effort="5.0" velocity="3.0"/>
+      <!-- 阻尼只压高频抖动；位置保持交给 gimbal_controller（任务 5.2） -->
+      <dynamics damping="0.05" friction="0.0"/>
+    </joint>
+
+    <link name="gimbal_pitch_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.12"/>
+        <inertia ixx="0.00005" iyy="0.00005" izz="0.00005"
+                 ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <geometry><box size="0.05 0.08 0.05"/></geometry>
+        <material name="gimbal_grey"><color rgba="0.35 0.37 0.40 1.0"/></material>
+      </visual>
+    </link>
+
+    <joint name="gimbal_pitch_joint" type="revolute">
+      <parent link="gimbal_yaw_link"/>
+      <child link="gimbal_pitch_link"/>
+      <origin xyz="0 0 0.14" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-0.6" upper="0.25" effort="5.0" velocity="2.0"/>
+      <dynamics damping="0.05" friction="0.0"/>
+    </joint>
+
+    <link name="camera_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.05"/>
+        <inertia ixx="0.00002" iyy="0.00002" izz="0.00002"
+                 ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.025 0 0" rpy="0 0 0"/>
+        <geometry><box size="0.04 0.06 0.04"/></geometry>
+        <material name="camera_dark"><color rgba="0.12 0.12 0.13 1.0"/></material>
+      </visual>
+    </link>
+
+    <joint name="camera_joint" type="fixed">
+      <parent link="gimbal_pitch_link"/>
+      <child link="camera_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="camera_optical_frame"/>
+
+    <joint name="camera_optical_joint" type="fixed">
+      <parent link="camera_link"/>
+      <child link="camera_optical_frame"/>
+      <origin xyz="0 0 0" rpy="-1.5707963268 0 -1.5707963268"/>
+    </joint>
+
+    <!-- 物理相机：topic/分辨率/视场与原固定相机完全一致，检测节点不用改 -->
+    <gazebo reference="gimbal_pitch_link">
+      <sensor name="camera" type="camera">
+        <pose>0 0 0 0 0 0</pose>
+        <topic>/camera/image</topic>
+        <camera_info_topic>/camera/camera_info</camera_info_topic>
+        <update_rate>10</update_rate>
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>1.2</horizontal_fov>
+          <image>
+            <width>480</width>
+            <height>360</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.05</near>
+            <far>20.0</far>
+          </clip>
+        </camera>
+      </sensor>
+    </gazebo>
+    </xacro:if>
+  </xacro:if>
+
+  <!-- S3e 兼容分支：麦轮 + camera:=true 保持原来的 base_link 固定相机（armor 检测回归不变）。
+       默认（camera:=false）这里一条都不生成，URDF 与任务 4 结束时完全一致。 -->
+  <xacro:if value="$(arg camera)">
+    <xacro:if value="${drive_model != 'omni'}">
     <gazebo reference="base_link">
       <sensor name="camera" type="camera">
         <pose>0.10 0 0.20 0 -0.08 0</pose>
@@ -250,6 +368,7 @@
         </camera>
       </sensor>
     </gazebo>
+    </xacro:if>
   </xacro:if>
 
   <gazebo>

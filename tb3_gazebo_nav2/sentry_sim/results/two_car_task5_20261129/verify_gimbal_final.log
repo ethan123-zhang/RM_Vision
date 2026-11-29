@@ -1,0 +1,33 @@
+===== 起栈: scenario=spin_track camera:=true =====
+  [t=12.00] 开赛，开始采集（仿真时间）
+  [t=45.70] HOLD_CENTER
+  标记生成 rc=0 spawn gimbal_marker at (2.00, -2.00) size=0.30: rc=True result=True
+  云台目标 -> -0.600 rad (accepted=True)
+  云台目标 -> -2.200 rad (accepted=True)
+  云台目标 -> -1.400 rad (accepted=True)
+  云台目标 -> -0.950 rad (accepted=True)
+  云台目标 -> -1.850 rad (accepted=True)
+  云台目标 -> -0.785 rad (accepted=True)
+  静止云台段 48.90..63.41 s
+
+===== 判据 =====
+  [PASS] 5.1 /joint_states 含云台两轴关节反馈: 关节名: back_wheel_joint, front_wheel_joint, gimbal_pitch_joint, gimbal_yaw_joint, left_wheel_joint, right_wheel_joint
+  [PASS] 5.1 云台关节反馈有实际数据: 反馈样本 5836 条；yaw 反馈 [-2.600, 1.528] rad，pitch 反馈 [-0.012, 0.068] rad
+  [PASS] 5.1 TF 链 map->camera_optical_frame 覆盖图像 stamp: 图像 516 张（header stamp 有效 516），查到完整 TF 516 张 = 100.0%；缺失 none
+  [PASS] 5.1 相机光学系与 gz 物理朝向一致: 方位差 95% 分位 0.0429 rad，俯仰差 95% 分位 0.0110 rad
+  [PASS] 5.1 相机安装关系与配置一致: TF 实测 base_link 里的相机原点 [0.13, 0.0, 0.2] m，配置 [0.13, 0.0, 0.2] m（偏差 0.0000 m）
+  [PASS] 5.1 雷达帧仍跟底盘（不在云台链上）: /scan frames=['base_footprint']，/scan_safety frames=['base_footprint']
+  [PASS] 5.2 云台指令在发布且受机械行程约束: 指令 1170 条，|yaw| 最大 2.600 rad（限位 2.60）；pitch 指令范围 [0.060, 0.060]
+  [PASS] 5.2 限位饱和与恢复如实记录: 饱和 debug 54 条（4 区间，共 5.00 s），恢复 4 次；原因计数 {'ok': 229, 'yaw_limit': 54, 'rate_limit': 54}
+  [PASS] 5.2 角速度斜坡生效: rate_limit debug 样本 80 条
+  [PASS] 5.2 关节反馈跟随指令（稳态 95% 分位 ≤0.15 rad）: 稳态 debug 样本 229；95% 分位 0.0453 rad（2.60°）
+  [PASS] 5.3 可达角域相机地图方位误差 95% 分位 ≤ 10°: 有效可达样本 108（自转段 |w|>0.20 rad/s）95% 分位 3.96°；全部可达样本 279 的 95% 分位 150.19°（含限位回归瞬态）；饱和 14.8% 时间、4 次回归、最长回归 1.50 s
+  [PASS] 5.3 图像与 TF 时间戳可对齐: TF 成功 516/516；TF 插值间隔最大 0.060 s（容差 0.15）
+  [PASS] 5.3 车静止时云台动作不产生底盘指令: 静止段 /cmd_vel 0 条 max=0.0、/cmd_vel_nav 0 条 max=0.0（阈值 0.001）
+  [PASS] 5.3 静止段底盘没动、云台确实在动: 真值位移 0.0 m / 转角 0.0 rad；gz 云台 yaw 扫过 1.627 rad（要求 ≥0.60）；指令范围 1.6 rad
+  [PASS] 5.3 gz 侧云台 link 姿态跟随指令（物理驱动证据）: 静止段准静态 95% 分位 0.0166 rad（阈值 0.050）；全静止段 0.1056 rad（含 2 rad/s 斜坡时 rate/gain≈0.1 rad 的已知滞后）；反馈准静态差 0.0134 rad；运段稳态 gz 95% 分位 0.0439 rad；gz link 样本 {'gimbal_yaw_link': 4490, 'gimbal_pitch_link': 4490, 'base_footprint_fixed_joint_lump__base_link_visual': 4490, 'base_footprint_fixed_joint_lump__livox_base_link_visual_1': 4490, 'gimbal_yaw_link_visual': 4490, 'gimbal_pitch_link_visual': 4490, 'gimbal_pitch_link_fixed_joint_lump__camera_link_visual_1': 4490, 'gimbal_marker': 1100}
+  [PASS] 5.3 图像时刻相机相对姿态 vs 指令（≤0.10 rad ≈5.7°）: 有效可达图像 163 帧：gz 云台相对姿态与指令差 95% 分位 0.0520 rad（2.98°）；P 位置环跟踪 1 rad/s 底盘的稳态滞后约 1/gain=0.05 rad
+  [PASS] 5.3 标记像素/方位对照（加分项，不 gate）: 标记 97 帧：像素方位差 95% 分位 0.0157 rad（阈值 0.050）；例：t=48.30 s 预期像素 (225.7, 179.4) 检出 (227.8, 177.9)
+
+总体: PASS
+报告: /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task5_20261129/report_gimbal.json

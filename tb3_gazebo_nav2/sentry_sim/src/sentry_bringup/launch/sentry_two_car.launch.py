@@ -27,6 +27,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess,
                             IncludeLaunchDescription, TimerAction)
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -137,6 +138,20 @@ def generate_launch_description():
         ),
     ])
 
+    # 6) 任务 5.2: 独立观测云台（只有 camera:=true 时 URDF 里才有 gimbal 关节）。
+    #    T+14 s：等 gz_ros2_control 的 controller_manager（T+3 s 建模型、T+10 s spawner）
+    #    和 odin1 替身的 map->odom TF 都稳定后再开始闭环。
+    observation_gimbal = TimerAction(period=14.0, actions=[
+        Node(
+            package='sentry_bringup',
+            executable='observation_gimbal.py',
+            name='observation_gimbal',
+            output='screen',
+            parameters=[{'use_sim_time': True, 'config_file': config_file}],
+            condition=IfCondition(LaunchConfiguration('camera')),
+        ),
+    ])
+
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='false'),
         DeclareLaunchArgument('scenario', default_value='clear'),
@@ -148,4 +163,5 @@ def generate_launch_description():
         scenario_car,
         mission,
         spin_permit,
+        observation_gimbal,
     ])

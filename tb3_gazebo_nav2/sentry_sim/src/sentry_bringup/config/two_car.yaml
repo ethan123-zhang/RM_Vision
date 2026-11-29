@@ -150,6 +150,69 @@ spin:
   scan_loss:
     blackout_after_s: 6.0        # scan_loss 场景：开赛后多久让安全雷达断流
 
+# 独立观测云台（计划任务 5）。observation_gimbal.py 读这一节；tools/verify_gimbal.py 用同一份
+# 配置做验收（目标方向、限位、标记坐标、阈值都在这里，脚本里不写死）。
+#
+# 口径：
+#   * target_map_yaw 是**地图系固定观察方向**（rad）。云台 yaw 指令 = wrap(target - 底盘 yaw)，
+#     所以底盘转、相机在地图里的朝向不动（独立云台的意义）。
+#   * yaw 是有限行程 ±2.6 rad（5.2 rad），**不是连续回转**；超出部分指令饱和在限位，
+#     验收只在可达角域（|wrap(target-底盘yaw)| ≤ 2.6 - margin）统计方位误差，饱和如实计数。
+#   * pitch 是定值（正角向下俯），机械行程 [-0.6, +0.25]。
+gimbal:
+  map_frame: map
+  base_frame: base_footprint
+  # 地图系固定观察方向：从中央控制区 (0,0) 指向场地标记 (2.0,-2.0) 的方位
+  target_map_yaw: -0.785398
+  pitch_rad: 0.06                 # 下俯 3.4°：2.8 m 处光轴落在离地 ~0.12 m（标记板中心 0.15 m）
+  control_rate_hz: 20.0
+  command_topic: /gimbal_controller/commands
+  debug_topic: /gimbal/debug
+  yaw:
+    joint: gimbal_yaw_joint
+    min: -2.6
+    max: 2.6
+    max_rate: 2.0                 # rad/s（机械上限 3.0，控制取 2.0 留余量）
+    saturation_margin: 0.05       # 判定"指令饱和"的余量
+  pitch:
+    joint: gimbal_pitch_joint
+    min: -0.6
+    max: 0.25
+    max_rate: 1.0
+  tf:
+    extrapolation_max_s: 0.20     # TF 最新样本比仿真时间旧时的最大外推时长（10 Hz 桥接）
+    stale_timeout_s: 0.50         # TF 超过这么久没更新 -> 保持上一条指令并记录原因
+  # 安装关系（与 sentry.urdf.xacro 的 gimbal 段一致；验收脚本用它核对 TF 链）
+  mount:
+    yaw_origin_xyz: [0.13, 0.0, 0.06]    # base_link -> gimbal_yaw_link
+    pitch_origin_xyz: [0.0, 0.0, 0.14]   # gimbal_yaw_link -> gimbal_pitch_link
+    camera_frame: camera_link
+    optical_frame: camera_optical_frame
+  # 固定场地标记（任务 5.3 加分项）：验收时在 HOLD_CENTER 之后用 tools/spawn_obstacle.py
+  # 生成一个静态红色装甲板模型。坐标写在这里，报告里用同一份。
+  marker:
+    name: gimbal_marker
+    x: 2.0
+    y: -2.0
+    plate_z: 0.15                 # 装甲板中心离地
+    size: 0.30                    # 车体边长 m
+    height: 0.30
+    yaw_deg: 135.0                # 正面（+x 板）朝中央控制区
+    color: red
+    spawn_after_hold: true
+  acceptance:
+    yaw_error_p95_deg: 10.0       # 计划 5.3 硬判据
+    # 有限行程云台（±2.6 rad）在底盘连续回转时每圈必然撞限位一次，之后需要按
+    # yaw.max_rate 重新走最多 2π 才能对回目标；这段时间的误差由机械行程决定，
+    # 按"饱和/回归"单独记录，不计入 5.3 的"有效可达"95% 分位。
+    recovery_settle_s: 3.0        # 离开限位后多少秒内仍算"回归瞬态"
+    yaw_error_sample_tol_rad: 0.05 # 标记像素对照允许的方位差（~2.9°）
+    gz_track_p95_rad: 0.05        # gz 侧 link 姿态 vs 指令（静态段）≤2.9°
+    image_tf_alignment_s: 0.15    # 图像 stamp 能查到 TF 的时间容差
+    static_segment_s: 14.0        # HOLD_CENTER 之后"车静止只动云台"段时长
+    static_cmd_vel_max: 0.001     # 静止段 /cmd_vel、/cmd_vel_nav 允许的最大分量（m/s、rad/s）
+    static_yaw_sweep_min_rad: 0.6 # 静止段云台 yaw 至少转过这么多（证明"只动云台"）
+
 # 对方脚本车路线（任务 3.1 消费）。
 #
 # 约定：

@@ -37,6 +37,8 @@
   <exec_depend>ros2_control</exec_depend>
   <exec_depend>controller_manager</exec_depend>
   <exec_depend>omni_wheel_drive_controller</exec_depend>
+  <!-- 任务 5.1: 观测云台两轴位置控制器 -->
+  <exec_depend>position_controllers</exec_depend>
   <exec_depend>gz_ros2_control</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
   <!-- 任务 3: 场景控制（gz transport: python3-gz-transport13 / gz-msgs10）+ 任务层状态发布 -->

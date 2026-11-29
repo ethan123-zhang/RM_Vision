@@ -113,8 +113,27 @@ def _launch_setup(context, *args, **kwargs):
     # 任务 1.4：omni 分支的控制器启动 + 速度适配器。
     # gz_ros2_control 插件要等模型 spawn（3 s）后才创建 controller_manager，所以两个
     # spawner 放到 10 s 之后；适配器可以更早起，它只做 Twist -> TwistStamped 的转发。
+    # 任务 5.1：camera:=true 时 URDF 里多出 gimbal_yaw/pitch 两个关节（含 ros2_control
+    # position 指令 + position/velocity 反馈），这里再条件启动 gimbal_controller；
+    # camera:=false 时不加载，关节也不存在，controller_manager 不会等它。
     omni_nodes = []
     if is_omni:
+        spawners = [
+            Node(package='controller_manager', executable='spawner',
+                 arguments=['joint_state_broadcaster',
+                            '--controller-manager', '/controller_manager'],
+                 output='screen'),
+            Node(package='controller_manager', executable='spawner',
+                 arguments=['omni_base_controller',
+                            '--controller-manager', '/controller_manager'],
+                 output='screen'),
+        ]
+        if camera:
+            spawners.append(
+                Node(package='controller_manager', executable='spawner',
+                     arguments=['gimbal_controller',
+                                '--controller-manager', '/controller_manager'],
+                     output='screen'))
         omni_nodes = [
             Node(
                 package='sentry_bringup',
@@ -127,16 +146,7 @@ def _launch_setup(context, *args, **kwargs):
                 }],
                 output='screen',
             ),
-            TimerAction(period=10.0, actions=[
-                Node(package='controller_manager', executable='spawner',
-                     arguments=['joint_state_broadcaster',
-                                '--controller-manager', '/controller_manager'],
-                     output='screen'),
-                Node(package='controller_manager', executable='spawner',
-                     arguments=['omni_base_controller',
-                                '--controller-manager', '/controller_manager'],
-                     output='screen'),
-            ]),
+            TimerAction(period=10.0, actions=spawners),
         ]
 
     return [
@@ -189,6 +199,12 @@ def _launch_setup(context, *args, **kwargs):
                 'publish_empty_when_stale': ParameterValue(
                     LaunchConfiguration('relay_publish_empty_when_stale'),
                     value_type=bool),
+                # 任务 5.1: 云台桅杆自遮挡过滤（只在 omni+camera 时开启）。
+                # 桅杆在 base_link (0.13, 0)，半径 0.02 -> 雷达平面内 ±8.9° 的近距自回波；
+                # 取 ±11°/0.16 m 覆盖它，NoTouch 0.5 m 保护仍在 0.16 m 之外有效。
+                'self_mask_center_deg': 0.0,
+                'self_mask_half_deg': 11.0 if (is_omni and camera) else 0.0,
+                'self_mask_max_range': 0.16 if (is_omni and camera) else 0.0,
             }],
             output='screen',
         ),

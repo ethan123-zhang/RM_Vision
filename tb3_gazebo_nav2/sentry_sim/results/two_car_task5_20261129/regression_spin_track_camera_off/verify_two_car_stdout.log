@@ -1,0 +1,10 @@
+===== repeat 1/1  scenario=spin_track =====
+  PASS
+    [PASS] 转+平移重叠 ≥3.0 s: 最长连续重叠 27.40 s
+    [PASS] 累计同向转角 ≥2π: 累计 22.23 rad（3.54 圈）
+    [PASS] 有效路线横向偏差 ≤0.20 m: 最大横向偏差 0.082 m（样本 2385）
+    [PASS] 接触 0（车身碰撞体）: bumper contact 非空消息 0 条 / 采样 0 条
+    [PASS] 任务状态到 HOLD_CENTER: 状态序列: WAIT_START -> GO_CENTER -> HOLD_CENTER
+    [PASS] 旋转许可生效过: permit 记录 13 条，最长持续见轨迹
+
+总体: PASS，报告 /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task5_20261129/regression_spin_track_camera_off/report_two_car_spin_track.json

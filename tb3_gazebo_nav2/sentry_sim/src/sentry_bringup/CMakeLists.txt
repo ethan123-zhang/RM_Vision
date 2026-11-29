@@ -27,6 +27,8 @@ install(PROGRAMS
   # 任务 4: 旋转许可（小陀螺的安全判据来源）+ 静态地图直发
   scripts/spin_permit.py
   scripts/static_map_publisher.py
+  # 任务 5: 独立观测云台（camera:=true 时的地图系固定方向保持）
+  scripts/observation_gimbal.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

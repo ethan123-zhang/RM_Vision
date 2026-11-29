@@ -1,0 +1,862 @@
+{
+ "scenario": "spin_track",
+ "camera": true,
+ "time": "2026-11-29T16:11:07",
+ "config_hash": "c667ecc20ddaff7f",
+ "launch": {
+  "returncode": 0,
+  "stdout_tail": "[run_sentry_two_car] remaining in domain 46: \n[run_sentry_two_car] stale shm 清理: removed=0 kept=6\n[run_sentry_two_car] ROS_DOMAIN_ID=46 GZ_PARTITION=sentry_two_car launching sentry_two_car (args: scenario:=spin_track gui:=false camera:=true)\n[run_sentry_two_car] OK  action=/navigate_to_pose  log=/tmp/sentry_nav/two_car.log\n[run_sentry_two_car] 开赛信号与任务状态用 ./run_sentry_two_car.sh status 查； 退出用 ./run_sentry_two_car.sh stop\n[create-11] [INFO] [1795939866.780368521] [ros_gz_sim]: Waiting messages on topic [robot_description].\n[create-11] [INFO] [1795939866.976806817] [ros_gz_sim]: Entity creation successful.\n[gz-2] \u001b[1;33mWarning [Utils.cc:132]\u001b[0m [/sdf/model[@name=\"sentry\"]/link[@name=\"base_footprint\"]/sensor[@name=\"livox\"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].\n",
+  "stderr_tail": ""
+ },
+ "config_gimbal": {
+  "map_frame": "map",
+  "base_frame": "base_footprint",
+  "target_map_yaw": -0.785398,
+  "pitch_rad": 0.06,
+  "control_rate_hz": 20.0,
+  "command_topic": "/gimbal_controller/commands",
+  "debug_topic": "/gimbal/debug",
+  "yaw": {
+   "joint": "gimbal_yaw_joint",
+   "min": -2.6,
+   "max": 2.6,
+   "max_rate": 2.0,
+   "saturation_margin": 0.05
+  },
+  "pitch": {
+   "joint": "gimbal_pitch_joint",
+   "min": -0.6,
+   "max": 0.25,
+   "max_rate": 1.0
+  },
+  "tf": {
+   "extrapolation_max_s": 0.2,
+   "stale_timeout_s": 0.5
+  },
+  "mount": {
+   "yaw_origin_xyz": [
+    0.13,
+    0.0,
+    0.06
+   ],
+   "pitch_origin_xyz": [
+    0.0,
+    0.0,
+    0.14
+   ],
+   "camera_frame": "camera_link",
+   "optical_frame": "camera_optical_frame"
+  },
+  "marker": {
+   "name": "gimbal_marker",
+   "x": 2.0,
+   "y": -2.0,
+   "plate_z": 0.15,
+   "size": 0.3,
+   "height": 0.3,
+   "yaw_deg": 135.0,
+   "color": "red",
+   "spawn_after_hold": true
+  },
+  "acceptance": {
+   "yaw_error_p95_deg": 10.0,
+   "recovery_settle_s": 3.0,
+   "yaw_error_sample_tol_rad": 0.05,
+   "gz_track_p95_rad": 0.05,
+   "image_tf_alignment_s": 0.15,
+   "static_segment_s": 14.0,
+   "static_cmd_vel_max": 0.001,
+   "static_yaw_sweep_min_rad": 0.6
+  }
+ },
+ "checks": [
+  {
+   "name": "5.1 /joint_states 含云台两轴关节反馈",
+   "ok": true,
+   "detail": "关节名: back_wheel_joint, front_wheel_joint, gimbal_pitch_joint, gimbal_yaw_joint, left_wheel_joint, right_wheel_joint",
+   "optional": false
+  },
+  {
+   "name": "5.1 云台关节反馈有实际数据",
+   "ok": true,
+   "detail": "反馈样本 5836 条；yaw 反馈 [-2.600, 1.528] rad，pitch 反馈 [-0.012, 0.068] rad",
+   "optional": false
+  },
+  {
+   "name": "5.1 TF 链 map->camera_optical_frame 覆盖图像 stamp",
+   "ok": true,
+   "detail": "图像 516 张（header stamp 有效 516），查到完整 TF 516 张 = 100.0%；缺失 none",
+   "optional": false
+  },
+  {
+   "name": "5.1 相机光学系与 gz 物理朝向一致",
+   "ok": true,
+   "detail": "方位差 95% 分位 0.0429 rad，俯仰差 95% 分位 0.0110 rad",
+   "optional": false
+  },
+  {
+   "name": "5.1 相机安装关系与配置一致",
+   "ok": true,
+   "detail": "TF 实测 base_link 里的相机原点 [0.13, 0.0, 0.2] m，配置 [0.13, 0.0, 0.2] m（偏差 0.0000 m）",
+   "optional": false
+  },
+  {
+   "name": "5.1 雷达帧仍跟底盘（不在云台链上）",
+   "ok": true,
+   "detail": "/scan frames=['base_footprint']，/scan_safety frames=['base_footprint']",
+   "optional": false
+  },
+  {
+   "name": "5.2 云台指令在发布且受机械行程约束",
+   "ok": true,
+   "detail": "指令 1170 条，|yaw| 最大 2.600 rad（限位 2.60）；pitch 指令范围 [0.060, 0.060]",
+   "optional": false
+  },
+  {
+   "name": "5.2 限位饱和与恢复如实记录",
+   "ok": true,
+   "detail": "饱和 debug 54 条（4 区间，共 5.00 s），恢复 4 次；原因计数 {'ok': 229, 'yaw_limit': 54, 'rate_limit': 54}",
+   "optional": false
+  },
+  {
+   "name": "5.2 角速度斜坡生效",
+   "ok": true,
+   "detail": "rate_limit debug 样本 80 条",
+   "optional": false
+  },
+  {
+   "name": "5.2 关节反馈跟随指令（稳态 95% 分位 ≤0.15 rad）",
+   "ok": true,
+   "detail": "稳态 debug 样本 229；95% 分位 0.0453 rad（2.60°）",
+   "optional": false
+  },
+  {
+   "name": "5.3 可达角域相机地图方位误差 95% 分位 ≤ 10°",
+   "ok": true,
+   "detail": "有效可达样本 108（自转段 |w|>0.20 rad/s）95% 分位 3.96°；全部可达样本 279 的 95% 分位 150.19°（含限位回归瞬态）；饱和 14.8% 时间、4 次回归、最长回归 1.50 s",
+   "optional": false
+  },
+  {
+   "name": "5.3 图像与 TF 时间戳可对齐",
+   "ok": true,
+   "detail": "TF 成功 516/516；TF 插值间隔最大 0.060 s（容差 0.15）",
+   "optional": false
+  },
+  {
+   "name": "5.3 车静止时云台动作不产生底盘指令",
+   "ok": true,
+   "detail": "静止段 /cmd_vel 0 条 max=0.0、/cmd_vel_nav 0 条 max=0.0（阈值 0.001）",
+   "optional": false
+  },
+  {
+   "name": "5.3 静止段底盘没动、云台确实在动",
+   "ok": true,
+   "detail": "真值位移 0.0 m / 转角 0.0 rad；gz 云台 yaw 扫过 1.627 rad（要求 ≥0.60）；指令范围 1.6 rad",
+   "optional": false
+  },
+  {
+   "name": "5.3 gz 侧云台 link 姿态跟随指令（物理驱动证据）",
+   "ok": true,
+   "detail": "静止段准静态 95% 分位 0.0166 rad（阈值 0.050）；全静止段 0.1056 rad（含 2 rad/s 斜坡时 rate/gain≈0.1 rad 的已知滞后）；反馈准静态差 0.0134 rad；运段稳态 gz 95% 分位 0.0439 rad；gz link 样本 {'gimbal_yaw_link': 4490, 'gimbal_pitch_link': 4490, 'base_footprint_fixed_joint_lump__base_link_visual': 4490, 'base_footprint_fixed_joint_lump__livox_base_link_visual_1': 4490, 'gimbal_yaw_link_visual': 4490, 'gimbal_pitch_link_visual': 4490, 'gimbal_pitch_link_fixed_joint_lump__camera_link_visual_1': 4490, 'gimbal_marker': 1100}",
+   "optional": false
+  },
+  {
+   "name": "5.3 图像时刻相机相对姿态 vs 指令（≤0.10 rad ≈5.7°）",
+   "ok": true,
+   "detail": "有效可达图像 163 帧：gz 云台相对姿态与指令差 95% 分位 0.0520 rad（2.98°）；P 位置环跟踪 1 rad/s 底盘的稳态滞后约 1/gain=0.05 rad",
+   "optional": false
+  },
+  {
+   "name": "5.3 标记像素/方位对照（加分项，不 gate）",
+   "ok": true,
+   "detail": "标记 97 帧：像素方位差 95% 分位 0.0157 rad（阈值 0.050）；例：t=48.30 s 预期像素 (225.7, 179.4) 检出 (227.8, 177.9)",
+   "optional": true
+  }
+ ],
+ "metrics": {
+  "yaw_error_p95_deg": 3.96,
+  "yaw_error_p95_all_window_deg": 150.19,
+  "spin_error_samples": 219,
+  "reachable_samples": 279,
+  "settled_samples": 163,
+  "settled_error_p95_deg": 3.96,
+  "spin_error_p95_all_deg": 160.28,
+  "transit_samples": 170,
+  "unreachable_samples": 59,
+  "saturation_time_fraction": 0.1483,
+  "recovery_times_s": [
+   1.5,
+   1.4,
+   1.4,
+   1.5
+  ],
+  "saturation_intervals": [
+   [
+    13.25,
+    14.45
+   ],
+   [
+    21.05,
+    22.35
+   ],
+   [
+    28.95,
+    30.25
+   ],
+   [
+    36.85,
+    38.05
+   ]
+  ],
+  "images_total": 516,
+  "images_with_stamp": 516,
+  "images_tf_ok": 516,
+  "images_tf_ok_rate": 1.0,
+  "tf_missing": {},
+  "max_tf_span_s": 0.06,
+  "azimuth_tf_vs_gz_p95_rad": 0.0429,
+  "pitch_tf_vs_gz_p95_rad": 0.011,
+  "mount_measured_xyz_m": [
+   0.13,
+   0.0,
+   0.2
+  ],
+  "mount_config_xyz_m": [
+   0.13,
+   0.0,
+   0.2
+  ],
+  "mount_err_m": 0.0,
+  "yaw_cmd_max_abs_rad": 2.6,
+  "yaw_cmd_limit_rad": 2.6,
+  "pitch_cmd_min_max": [
+   0.06,
+   0.06
+  ],
+  "yaw_fb_range_rad": [
+   -2.6,
+   1.528
+  ],
+  "saturation_debug_samples": 54,
+  "saturation_total_s": 5.0,
+  "saturation_recoveries": 4,
+  "rate_limit_debug_samples": 80,
+  "debug_reasons": {
+   "ok": 229,
+   "yaw_limit": 54,
+   "rate_limit": 54
+  },
+  "debug_samples_in_window": 337,
+  "gz_track_p95_static_rad": 0.1056,
+  "gz_track_p95_static_quasistatic_rad": 0.0166,
+  "image_time_gz_track_p95_rad": 0.052,
+  "image_time_gz_track_samples": 163,
+  "gz_track_p95_steady_rad": 0.0439,
+  "gz_track_p95_motion_rad": 0.105,
+  "fb_steady_samples": 229,
+  "feedback_track_p95_motion_rad": 0.0453,
+  "feedback_track_p95_static_rad": 0.1067,
+  "feedback_track_p95_static_quasistatic_rad": 0.0134,
+  "gz_link_series": {
+   "gimbal_yaw_link": 4490,
+   "gimbal_pitch_link": 4490,
+   "base_footprint_fixed_joint_lump__base_link_visual": 4490,
+   "base_footprint_fixed_joint_lump__livox_base_link_visual_1": 4490,
+   "gimbal_yaw_link_visual": 4490,
+   "gimbal_pitch_link_visual": 4490,
+   "gimbal_pitch_link_fixed_joint_lump__camera_link_visual_1": 4490,
+   "gimbal_marker": 1100
+  },
+  "static": {
+   "t0": 48.9,
+   "t1": 63.41,
+   "cmd_vel_msgs": 0,
+   "cmd_vel_max": 0.0,
+   "cmd_vel_nav_msgs": 0,
+   "cmd_vel_nav_max": 0.0,
+   "truth_disp_m": 0.0,
+   "truth_dyaw_rad": 0.0,
+   "gz_yaw_range_rad": 1.627,
+   "yaw_cmd_range_rad": 1.6,
+   "gz_pitch_range_rad": 0.02,
+   "gz_track_qs_samples": 120
+  },
+  "marker": {
+   "used": true,
+   "plate_center_map": [
+    1.892,
+    -1.892,
+    0.15
+   ],
+   "marker_map_xy": [
+    2.0,
+    -2.0
+   ],
+   "pixel_ok": true,
+   "detail": "标记 97 帧：像素方位差 95% 分位 0.0157 rad（阈值 0.050）；例：t=48.30 s 预期像素 (225.7, 179.4) 检出 (227.8, 177.9)",
+   "p95_bearing_err_rad": 0.0157,
+   "frames": 97
+  },
+  "states": [
+   {
+    "t_sim": 1.51,
+    "state": "WAIT_START"
+   },
+   {
+    "t_sim": 12.1,
+    "state": "GO_CENTER"
+   },
+   {
+    "t_sim": 45.7,
+    "state": "HOLD_CENTER"
+   }
+  ]
+ },
+ "evidence": {
+  "gz_link_names": [
+   "base_footprint_fixed_joint_lump__base_link_visual",
+   "base_footprint_fixed_joint_lump__livox_base_link_visual_1",
+   "gimbal_marker",
+   "gimbal_pitch_link",
+   "gimbal_pitch_link_fixed_joint_lump__camera_link_visual_1",
+   "gimbal_pitch_link_visual",
+   "gimbal_yaw_link",
+   "gimbal_yaw_link_visual"
+  ],
+  "gz_link_sample_count": {
+   "gimbal_yaw_link": 4490,
+   "gimbal_pitch_link": 4490,
+   "base_footprint_fixed_joint_lump__base_link_visual": 4490,
+   "base_footprint_fixed_joint_lump__livox_base_link_visual_1": 4490,
+   "gimbal_yaw_link_visual": 4490,
+   "gimbal_pitch_link_visual": 4490,
+   "gimbal_pitch_link_fixed_joint_lump__camera_link_visual_1": 4490,
+   "gimbal_marker": 1100
+  },
+  "gz_joint_drive_rows": [
+   {
+    "t_sim": 1.5,
+    "yaw_cmd_rad": null,
+    "gz_gimbal_yaw_rad": -0.0,
+    "diff_deg": null,
+    "gz_pitch_rad": -0.0
+   },
+   {
+    "t_sim": 5.66,
+    "yaw_cmd_rad": -0.785,
+    "gz_gimbal_yaw_rad": -0.79,
+    "diff_deg": -0.27,
+    "gz_pitch_rad": 0.058
+   },
+   {
+    "t_sim": 9.72,
+    "yaw_cmd_rad": -2.356,
+    "gz_gimbal_yaw_rad": -2.348,
+    "diff_deg": 0.47,
+    "gz_pitch_rad": 0.052
+   },
+   {
+    "t_sim": 13.86,
+    "yaw_cmd_rad": -2.574,
+    "gz_gimbal_yaw_rad": -2.6,
+    "diff_deg": -1.49,
+    "gz_pitch_rad": 0.066
+   },
+   {
+    "t_sim": 18.03,
+    "yaw_cmd_rad": -0.203,
+    "gz_gimbal_yaw_rad": -0.19,
+    "diff_deg": 0.74,
+    "gz_pitch_rad": 0.056
+   },
+   {
+    "t_sim": 22.09,
+    "yaw_cmd_rad": -1.723,
+    "gz_gimbal_yaw_rad": -1.817,
+    "diff_deg": -5.4,
+    "gz_pitch_rad": 0.058
+   },
+   {
+    "t_sim": 26.23,
+    "yaw_cmd_rad": -0.432,
+    "gz_gimbal_yaw_rad": -0.416,
+    "diff_deg": 0.93,
+    "gz_pitch_rad": 0.054
+   },
+   {
+    "t_sim": 30.29,
+    "yaw_cmd_rad": -1.127,
+    "gz_gimbal_yaw_rad": -1.198,
+    "diff_deg": -4.06,
+    "gz_pitch_rad": 0.064
+   },
+   {
+    "t_sim": 34.46,
+    "yaw_cmd_rad": -0.731,
+    "gz_gimbal_yaw_rad": -0.718,
+    "diff_deg": 0.75,
+    "gz_pitch_rad": 0.056
+   },
+   {
+    "t_sim": 38.52,
+    "yaw_cmd_rad": -0.468,
+    "gz_gimbal_yaw_rad": -0.551,
+    "diff_deg": -4.76,
+    "gz_pitch_rad": 0.05
+   },
+   {
+    "t_sim": 42.63,
+    "yaw_cmd_rad": 0.615,
+    "gz_gimbal_yaw_rad": 0.603,
+    "diff_deg": -0.72,
+    "gz_pitch_rad": 0.05
+   },
+   {
+    "t_sim": 46.88,
+    "yaw_cmd_rad": 0.615,
+    "gz_gimbal_yaw_rad": 0.606,
+    "diff_deg": -0.54,
+    "gz_pitch_rad": 0.052
+   },
+   {
+    "t_sim": 50.97,
+    "yaw_cmd_rad": 0.668,
+    "gz_gimbal_yaw_rad": 0.744,
+    "diff_deg": 4.34,
+    "gz_pitch_rad": 0.064
+   },
+   {
+    "t_sim": 55.08,
+    "yaw_cmd_rad": 0.339,
+    "gz_gimbal_yaw_rad": 0.265,
+    "diff_deg": -4.2,
+    "gz_pitch_rad": 0.05
+   },
+   {
+    "t_sim": 59.33,
+    "yaw_cmd_rad": 0.41,
+    "gz_gimbal_yaw_rad": 0.31,
+    "diff_deg": -5.73,
+    "gz_pitch_rad": 0.056
+   }
+  ],
+  "image_azimuth_rows": [
+   {
+    "t_sim": 12.0,
+    "base_yaw_rad": 1.571,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.789,
+    "azimuth_tf_rad": -0.798,
+    "err_deg": -0.22,
+    "need_yaw_rad": -2.356,
+    "reachable": true,
+    "base_rate_rad_s": 0.0
+   },
+   {
+    "t_sim": 14.2,
+    "base_yaw_rad": 2.645,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": 0.654,
+    "azimuth_tf_rad": 0.669,
+    "err_deg": 82.48,
+    "need_yaw_rad": 2.853,
+    "reachable": false,
+    "base_rate_rad_s": 0.833
+   },
+   {
+    "t_sim": 16.4,
+    "base_yaw_rad": -1.87,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.736,
+    "azimuth_tf_rad": -0.736,
+    "err_deg": 2.83,
+    "need_yaw_rad": 1.085,
+    "reachable": true,
+    "base_rate_rad_s": 0.851
+   },
+   {
+    "t_sim": 18.6,
+    "base_yaw_rad": -0.118,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.731,
+    "azimuth_tf_rad": -0.737,
+    "err_deg": 3.12,
+    "need_yaw_rad": -0.667,
+    "reachable": true,
+    "base_rate_rad_s": 0.799
+   },
+   {
+    "t_sim": 20.8,
+    "base_yaw_rad": 1.655,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.718,
+    "azimuth_tf_rad": -0.746,
+    "err_deg": 3.86,
+    "need_yaw_rad": -2.441,
+    "reachable": true,
+    "base_rate_rad_s": 0.825
+   },
+   {
+    "t_sim": 23.0,
+    "base_yaw_rad": -2.856,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -2.843,
+    "azimuth_tf_rad": -2.854,
+    "err_deg": -117.88,
+    "need_yaw_rad": 2.07,
+    "reachable": true,
+    "base_rate_rad_s": 0.768
+   },
+   {
+    "t_sim": 25.2,
+    "base_yaw_rad": -1.115,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.723,
+    "azimuth_tf_rad": -0.759,
+    "err_deg": 3.59,
+    "need_yaw_rad": 0.329,
+    "reachable": true,
+    "base_rate_rad_s": 0.792
+   },
+   {
+    "t_sim": 27.4,
+    "base_yaw_rad": 0.63,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.74,
+    "azimuth_tf_rad": -0.75,
+    "err_deg": 2.57,
+    "need_yaw_rad": -1.415,
+    "reachable": true,
+    "base_rate_rad_s": 0.8
+   },
+   {
+    "t_sim": 29.6,
+    "base_yaw_rad": 2.386,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.214,
+    "azimuth_tf_rad": -0.193,
+    "err_deg": 32.73,
+    "need_yaw_rad": 3.112,
+    "reachable": false,
+    "base_rate_rad_s": 0.837
+   },
+   {
+    "t_sim": 31.8,
+    "base_yaw_rad": -2.149,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.724,
+    "azimuth_tf_rad": -0.764,
+    "err_deg": 3.52,
+    "need_yaw_rad": 1.363,
+    "reachable": true,
+    "base_rate_rad_s": 0.797
+   },
+   {
+    "t_sim": 34.0,
+    "base_yaw_rad": -0.391,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.734,
+    "azimuth_tf_rad": -0.754,
+    "err_deg": 2.92,
+    "need_yaw_rad": -0.395,
+    "reachable": true,
+    "base_rate_rad_s": 0.749
+   },
+   {
+    "t_sim": 36.2,
+    "base_yaw_rad": 1.321,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.723,
+    "azimuth_tf_rad": -0.757,
+    "err_deg": 3.6,
+    "need_yaw_rad": -2.107,
+    "reachable": true,
+    "base_rate_rad_s": 0.83
+   },
+   {
+    "t_sim": 38.4,
+    "base_yaw_rad": 3.12,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": 2.309,
+    "azimuth_tf_rad": 2.301,
+    "err_deg": 177.3,
+    "need_yaw_rad": 2.378,
+    "reachable": true,
+    "base_rate_rad_s": 0.787
+   },
+   {
+    "t_sim": 40.6,
+    "base_yaw_rad": -1.4,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.782,
+    "azimuth_tf_rad": -0.786,
+    "err_deg": 0.19,
+    "need_yaw_rad": 0.615,
+    "reachable": true,
+    "base_rate_rad_s": 0.029
+   },
+   {
+    "t_sim": 42.8,
+    "base_yaw_rad": -1.4,
+    "target_map_yaw": -0.785,
+    "azimuth_gz_rad": -0.786,
+    "azimuth_tf_rad": -0.786,
+    "err_deg": -0.03,
+    "need_yaw_rad": 0.615,
+    "reachable": true,
+    "base_rate_rad_s": 0.0
+   }
+  ],
+  "command_change_rows": [
+   {
+    "t_sim": 5.2,
+    "yaw_cmd_rad": -0.785,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.25,
+    "yaw_cmd_rad": -0.885,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.3,
+    "yaw_cmd_rad": -0.985,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.35,
+    "yaw_cmd_rad": -1.085,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.4,
+    "yaw_cmd_rad": -1.185,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.45,
+    "yaw_cmd_rad": -1.285,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.5,
+    "yaw_cmd_rad": -1.385,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.55,
+    "yaw_cmd_rad": -1.485,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.6,
+    "yaw_cmd_rad": -1.585,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.65,
+    "yaw_cmd_rad": -1.685,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.7,
+    "yaw_cmd_rad": -1.785,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.75,
+    "yaw_cmd_rad": -1.885,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.8,
+    "yaw_cmd_rad": -1.985,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.85,
+    "yaw_cmd_rad": -2.085,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.9,
+    "yaw_cmd_rad": -2.185,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 7.95,
+    "yaw_cmd_rad": -2.289,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 8.0,
+    "yaw_cmd_rad": -2.356,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 12.7,
+    "yaw_cmd_rad": -2.415,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 12.9,
+    "yaw_cmd_rad": -2.476,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 13.1,
+    "yaw_cmd_rad": -2.561,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 13.9,
+    "yaw_cmd_rad": -2.5,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 13.95,
+    "yaw_cmd_rad": -2.4,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 14.0,
+    "yaw_cmd_rad": -2.3,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 14.05,
+    "yaw_cmd_rad": -2.2,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 14.1,
+    "yaw_cmd_rad": -2.1,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 14.15,
+    "yaw_cmd_rad": -2.0,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 14.2,
+    "yaw_cmd_rad": -1.9,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 14.25,
+    "yaw_cmd_rad": -1.8,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 14.3,
+    "yaw_cmd_rad": -1.7,
+    "pitch_cmd_rad": 0.06
+   },
+   {
+    "t_sim": 14.35,
+    "yaw_cmd_rad": -1.6,
+    "pitch_cmd_rad": 0.06
+   }
+  ],
+  "joint_names": [
+   "back_wheel_joint",
+   "front_wheel_joint",
+   "gimbal_pitch_joint",
+   "gimbal_yaw_joint",
+   "left_wheel_joint",
+   "right_wheel_joint"
+  ],
+  "camera_info": {
+   "k": [
+    350.8070468902588,
+    0.0,
+    240.0,
+    0.0,
+    350.8070182800293,
+    180.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "w": 480,
+   "h": 360,
+   "frame_id": "sentry/gimbal_pitch_link/camera"
+  },
+  "scan_frames": [
+   "base_footprint"
+  ],
+  "scan_safety_frames": [
+   "base_footprint"
+  ],
+  "static_sweep": {
+   "t0": 48.901,
+   "base_yaw_at_t0": -1.40042599560909,
+   "targets": [
+    {
+     "t_set": 48.9,
+     "target_map_yaw": -0.6004,
+     "accepted": true,
+     "gz_joint_yaw_at_set": 0.6115
+    },
+    {
+     "t_set": 50.9,
+     "target_map_yaw": -2.2004,
+     "accepted": true,
+     "gz_joint_yaw_at_set": 0.7975
+    },
+    {
+     "t_set": 52.91,
+     "target_map_yaw": -1.4004,
+     "accepted": true,
+     "gz_joint_yaw_at_set": -0.7996
+    },
+    {
+     "t_set": 54.91,
+     "target_map_yaw": -0.9504,
+     "accepted": true,
+     "gz_joint_yaw_at_set": 0.0044
+    },
+    {
+     "t_set": 56.91,
+     "target_map_yaw": -1.8504,
+     "accepted": true,
+     "gz_joint_yaw_at_set": 0.4604
+    },
+    {
+     "t_set": 58.91,
+     "target_map_yaw": -0.7854,
+     "accepted": true,
+     "gz_joint_yaw_at_set": -0.4396
+    }
+   ],
+   "t1": 63.409000000000006
+  },
+  "marker_spawn": {
+   "spawn_rc": 0,
+   "stdout": "spawn gimbal_marker at (2.00, -2.00) size=0.30: rc=True result=True\n"
+  }
+ },
+ "pass": true,
+ "marker_pixel": {
+  "used": true,
+  "plate_center_map": [
+   1.892,
+   -1.892,
+   0.15
+  ],
+  "marker_map_xy": [
+   2.0,
+   -2.0
+  ],
+  "pixel_ok": true,
+  "detail": "标记 97 帧：像素方位差 95% 分位 0.0157 rad（阈值 0.050）；例：t=48.30 s 预期像素 (225.7, 179.4) 检出 (227.8, 177.9)",
+  "p95_bearing_err_rad": 0.0157,
+  "frames": 97
+ },
+ "evidence_frames": [
+  "marker_frame_0.png",
+  "marker_frame_1.png",
+  "marker_frame_2.png"
+ ]
+}

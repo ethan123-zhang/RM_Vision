@@ -236,6 +236,24 @@
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
+
+    <!-- 任务 5.1：观测云台两轴（position 指令 + position/velocity 反馈）。
+         本文件只在 omni 分支被 include，所以这里直接用 camera 开关；
+         camera:=true 时 sentry.urdf.xacro 才有这两个关节（yaw 有限行程 ±2.6）。
+         反馈由 joint_state_broadcaster 统一发 /joint_states（不建第二个发布者），
+         robot_state_publisher 才能算出 map->...->camera_optical_frame。 -->
+    <xacro:if value="$(arg camera)">
+      <joint name="gimbal_yaw_joint">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+      <joint name="gimbal_pitch_joint">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:if>
   </ros2_control>
 
   <gazebo>
