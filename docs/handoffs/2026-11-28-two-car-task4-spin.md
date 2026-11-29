@@ -167,3 +167,14 @@ python3 tools/verify_two_car.py --scenario spin_track --repeats 1 --output resul
 云台关节进 `sentry.urdf.xacro`/`omni_control.yaml`、相机方向保持验收。
 任务 6 还要：cross/head_on/yield/blocked 交会时刻调参（本轮的簇判定已在 cross 上冒烟）、
 TF 失效注入、雷达断流下的"保持停车至结束"时序、以及把任务 3 的 clear 三连跑并入矩阵。
+## 9. 2026-11-29 GUI 演示验收（无代码改动）
+
+用 gui:=true 起了两局给用户现场看：
+
+- scenario:=clear：两车生成 → 开赛 → 我方到中央驻留，界面能同时看到白盘哨兵与蓝色脚本车；
+  该局还观察到 spin_permit 因对方靠近（簇 1.27 m）短暂许可 0.8 rad/s——任务 3+4 同场生效。
+- scenario:=spin_track：白盘车边平移边自转跑向中央，permit 0.80 持续约 35–40 s，
+  近目标（0.5 m）自动撤销后驻留，与 4.1 验收口径一致。
+
+演示没有改动源码/配置；仅确认"GUI 下整条链路照常工作"（此前验收都是 headless）。
+停止方式：~/sentry_ws 下 ./run_sentry_two_car.sh stop（域 46 + GZ_PARTITION=sentry_two_car）。
