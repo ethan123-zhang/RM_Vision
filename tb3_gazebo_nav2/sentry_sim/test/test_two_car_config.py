@@ -255,6 +255,15 @@ def test_enemy_routes_are_ground_legal(restricted, config):
                 '路线 %s 的路点 (%.2f, %.2f) 在地图外' % (name, x, y)
             assert not forbidden[row, col], \
                 '路线 %s 的路点 (%.2f, %.2f) 对方车外廓放不下' % (name, x, y)
+        # 任务 6.2：场景专用出生位也必须是可通行地面（对方车外廓）
+        if 'spawn' in spec:
+            sx = float(spec['spawn']['x'])
+            sy = float(spec['spawn']['y'])
+            row, col = _world_to_cell(sx, sy, pixels.shape, origin, resolution)
+            assert 0 <= row < pixels.shape[0] and 0 <= col < pixels.shape[1], \
+                '路线 %s 的出生位 (%.2f, %.2f) 在地图外' % (name, sx, sy)
+            assert not forbidden[row, col], \
+                '路线 %s 的出生位 (%.2f, %.2f) 对方车外廓放不下' % (name, sx, sy)
         bad = []
         for x, y in _segment_samples(waypoints):
             row, col = _world_to_cell(x, y, pixels.shape, origin, resolution)
@@ -272,6 +281,71 @@ def test_clear_route_does_not_meet_sentry(config):
     separation = _polyline_distance(list(_segment_samples(route)), SENTRY_ROUTE)
     assert separation >= CLEAR_MIN_SEPARATION_M, \
         'clear 路线离我方路线只有 %.2f m（要求 ≥ %.1f m）' % (separation, CLEAR_MIN_SEPARATION_M)
+
+
+def test_leave_trigger_schema(config):
+    """任务 6.2 yield 调参：驶离触发（leave_trigger）的键/值必须合法。
+
+    背景（2026-11-29 首轮矩阵 yield 4/5）：固定 hold_s 两头都脆——太短"对方提前走了→无 YIELD"，
+    太长"我方重试耗尽先 SAFE_STOP"（repeat5 就是这样挂的）。改成"哨兵靠近中央目标、且已经停住
+    2 s 就让位"（纯距离会在我方停得更远时死锁），hold_s 只当上限兜底。这个用例防的是配置写错
+    键名/写字符串/漏兜底上限。
+    """
+    allowed = {'sentry_x_gte', 'sentry_x_lte', 'sentry_y_gte', 'sentry_y_lte',
+               'sentry_near_xy', 'sentry_slow'}
+    routes = config.get('enemy_routes', {})
+    assert routes['yield'].get('leave_trigger'), \
+        'yield 必须用触发式让位（固定 hold_s 顶不住重试预算）'
+    for name, spec in routes.items():
+        trigger = spec.get('leave_trigger')
+        if not trigger:
+            continue
+        assert isinstance(trigger, dict) and trigger, \
+            'enemy_routes.%s.leave_trigger 必须是非空映射' % name
+        for key, value in trigger.items():
+            assert key in allowed, \
+                'enemy_routes.%s.leave_trigger 不支持的键 %r（可用 %s）' \
+                % (name, key, ', '.join(sorted(allowed)))
+            if key == 'sentry_near_xy':
+                assert isinstance(value, dict) and {'x', 'y', 'radius'} <= set(value), \
+                    'enemy_routes.%s.leave_trigger.sentry_near_xy 必须是 {x,y,radius}' % name
+                assert float(value['radius']) > 0.0
+            elif key == 'sentry_slow':
+                assert isinstance(value, dict) and {'max_speed', 'hold_s'} <= set(value), \
+                    'enemy_routes.%s.leave_trigger.sentry_slow 必须是 {max_speed,hold_s}' % name
+                assert float(value['max_speed']) > 0.0 and float(value['hold_s']) > 0.0
+            else:
+                assert isinstance(value, (int, float)) and not isinstance(value, bool), \
+                    'enemy_routes.%s.leave_trigger.%s 必须是数值' % (name, key)
+        assert float(spec.get('hold_s', 0.0)) > 0.0, \
+            'enemy_routes.%s 配了 leave_trigger 后 hold_s 仍须 > 0（上限兜底）' % name
+
+
+def test_start_trigger_schema(config):
+    """任务 6.2 cross 调参：起步触发（start_trigger）的键/值必须合法。
+
+    背景（2026-11-29）：cross 用固定 start_delay_s 会在 5 局里挂 2 局——我方东行段
+    "边转边平移"的旋转许可时长随动态簇变化，同一 delay 下到交会点的时刻抖 ±3–4 s。
+    改成"等哨兵真值到位再起步"后离线复算稳定。这个用例防的是配置写错键名/写字符串。
+    """
+    allowed = {'sentry_x_gte', 'sentry_x_lte', 'sentry_y_gte', 'sentry_y_lte'}
+    routes = config.get('enemy_routes', {})
+    assert routes['cross'].get('start_trigger'), \
+        'cross 必须用触发式起步（固定 start_delay_s 顶不住我方东行段 ±3–4 s 抖动）'
+    for name, spec in routes.items():
+        trigger = spec.get('start_trigger')
+        if not trigger:
+            continue
+        assert isinstance(trigger, dict) and trigger, \
+            'enemy_routes.%s.start_trigger 必须是非空映射' % name
+        for key, value in trigger.items():
+            assert key in allowed, \
+                'enemy_routes.%s.start_trigger 不支持的键 %r（可用 %s）' \
+                % (name, key, ', '.join(sorted(allowed)))
+            assert isinstance(value, (int, float)) and not isinstance(value, bool), \
+                'enemy_routes.%s.start_trigger.%s 必须是数值' % (name, key)
+        if 'start_trigger_timeout_s' in spec:
+            assert float(spec['start_trigger_timeout_s']) > 0.0
 
 
 def test_scenario_params_are_complete(config):

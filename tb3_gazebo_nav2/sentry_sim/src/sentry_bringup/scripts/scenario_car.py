@@ -54,6 +54,18 @@ from gz.transport13 import Node as GzNode
 
 ROUTES = ('clear', 'cross', 'head_on', 'yield', 'blocked')
 
+# 触发条件（start_trigger / leave_trigger 共用，语义=所有条件同时成立；读 gz pose/info 的
+# sentry 真值）：
+#   sentry_x_gte / sentry_x_lte / sentry_y_gte / sentry_y_lte  坐标分量过阈值
+#   sentry_near_xy: {x, y, radius}                              哨兵离某点 ≤ radius
+#   sentry_slow: {max_speed, hold_s}                            哨兵在 hold_s 内位移 ≤ max_speed*hold_s
+#       （=已停住 hold_s 以上；用于"等我方被堵到停下/进 YIELD 再让位"，避免纯距离触发在我方
+#        停得比半径更远时死锁——实测 yield 局出现过哨兵停在距中心 2.9–3.0 m 不动的情况）
+START_TRIGGER_KEYS = ('sentry_x_gte', 'sentry_x_lte', 'sentry_y_gte',
+                      'sentry_y_lte', 'sentry_near_xy', 'sentry_slow')
+# 堵路保持的"驶离触发"支持同一套条件（yield 用它等哨兵靠近中央目标再让位）。
+LEAVE_TRIGGER_KEYS = START_TRIGGER_KEYS
+
 
 def wrap_angle(angle):
     return math.atan2(math.sin(angle), math.cos(angle))
@@ -114,18 +126,56 @@ class ScenarioCar(Node):
         self.enemy_max_w = float(self.limits.get('enemy_angular_velocity', 1.2))
 
         self.route = None
+        self.route_spec = None
+        # 场景专用出生位姿（任务 6.2）：默认继承 spawns.enemy；路线里给了 spawn 就覆盖。
+        # 用途：yield/blocked 需要对方"先一步占位"（同速上限下蓝方绕过来比红方到中央慢十余秒），
+        # cross/head_on 需要把交会时刻对到我方仍在开阔段。报告里由验收脚本记录与默认值的偏差。
+        self.enemy_spawn = {k: float(self.spawn['enemy'][k])
+                            for k in ('x', 'y', 'z', 'yaw')
+                            if k in self.spawn['enemy']}
+        self.start_delay_s = 0.0
+        self.start_trigger = {}
+        self.start_trigger_timeout_s = 40.0
+        self._trigger_fired = False
+        self._trigger_wait_started = None
+        self.leave_trigger = {}
+        self.holding = False
+        self.hold_started_sim = None
+        self.holding_until = None
+        self.sentry_hist = []            # [(sim_t, x, y)] 最近 3 s，sentry_slow 用
         if not self.single_car and self.spawn_enemy:
             routes = self.config.get('enemy_routes', {})
             if self.scenario not in ROUTES or self.scenario not in routes:
                 raise RuntimeError('场景 %r 没有配置对方路线（enemy_routes 里有 %s）'
                                    % (self.scenario, ', '.join(sorted(routes))))
             spec = routes[self.scenario]
+            self.route_spec = spec
             self.route = {
                 'waypoints': [(float(p[0]), float(p[1])) for p in spec['waypoints']],
                 'max_speed': float(spec.get('max_speed', self.enemy_max_speed)),
                 'hold_index': spec.get('hold_index'),
                 'hold_s': float(spec.get('hold_s', 0.0)),
             }
+            override = spec.get('spawn') or {}
+            for key in ('x', 'y', 'z', 'yaw'):
+                if key in override:
+                    self.enemy_spawn[key] = float(override[key])
+            self.start_delay_s = float(spec.get('start_delay_s', 0.0))
+            # 场景专用"起步触发"（任务 6.2 cross 调参，2026-11-29）：固定 start_delay_s
+            # 在 cross 里太脆——哨兵东行段会边转边平移（旋转许可时长随动态簇变化），
+            # 同 delay 下它到达交会点的时间会抖 ±3–4 s，5 局矩阵里挂了 2 局。
+            # 改成"等哨兵真值到某个位置再起步"：对方路线一点没变，只改起步时刻。
+            # 我方任务层仍然只消费开赛信号、不接收对方位姿；这里读哨兵真值只是场景
+            # 夹具的时序触发（与 spawn 覆盖同一类允许手段）。
+            self.start_trigger = self._check_trigger(
+                'start_trigger', spec.get('start_trigger') or {})
+            self.start_trigger_timeout_s = float(spec.get('start_trigger_timeout_s', 40.0))
+            # 堵路保持的"驶离触发"（任务 6.2 yield 调参，2026-11-29）：固定 hold_s 两头都脆——
+            # 太短会出现"对方在我方到达前就走了 → 没有 YIELD"，太长会出现"我方 3 次重试耗尽
+            # 先 SAFE_STOP"。改成"等哨兵靠近中央目标（≤radius）再让位"，hold_s 只当上限兜底。
+            # 语义：对方开到 hold_index 点后原地等，直到触发满足或 hold_s 到点才继续走。
+            self.leave_trigger = self._check_trigger(
+                'leave_trigger', spec.get('leave_trigger') or {})
 
         self.model_sdf = str(self.get_parameter('enemy_model_sdf').value)
         if not self.model_sdf:
@@ -191,6 +241,7 @@ class ScenarioCar(Node):
         self.cmd = GzTwist()
         self.spawned_wall = None
         self.drive_started = None
+        self.match_sim = None
         self.done = False
         self.route_log = []
 
@@ -200,6 +251,20 @@ class ScenarioCar(Node):
             'scenario_car: scenario=%s single_car=%s enemy=%s route=%s'
             % (self.scenario, self.single_car, self.spawn_enemy,
                'yes' if self.route else 'no'))
+        if self.route is not None:
+            default = self.spawn['enemy']
+            self.get_logger().info(
+                'scenario_car: 对方出生 (%.2f, %.2f, yaw %.2f) '
+                '（默认 %.2f, %.2f, yaw %.2f；偏差 %+.2f / %+.2f m），启动延迟 %.1f s，'
+                'hold_index=%s hold_s=%.1f，起步触发[%s]，驶离触发[%s]'
+                % (self.enemy_spawn['x'], self.enemy_spawn['y'],
+                   self.enemy_spawn.get('yaw', 0.0),
+                   default['x'], default['y'], default.get('yaw', 0.0),
+                   self.enemy_spawn['x'] - default['x'],
+                   self.enemy_spawn['y'] - default['y'],
+                   self.start_delay_s, self.route['hold_index'], self.route['hold_s'],
+                   self._trigger_desc(self.start_trigger) or '无',
+                   self._trigger_desc(self.leave_trigger) or '无'))
 
     # ------------------------------------------------------------------ config
     def _load_config(self, path):
@@ -303,7 +368,7 @@ class ScenarioCar(Node):
             pose = self.gz_poses.get(self.enemy_name)
         if pose is None:
             return False
-        want = self.spawn['enemy']
+        want = self.enemy_spawn
         return (abs(pose[0] - want['x']) <= self.spawn_tol
                 and abs(pose[1] - want['y']) <= self.spawn_tol)
 
@@ -339,7 +404,7 @@ class ScenarioCar(Node):
             return True
         with open(self.model_sdf, encoding='utf-8') as handle:
             sdf = handle.read()
-        want = self.spawn['enemy']
+        want = self.enemy_spawn
         req = EntityFactory()
         req.name = self.enemy_name
         req.allow_renaming = False
@@ -403,10 +468,172 @@ class ScenarioCar(Node):
         msg.angular.CopyFrom(Vector3d(z=float(w)))
         self.gz_cmd.publish(msg)
 
+    def _check_trigger(self, name, spec):
+        """校验并规范化一组触发条件（start_trigger / leave_trigger 共用；非法就 fail fast）。"""
+        if not isinstance(spec, dict):
+            raise RuntimeError('enemy_routes.%s.%s 必须是映射' % (self.scenario, name))
+        clean = {}
+        for key, value in spec.items():
+            if key not in START_TRIGGER_KEYS:
+                raise RuntimeError(
+                    'enemy_routes.%s.%s 不支持 %r（可用：%s）'
+                    % (self.scenario, name, key, ', '.join(START_TRIGGER_KEYS)))
+            if key == 'sentry_near_xy':
+                if not isinstance(value, dict) or not {'x', 'y', 'radius'} <= set(value):
+                    raise RuntimeError(
+                        'enemy_routes.%s.%s.sentry_near_xy 必须是 {x, y, radius}'
+                        % (self.scenario, name))
+                near = {k: float(value[k]) for k in ('x', 'y', 'radius')}
+                if near['radius'] <= 0.0:
+                    raise RuntimeError(
+                        'enemy_routes.%s.%s.sentry_near_xy.radius 必须 > 0'
+                        % (self.scenario, name))
+                clean[key] = near
+            elif key == 'sentry_slow':
+                if not isinstance(value, dict):
+                    raise RuntimeError(
+                        'enemy_routes.%s.%s.sentry_slow 必须是 {max_speed, hold_s}'
+                        % (self.scenario, name))
+                slow = {'max_speed': float(value.get('max_speed', 0.05)),
+                        'hold_s': float(value.get('hold_s', 2.0))}
+                if slow['max_speed'] <= 0.0 or slow['hold_s'] <= 0.0:
+                    raise RuntimeError(
+                        'enemy_routes.%s.%s.sentry_slow 的 max_speed/hold_s 必须 > 0'
+                        % (self.scenario, name))
+                clean[key] = slow
+            else:
+                clean[key] = float(value)
+        return clean
+
+    def _trigger_desc(self, spec):
+        parts = []
+        for key, value in sorted(spec.items()):
+            if key == 'sentry_near_xy':
+                parts.append('near(%.2f,%.2f,r=%.2f)'
+                             % (value['x'], value['y'], value['radius']))
+            elif key == 'sentry_slow':
+                parts.append('slow(≤%.2f m/s × %.1fs)'
+                             % (value['max_speed'], value['hold_s']))
+            else:
+                parts.append('%s %.2f'
+                             % (key.replace('sentry_', '').replace('_', ' '), value))
+        return ', '.join(parts)
+
+    def _record_sentry(self, now_sim):
+        """记录哨兵真值轨迹（最近 3 s），供 sentry_slow 触发判断"已经停住多久"。"""
+        with self.lock:
+            pose = self.gz_poses.get('sentry')
+        if pose is None:
+            return
+        hist = self.sentry_hist
+        hist.append((now_sim, float(pose[0]), float(pose[1])))
+        while len(hist) > 2 and hist[0][0] < now_sim - 3.0:
+            hist.pop(0)
+
+    def _trigger_ok(self, spec):
+        """评估一组触发条件是否全部满足：读 gz pose/info 里的**哨兵真值**。
+
+        返回 (ok, 说明)。哨兵真值只用于场景夹具的时序（起步/让位），
+        我方任务层不接收对方位姿、也不把自己的决策给场景脚本。
+        """
+        with self.lock:
+            pose = self.gz_poses.get('sentry')
+        if pose is None:
+            return False, 'sentry 真值缺失'
+        x, y = float(pose[0]), float(pose[1])
+        parts = []
+        ok = True
+        for key, value in spec.items():
+            if key == 'sentry_near_xy':
+                dist = math.hypot(x - value['x'], y - value['y'])
+                good = dist <= value['radius']
+                parts.append('near(%.2f,%.2f,r=%.2f) d=%.2f %s'
+                             % (value['x'], value['y'], value['radius'], dist,
+                                'ok' if good else 'no'))
+            elif key == 'sentry_slow':
+                hold_s = value['hold_s']
+                max_speed = value['max_speed']
+                hist = self.sentry_hist
+                covered = (bool(hist) and hist[-1][0] - hist[0][0] >= hold_s - 0.35)
+                old = None
+                if covered:
+                    target = hist[-1][0] - hold_s
+                    for sample in hist:
+                        if sample[0] <= target + 0.35:
+                            old = sample
+                moved = None if old is None else math.hypot(x - old[1], y - old[2])
+                limit = max_speed * hold_s
+                good = moved is not None and moved <= limit
+                parts.append('slow(hold %.1fs 位移 %s ≤ %.2f m) %s'
+                             % (hold_s, 'n/a' if moved is None else '%.2f' % moved,
+                                limit, 'ok' if good else 'no'))
+            else:
+                axis = x if key.startswith('sentry_x') else y
+                gte = key.endswith('_gte')
+                good = (axis >= value) if gte else (axis <= value)
+                parts.append('%s(%.2f %s %.2f)'
+                             % (key, axis, '>=' if gte else '<=', value))
+            ok = ok and good
+        return ok, 'sentry=(%.2f,%.2f) %s' % (x, y, ' '.join(parts))
+
+    def _start_trigger_state(self):
+        return self._trigger_ok(self.start_trigger)
+
+    def _leave_now(self, now_sim):
+        """堵路保持是否该驶离：leave_trigger 满足即离开；否则到 hold_s 上限也离开。"""
+        if self.leave_trigger:
+            ok, detail = self._trigger_ok(self.leave_trigger)
+            if ok:
+                return True, '离开触发满足（%s）' % detail
+        if self.holding_until is not None and now_sim >= self.holding_until:
+            return True, ('hold_s=%.1f s 上限到点（触发未满足，兜底驶离）'
+                          % self.route['hold_s'])
+        return False, None
+
     def _drive_step(self, now_sim):
+        self._record_sentry(now_sim)
         if self.done:
             self._send_cmd(0.0, 0.0)
             return
+        # 场景专用启动延迟（任务 6.2 调参）：开赛后先原地等，把交会/占位时刻对到我方时间线
+        if self.start_delay_s > 0.0 and self.match_sim is not None:
+            waited = now_sim - self.match_sim
+            if waited < self.start_delay_s:
+                self._send_cmd(0.0, 0.0)
+                if not getattr(self, '_delay_logged', False):
+                    self._delay_logged = True
+                    self.get_logger().info(
+                        'scenario_car: 启动延迟 %.1f s（开赛后原地等待）' % self.start_delay_s)
+                return
+            if not getattr(self, '_delay_done', False):
+                self._delay_done = True
+                self.get_logger().info(
+                    'scenario_car: 启动延迟结束，开赛 %.1f s 开始走路线' % waited)
+        # 起步触发（cross）：延迟之后继续等哨兵真值到指定位置，满足才起步。
+        # 为什么不用固定延迟：见 __init__ 里 start_trigger 的注释（东行段进度抖 ±3–4 s）。
+        if self.start_trigger and not self._trigger_fired:
+            ok, detail = self._start_trigger_state()
+            if ok:
+                self._trigger_fired = True
+                waited = 0.0 if self.match_sim is None else now_sim - self.match_sim
+                self.get_logger().info(
+                    'scenario_car: 起步触发满足（%s），开赛 %.1f s 起步' % (detail, waited))
+            else:
+                self._send_cmd(0.0, 0.0)
+                waited = 0.0 if self.match_sim is None else now_sim - self.match_sim
+                if self._trigger_wait_started is None:
+                    self._trigger_wait_started = now_sim
+                    self.get_logger().info(
+                        'scenario_car: 等待起步触发（%s），开赛 %.1f s 原地等（哨兵 %s）'
+                        % (self._trigger_desc(self.start_trigger), waited, detail))
+                elif (now_sim - self._trigger_wait_started
+                      > self.start_trigger_timeout_s):
+                    self.get_logger().warn(
+                        'scenario_car: 起步触发 %.0f s 未满足（%s），按超时起步'
+                        % (self.start_trigger_timeout_s, detail))
+                    self._trigger_fired = True
+                if not self._trigger_fired:
+                    return
         pose, source = self._enemy_map_pose()
         if pose is None:
             self._send_cmd(0.0, 0.0)
@@ -427,12 +654,19 @@ class ScenarioCar(Node):
         dist = math.hypot(target[0] - pose[0], target[1] - pose[1])
         arrive = 0.10 if self.index == len(wps) - 1 else 0.16
 
-        if self.holding_until is not None:
-            if now_sim < self.holding_until:
+        if self.holding:
+            left, why = self._leave_now(now_sim)
+            if not left:
                 self._send_cmd(0.0, 0.0)
                 return
-            self.get_logger().info('scenario_car: 等待 %.1f s 结束，继续路线'
-                                   % self.route['hold_s'])
+            held = now_sim - (self.hold_started_sim or now_sim)
+            self.get_logger().info(
+                'scenario_car: %s，开赛 %.1f s 起驶离堵路点（原地停 %.1f s）'
+                % (why, now_sim - (self.match_sim or now_sim), held))
+            self.route_log.append({'event': 'leave', 't_sim': round(now_sim, 2),
+                                   'held_s': round(held, 2), 'why': why,
+                                   'pose': [round(v, 3) for v in pose]})
+            self.holding = False
             self.holding_until = None
             self.index = min(self.index + 1, len(wps) - 1)
             target = wps[self.index]
@@ -441,10 +675,19 @@ class ScenarioCar(Node):
         if dist <= arrive:
             self.route_log.append({'index': self.index, 't_sim': round(now_sim, 2),
                                    'pose': [round(v, 3) for v in pose]})
-            if self.index == self.route['hold_index'] and self.route['hold_s'] > 0.0:
-                self.holding_until = now_sim + self.route['hold_s']
-                self.get_logger().info('scenario_car: 到达堵路点 %s，停 %.1f s'
-                                       % (target, self.route['hold_s']))
+            if self.index == self.route['hold_index'] and (
+                    self.route['hold_s'] > 0.0 or self.leave_trigger):
+                self.holding = True
+                self.hold_started_sim = now_sim
+                self.holding_until = (now_sim + self.route['hold_s']
+                                      if self.route['hold_s'] > 0.0 else None)
+                self.get_logger().info(
+                    'scenario_car: 到达堵路点 %s，原地等%s'
+                    % (target,
+                       ('驶离触发（%s）；上限 %.1f s'
+                        % (self._trigger_desc(self.leave_trigger),
+                           self.route['hold_s'])) if self.leave_trigger
+                       else ' %.1f s' % self.route['hold_s']))
                 self._send_cmd(0.0, 0.0)
                 return
             if self.index >= len(wps) - 1:
@@ -518,6 +761,7 @@ class ScenarioCar(Node):
         if self.phase == 'COUNTDOWN':
             if now_sim - self.countdown_start >= self.countdown_s:
                 self._publish_match(True)
+                self.match_sim = now_sim
                 self.phase = 'DRIVE'
                 self.phase_since = time.monotonic()
                 self.get_logger().info('scenario_car: /sim/match_started=true，开赛')

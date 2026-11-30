@@ -81,6 +81,21 @@
           <specular>0.1 0.1 0.1 1</specular>
         </material>
       </visual>
+
+      <!-- 任务 6.4：车身接触传感器（验收侧用 gz transport 直接订阅，不桥进 DDS）。
+           gz 8.15 的 contact 传感器三个实测坑（与 omni_base.xacro 滚子传感器相同）：
+             * <contact><collision> 必须写本模型 SDF 里的 collision 名（这里是 body_collision）；
+               留空 = 注册 0 个 collision，一条消息都不发；
+             * <update_rate> / sensor 层 <topic> 都不生效：gz 一律用自动命名
+               /world/rmul2027_3v3/model/<实体名>/link/base_link/sensor/enemy_body_contact/contact；
+             * 无接触时不发消息，所以留着它几乎不花代价（只在真接触时跟物理步频）。
+           只监视车身 collision：轮/支撑球接地永远不进这个话题，验收侧不必再滤轮-地。 -->
+      <sensor name="enemy_body_contact" type="contact">
+        <always_on>true</always_on>
+        <contact>
+          <collision>body_collision</collision>
+        </contact>
+      </sensor>
     </link>
 
     <link name="left_wheel">
@@ -255,7 +270,7 @@
       </visual>
     </link>
 
-    <!-- 车轮 link 绕 x 转了 -90°（圆柱轴从 z 变成 +y），**关节轴写在子 link 系里**，
+    <!-- 车轮 link 绕 x 转了 -90°（圆柱轴从 z 变成 +y），**关节轴写在关节子 link 系里**，
          所以这里要写 +z（= 世界 +y）：这是轮子的滚动轴。
          正角速度 = 轮底向 -x、车体向 +x 前进。 -->
     <joint name="left_wheel_joint" type="revolute">

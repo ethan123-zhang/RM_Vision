@@ -1,0 +1,109 @@
+sentry pose: (-5.1, -2.1000000000000925)
+
+== gz topic -l | grep contact ==
+/world/rmul2027_3v3/model/sentry/link/base_footprint/sensor/bumper_contact/contact
+/world/rmul2027_3v3/model/sentry/link/front_roller_0_link/sensor/front_roller_0_contact/contact
+/world/rmul2027_3v3/model/sentry/link/front_roller_2_link/sensor/front_roller_2_contact/contact
+/world/rmul2027_3v3/model/sentry/link/front_roller_4_link/sensor/front_roller_4_contact/contact
+/world/rmul2027_3v3/model/sentry/link/front_roller_6_link/sensor/front_roller_6_contact/contact
+
+
+spawn probe: True True
+
+== gz topic -l | grep -E "probe|sentry.*contact" ==
+/model/contact_probe_1/odometry
+/model/contact_probe_1/tf
+/world/rmul2027_3v3/model/contact_probe_1/link/base_link/sensor/enemy_body_contact/contact
+/world/rmul2027_3v3/model/sentry/link/base_footprint/sensor/bumper_contact/contact
+/world/rmul2027_3v3/model/sentry/link/front_roller_0_link/sensor/front_roller_0_contact/contact
+/world/rmul2027_3v3/model/sentry/link/front_roller_2_link/sensor/front_roller_2_contact/contact
+/world/rmul2027_3v3/model/sentry/link/front_roller_4_link/sensor/front_roller_4_contact/contact
+/world/rmul2027_3v3/model/sentry/link/front_roller_6_link/sensor/front_roller_6_contact/contact
+/model/contact_probe_1/cmd_vel
+/model/contact_probe_1/enable
+
+
+订阅完成，开车 8 s…
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+Traceback (most recent call last):
+  File "/opt/ros/jazzy/opt/gz_transport_vendor/lib/python/gz/transport13/__init__.py", line 115, in cb_deserialize
+    callback(deserialized_msg)
+  File "/home/ethan/sentry_ws/tools/_contact_diag_tmp.py", line 37, in handler
+    print('  [contact] %s c1=%r c2=%r n=%d depth=%.4f'
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: must be real number, not google.protobuf.pyext._message.RepeatedScalarConta
+ <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+
+探针位置: (-5.100000784509746, -1.6184236915032262)
+接触消息计数: {'/world/rmul2027_3v3/model/sentry/link/front_roller_6_link/sensor/front_roller_6_contact/contact': 6166, '/world/rmul2027_3v3/model/contact_probe_1/link/base_link/sensor/enemy_body_contact/contact': 3419, '/world/rmul2027_3v3/model/sentry/link/base_footprint/sensor/bumper_contact/contact': 3419}
+
+== gz topic -i 检查 bumper topic ==
+Publishers [Address, Message Type]:
+  tcp://172.28.247.48:33679, gz.msgs.Contacts
+Subscribers [Address, Message Type]:
+  tcp://172.28.247.48:41789, gz.msgs.Contacts
+
+DIAG_DONE

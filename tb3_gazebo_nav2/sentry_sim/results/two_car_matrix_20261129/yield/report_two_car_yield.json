@@ -1,0 +1,878 @@
+{
+ "scenario": "yield",
+ "repeats_requested": 5,
+ "time": "2026-11-29T19:09:20",
+ "config_hash": "54b97ba2714c728f",
+ "camera": false,
+ "scenario_config": {
+  "enemy_spawn_default": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_used": {
+   "x": 1.0,
+   "y": -2.2,
+   "z": 0.0,
+   "yaw": 1.5708
+  },
+  "enemy_spawn_deviation": {
+   "dx_m": -4.1,
+   "dy_m": -4.3,
+   "dyaw_rad": 3.142
+  },
+  "start_delay_s": 0.0,
+  "waypoints": [
+   [
+    1.0,
+    -2.2
+   ],
+   [
+    0.9,
+    -1.2
+   ],
+   [
+    0.0,
+    -0.3
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.6,
+    -1.1
+   ],
+   [
+    2.2,
+    -2.1
+   ],
+   [
+    4.2,
+    -2.7
+   ]
+  ],
+  "hold_index": 3,
+  "hold_s": 20.0,
+  "max_speed": 0.3,
+  "matrix_spec": {
+   "block_zone": [
+    [
+     -0.6,
+     -0.6
+    ],
+    [
+     0.6,
+     -0.6
+    ],
+    [
+     0.6,
+     0.6
+    ],
+    [
+     -0.6,
+     0.6
+    ]
+   ],
+   "recovery_max_s": 3.0
+  }
+ },
+ "results": [
+  {
+   "repeat": 1,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "3963 帧，首帧 1.25 / 末帧 57.96（本局末 57.96），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 34.57）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "4032 帧，首帧 0.10 / 末帧 57.96（本局末 57.96），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 0.90）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 3963，最小净空 0.781 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 87/87（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 469 帧（最大间隔 0.12 s）、/scan_safety 470 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "出现一次 YIELD → GO_CENTER",
+     "ok": true,
+     "detail": "YIELD 进入 2 次，YIELD→GO_CENTER 2 次（状态序列 WAIT_START(1.3) -> GO_CENTER(11.1) -> YIELD(33.4) -> GO_CENTER(34.6) -> YIELD(40.2) -> GO_CENTER(40.4) -> HOLD_CENTER(49.1)）"
+    },
+    {
+     "name": "对方先占住瓶颈（圈内停留 ≥2.0 s）",
+     "ok": true,
+     "detail": "对方在瓶颈区内 25.21 s（1764 帧）"
+    },
+    {
+     "name": "路通后 ≤3.0 s 恢复推进",
+     "ok": true,
+     "detail": "对方离开瓶颈 t=42.95，我方恢复平移 t=42.95，延迟 +0.00 s（YIELD 进入 2 次）"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(1.3) -> GO_CENTER(11.1) -> YIELD(33.4) -> GO_CENTER(34.6) -> YIELD(40.2) -> GO_CENTER(40.4) -> HOLD_CENTER(49.1)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": true,
+     "detail": "开赛 11.00 s → HOLD_CENTER 49.09 s，用时 38.1 s"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": true,
+     "detail": "真值复算最长连续驻留 13.84 s"
+    },
+    {
+     "name": "两车最小间距 ≥0.10 m",
+     "ok": true,
+     "detail": "按真值几何 0.531 m"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 0.531,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.781,
+     "samples": 3963,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 87,
+     "total": 87,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 10.05
+    },
+    "scan_health": {
+     "scan_msgs": 469,
+     "scan_safety_msgs": 470,
+     "scan_max_gap_s": 0.12,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": 49.09,
+    "dwell_s": 13.84,
+    "closest_approach": {
+     "t_sim": 38.82,
+     "separation_m": 0.531,
+     "sentry": [
+      38.816,
+      0.222,
+      1.009,
+      -2.518
+     ],
+     "enemy": [
+      38.733,
+      -0.04,
+      -0.094,
+      0.832
+     ]
+    },
+    "encounters": [
+     {
+      "t_start": 31.91,
+      "t_end": 46.01,
+      "min_sep": 0.531,
+      "t_min": 38.82,
+      "sentry_at_min": [
+       38.816,
+       0.222,
+       1.009,
+       -2.518
+      ],
+      "enemy_at_min": [
+       38.733,
+       -0.04,
+       -0.094,
+       0.832
+      ],
+      "heading_diff_deg": 168.1,
+      "duration_s": 14.1,
+      "centre_dist_m": 1.134,
+      "dir_diff_deg": 67.4
+     }
+    ],
+    "bottleneck_occupied_s": 25.21,
+    "clear_t_sim": 42.95,
+    "recovery_t_sim": 42.95,
+    "recovery_delay_s": 0.0,
+    "recoveries": 2,
+    "enemy_displacement_m": 3.2,
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 0.996,
+     "peak_speed": 0.495
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_matrix_20261129/yield/repeat_1/report.json",
+   "rtf": {
+    "mean": 0.827,
+    "min_1s_window": 0.217,
+    "sim_span_s": 46.96,
+    "wall_span_s": 56.75
+   },
+   "min_body_separation_m": 0.531
+  },
+  {
+   "repeat": 2,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "4660 帧，首帧 1.98 / 末帧 65.97（本局末 65.97），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 34.32）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "4772 帧，首帧 0.10 / 末帧 65.97（本局末 65.97），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 0.87）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 4660，最小净空 0.836 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 97/97（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 520 帧（最大间隔 0.14 s）、/scan_safety 520 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "出现一次 YIELD → GO_CENTER",
+     "ok": true,
+     "detail": "YIELD 进入 2 次，YIELD→GO_CENTER 2 次（状态序列 WAIT_START(2.0) -> GO_CENTER(14.1) -> YIELD(33.1) -> GO_CENTER(42.3) -> YIELD(42.9) -> GO_CENTER(44.3) -> HOLD_CENTER(57.2)）"
+    },
+    {
+     "name": "对方先占住瓶颈（圈内停留 ≥2.0 s）",
+     "ok": true,
+     "detail": "对方在瓶颈区内 25.21 s（1819 帧）"
+    },
+    {
+     "name": "路通后 ≤3.0 s 恢复推进",
+     "ok": true,
+     "detail": "对方离开瓶颈 t=45.98，我方恢复平移 t=46.08，延迟 +0.09 s（YIELD 进入 2 次）"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(2.0) -> GO_CENTER(14.1) -> YIELD(33.1) -> GO_CENTER(42.3) -> YIELD(42.9) -> GO_CENTER(44.3) -> HOLD_CENTER(57.2)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": true,
+     "detail": "开赛 13.99 s → HOLD_CENTER 57.20 s，用时 43.2 s"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": true,
+     "detail": "真值复算最长连续驻留 13.76 s"
+    },
+    {
+     "name": "两车最小间距 ≥0.10 m",
+     "ok": true,
+     "detail": "按真值几何 2.085 m"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 2.085,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.836,
+     "samples": 4660,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 97,
+     "total": 97,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 12.51
+    },
+    "scan_health": {
+     "scan_msgs": 520,
+     "scan_safety_msgs": 520,
+     "scan_max_gap_s": 0.14,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": 57.2,
+    "dwell_s": 13.76,
+    "closest_approach": {
+     "t_sim": 42.84,
+     "separation_m": 2.085,
+     "sentry": [
+      42.837,
+      -1.189,
+      2.323,
+      1.273
+     ],
+     "enemy": [
+      42.749,
+      -0.031,
+      -0.109,
+      -0.504
+     ]
+    },
+    "encounters": [],
+    "bottleneck_occupied_s": 25.21,
+    "clear_t_sim": 45.98,
+    "recovery_t_sim": 46.08,
+    "recovery_delay_s": 0.09,
+    "recoveries": 2,
+    "enemy_displacement_m": 3.2,
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 1.0,
+     "peak_speed": 0.495
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_matrix_20261129/yield/repeat_2/report.json",
+   "rtf": {
+    "mean": 0.79,
+    "min_1s_window": 0.22,
+    "sim_span_s": 51.98,
+    "wall_span_s": 65.82
+   },
+   "min_body_separation_m": 2.085
+  },
+  {
+   "repeat": 3,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "4127 帧，首帧 1.42 / 末帧 57.66（本局末 57.66），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 4.58）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "4206 帧，首帧 0.10 / 末帧 57.66（本局末 57.66），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 4.58）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 4127，最小净空 0.822 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 86/86（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 467 帧（最大间隔 0.13 s）、/scan_safety 467 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "出现一次 YIELD → GO_CENTER",
+     "ok": true,
+     "detail": "YIELD 进入 2 次，YIELD→GO_CENTER 2 次（状态序列 WAIT_START(1.4) -> GO_CENTER(11.1) -> YIELD(35.5) -> GO_CENTER(35.7) -> YIELD(38.7) -> GO_CENTER(39.9) -> HOLD_CENTER(48.8)）"
+    },
+    {
+     "name": "对方先占住瓶颈（圈内停留 ≥2.0 s）",
+     "ok": true,
+     "detail": "对方在瓶颈区内 25.08 s（1907 帧）"
+    },
+    {
+     "name": "路通后 ≤3.0 s 恢复推进",
+     "ok": true,
+     "detail": "对方离开瓶颈 t=42.87，我方恢复平移 t=42.92，延迟 +0.05 s（YIELD 进入 2 次）"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(1.4) -> GO_CENTER(11.1) -> YIELD(35.5) -> GO_CENTER(35.7) -> YIELD(38.7) -> GO_CENTER(39.9) -> HOLD_CENTER(48.8)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": true,
+     "detail": "开赛 10.99 s → HOLD_CENTER 48.80 s，用时 37.8 s"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": true,
+     "detail": "真值复算最长连续驻留 13.79 s"
+    },
+    {
+     "name": "两车最小间距 ≥0.10 m",
+     "ok": true,
+     "detail": "按真值几何 0.822 m"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 0.822,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.822,
+     "samples": 4127,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 86,
+     "total": 86,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 10.21
+    },
+    "scan_health": {
+     "scan_msgs": 467,
+     "scan_safety_msgs": 467,
+     "scan_max_gap_s": 0.13,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": 48.8,
+    "dwell_s": 13.79,
+    "closest_approach": {
+     "t_sim": 38.86,
+     "separation_m": 0.822,
+     "sentry": [
+      38.862,
+      -0.021,
+      1.294,
+      -2.7
+     ],
+     "enemy": [
+      38.782,
+      -0.043,
+      -0.132,
+      0.701
+     ]
+    },
+    "encounters": [
+     {
+      "t_start": 34.24,
+      "t_end": 45.79,
+      "min_sep": 0.822,
+      "t_min": 38.86,
+      "sentry_at_min": [
+       38.862,
+       -0.021,
+       1.294,
+       -2.7
+      ],
+      "enemy_at_min": [
+       38.782,
+       -0.043,
+       -0.132,
+       0.701
+      ],
+      "heading_diff_deg": 165.1,
+      "duration_s": 11.55,
+      "centre_dist_m": 1.426,
+      "dir_diff_deg": 72.4
+     }
+    ],
+    "bottleneck_occupied_s": 25.08,
+    "clear_t_sim": 42.87,
+    "recovery_t_sim": 42.92,
+    "recovery_delay_s": 0.05,
+    "recoveries": 2,
+    "enemy_displacement_m": 3.2,
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 1.0,
+     "peak_speed": 0.495
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_matrix_20261129/yield/repeat_3/report.json",
+   "rtf": {
+    "mean": 0.779,
+    "min_1s_window": 0.206,
+    "sim_span_s": 46.66,
+    "wall_span_s": 59.92
+   },
+   "min_body_separation_m": 0.822
+  },
+  {
+   "repeat": 4,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "4442 帧，首帧 1.35 / 末帧 65.74（本局末 65.74），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 5.23）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "4517 帧，首帧 0.10 / 末帧 65.74（本局末 65.74），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 0.90）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 4442，最小净空 0.823 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 97/97（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 517 帧（最大间隔 0.15 s）、/scan_safety 518 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "出现一次 YIELD → GO_CENTER",
+     "ok": true,
+     "detail": "YIELD 进入 1 次，YIELD→GO_CENTER 1 次（状态序列 WAIT_START(1.3) -> GO_CENTER(14.1) -> YIELD(35.4) -> GO_CENTER(43.6) -> HOLD_CENTER(56.9)）"
+    },
+    {
+     "name": "对方先占住瓶颈（圈内停留 ≥2.0 s）",
+     "ok": true,
+     "detail": "对方在瓶颈区内 25.09 s（1744 帧）"
+    },
+    {
+     "name": "路通后 ≤3.0 s 恢复推进",
+     "ok": true,
+     "detail": "对方离开瓶颈 t=45.86，我方恢复平移 t=45.95，延迟 +0.09 s（YIELD 进入 1 次）"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(1.3) -> GO_CENTER(14.1) -> YIELD(35.4) -> GO_CENTER(43.6) -> HOLD_CENTER(56.9)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": true,
+     "detail": "开赛 14.00 s → HOLD_CENTER 56.88 s，用时 42.9 s"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": true,
+     "detail": "真值复算最长连续驻留 13.84 s"
+    },
+    {
+     "name": "两车最小间距 ≥0.10 m",
+     "ok": true,
+     "detail": "按真值几何 2.114 m"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 2.114,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.823,
+     "samples": 4442,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 97,
+     "total": 97,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 9.34
+    },
+    "scan_health": {
+     "scan_msgs": 517,
+     "scan_safety_msgs": 518,
+     "scan_max_gap_s": 0.15,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": 56.88,
+    "dwell_s": 13.84,
+    "closest_approach": {
+     "t_sim": 41.39,
+     "separation_m": 2.114,
+     "sentry": [
+      41.391,
+      -0.977,
+      2.431,
+      0.132
+     ],
+     "enemy": [
+      41.316,
+      -0.038,
+      -0.125,
+      1.285
+     ]
+    },
+    "encounters": [],
+    "bottleneck_occupied_s": 25.09,
+    "clear_t_sim": 45.86,
+    "recovery_t_sim": 45.95,
+    "recovery_delay_s": 0.09,
+    "recoveries": 1,
+    "enemy_displacement_m": 3.2,
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 1.0,
+     "peak_speed": 0.495
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_matrix_20261129/yield/repeat_4/report.json",
+   "rtf": {
+    "mean": 0.835,
+    "min_1s_window": 0.214,
+    "sim_span_s": 51.74,
+    "wall_span_s": 61.93
+   },
+   "min_body_separation_m": 2.114
+  },
+  {
+   "repeat": 5,
+   "pass": false,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "3226 帧，首帧 1.56 / 末帧 49.02（本局末 49.02），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 1.72）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "3312 帧，首帧 0.10 / 末帧 49.02（本局末 49.02），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 1.72）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 3226，最小净空 0.794 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 62/62（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 341 帧（最大间隔 0.12 s）、/scan_safety 340 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "出现一次 YIELD → GO_CENTER",
+     "ok": true,
+     "detail": "YIELD 进入 4 次，YIELD→GO_CENTER 3 次（状态序列 WAIT_START(2.1) -> GO_CENTER(15.1) -> YIELD(33.8) -> GO_CENTER(35.0) -> YIELD(36.0) -> GO_CENTER(38.2) -> YIELD(40.6) -> GO_CENTER(41.8) -> YIELD(43.1) -> SAFE_STOP(43.2)）"
+    },
+    {
+     "name": "对方先占住瓶颈（圈内停留 ≥2.0 s）",
+     "ok": true,
+     "detail": "对方在瓶颈区内 25.19 s（1734 帧）"
+    },
+    {
+     "name": "路通后 ≤3.0 s 恢复推进",
+     "ok": false,
+     "detail": "对方离开瓶颈 t=46.95，我方恢复平移 t=n/a，延迟 n/a s（YIELD 进入 4 次）"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": false,
+     "detail": "状态序列: WAIT_START(2.1) -> GO_CENTER(15.1) -> YIELD(33.8) -> GO_CENTER(35.0) -> YIELD(36.0) -> GO_CENTER(38.2) -> YIELD(40.6) -> GO_CENTER(41.8) -> YIELD(43.1) -> SAFE_STOP(43.2)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": false,
+     "detail": "没有 HOLD_CENTER 时刻"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": false,
+     "detail": "真值复算最长连续驻留 0.00 s"
+    },
+    {
+     "name": "两车最小间距 ≥0.10 m",
+     "ok": true,
+     "detail": "按真值几何 1.425 m"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 1.425,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.794,
+     "samples": 3226,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 62,
+     "total": 62,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 9.99
+    },
+    "scan_health": {
+     "scan_msgs": 341,
+     "scan_safety_msgs": 340,
+     "scan_max_gap_s": 0.12,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": null,
+    "dwell_s": 0.0,
+    "closest_approach": {
+     "t_sim": 43.83,
+     "separation_m": 1.425,
+     "sentry": [
+      43.825,
+      -0.308,
+      1.896,
+      0.719
+     ],
+     "enemy": [
+      43.749,
+      -0.031,
+      -0.109,
+      -0.502
+     ]
+    },
+    "encounters": [
+     {
+      "t_start": 39.75,
+      "t_end": 44.95,
+      "min_sep": 1.425,
+      "t_min": 43.83,
+      "sentry_at_min": [
+       43.825,
+       -0.308,
+       1.896,
+       0.719
+      ],
+      "enemy_at_min": [
+       43.749,
+       -0.031,
+       -0.109,
+       -0.502
+      ],
+      "heading_diff_deg": 70.0,
+      "duration_s": 5.19,
+      "centre_dist_m": 2.024,
+      "dir_diff_deg": null
+     }
+    ],
+    "bottleneck_occupied_s": 25.19,
+    "clear_t_sim": 46.95,
+    "recovery_t_sim": null,
+    "recovery_delay_s": null,
+    "recoveries": 3,
+    "enemy_displacement_m": 0.71,
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 1.0,
+     "peak_speed": 0.495
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_matrix_20261129/yield/repeat_5/report.json",
+   "rtf": {
+    "mean": 0.841,
+    "min_1s_window": 0.226,
+    "sim_span_s": 34.03,
+    "wall_span_s": 40.47
+   },
+   "min_body_separation_m": 1.425
+  }
+ ],
+ "pass": false
+}

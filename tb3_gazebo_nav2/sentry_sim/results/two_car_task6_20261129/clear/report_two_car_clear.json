@@ -1,0 +1,211 @@
+{
+ "scenario": "clear",
+ "repeats_requested": 1,
+ "time": "2026-11-29T17:53:22",
+ "config_hash": "8011cac7edf5466c",
+ "camera": false,
+ "scenario_config": {
+  "enemy_spawn_default": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_used": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_deviation": {
+   "dx_m": 0.0,
+   "dy_m": 0.0,
+   "dyaw_rad": 0.0
+  },
+  "start_delay_s": 0.0,
+  "waypoints": [
+   [
+    5.1,
+    2.1
+   ],
+   [
+    4.6,
+    0.4
+   ],
+   [
+    4.3,
+    -2.2
+   ],
+   [
+    3.0,
+    -3.3
+   ],
+   [
+    1.4,
+    -3.3
+   ]
+  ],
+  "hold_index": null,
+  "hold_s": null,
+  "max_speed": 0.3,
+  "matrix_spec": null
+ },
+ "results": [
+  {
+   "repeat": 1,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "4573 帧，首帧 1.18 / 末帧 59.39（本局末 59.39），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 3.71）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "4637 帧，首帧 0.10 / 末帧 59.39（本局末 59.39），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 0.59）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 4573，最小净空 0.846 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 86/86（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 464 帧（最大间隔 0.12 s）、/scan_safety 464 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "sentry 出生在位",
+     "ok": true,
+     "detail": "首帧 (-5.10, -2.10) vs 配置 (-5.10, -2.10)，偏差 0.000 m"
+    },
+    {
+     "name": "sentry 开赛前位移 ≤0.02 m",
+     "ok": true,
+     "detail": "实测 0.000 m"
+    },
+    {
+     "name": "enemy_robot 出生在位",
+     "ok": true,
+     "detail": "首帧 (5.10, 2.10) vs 配置 (5.10, 2.10)，偏差 0.000 m"
+    },
+    {
+     "name": "enemy_robot 开赛前位移 ≤0.02 m",
+     "ok": true,
+     "detail": "实测 0.000 m"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(1.2) -> GO_CENTER(13.1) -> HOLD_CENTER(43.6)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": true,
+     "detail": "开赛 12.99 s → HOLD_CENTER 43.60 s，用时 30.6 s"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": true,
+     "detail": "真值复算最长连续驻留 20.75 s"
+    },
+    {
+     "name": "只发 1 个导航目标",
+     "ok": true,
+     "detail": "action status 里出现 1 个目标 id"
+    },
+    {
+     "name": "对方实测位移 ≥0.50 m",
+     "ok": true,
+     "detail": "实测 6.52 m"
+    },
+    {
+     "name": "两车最小间距 ≥0.10 m（记录项）",
+     "ok": true,
+     "detail": "按真值几何 3.181 m"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 3.181,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.846,
+     "samples": 4573,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 86,
+     "total": 86,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 14.62
+    },
+    "scan_health": {
+     "scan_msgs": 464,
+     "scan_safety_msgs": 464,
+     "scan_max_gap_s": 0.12,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": 43.6,
+    "dwell_s": 20.75,
+    "enemy_displacement_m": 6.52,
+    "closest_approach": {
+     "t_sim": 38.56,
+     "separation_m": 3.181,
+     "sentry": [
+      38.559,
+      -0.027,
+      0.158,
+      0.783
+     ],
+     "enemy": [
+      38.478,
+      1.444,
+      -3.301,
+      3.12
+     ]
+    },
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 1.0,
+     "peak_speed": 0.495
+    },
+    "goal_count": 1
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task6_20261129/clear/repeat_1/report.json",
+   "rtf": {
+    "mean": 0.73,
+    "min_1s_window": 0.195,
+    "sim_span_s": 46.39,
+    "wall_span_s": 63.54
+   },
+   "min_body_separation_m": 3.181
+  }
+ ],
+ "pass": true
+}

@@ -1,0 +1,25 @@
+{
+ "title": "任务 6.1 接触记录链路正对照：独立诊断脚本证据（verify_contact_chain.py 3 相位版本后置）",
+ "time": "2026-11-29T16:53:00",
+ "how": "起栈 `./run_sentry_two_car.sh scenario:=clear spawn_enemy:=false readiness_timeout:=10 gui:=false camera:=false`（对方不生成→不开赛→哨兵静止在出生点当靶子）；等 gz 世界里出现 sentry 后，用 gz transport 生成试探车 contact_probe_1（模型取 sentry_description/share/models/scenario_car/model.sdf 改名为 contact_probe_1），在 (-5.10,-1.28) 朝 -y 以 0.10 m/s 低速撞向静止哨兵；同时订阅 gz 接触话题（gz.msgs.Contacts）。",
+ "config_hash": "54b97ba2714c728f",
+ "contact_topics_seen": [
+  "/world/rmul2027_3v3/model/sentry/link/base_footprint/sensor/bumper_contact/contact",
+  "/world/rmul2027_3v3/model/sentry/link/front_roller_0_link/sensor/front_roller_0_contact/contact",
+  "/world/rmul2027_3v3/model/sentry/link/front_roller_2_link/sensor/front_roller_2_contact/contact",
+  "/world/rmul2027_3v3/model/sentry/link/front_roller_4_link/sensor/front_roller_4_contact/contact",
+  "/world/rmul2027_3v3/model/sentry/link/front_roller_6_link/sensor/front_roller_6_contact/contact",
+  "/world/rmul2027_3v3/model/contact_probe_1/link/base_link/sensor/enemy_body_contact/contact"
+ ],
+ "probe_final_pose": [-5.1, -1.618, -1.571],
+ "expected_contact_geometry": "哨兵保险杠半径 0.265 + 试探车车体半长 0.22 → 试探车中心到哨兵中心 0.485 m 接触；实测停在 (-5.100,-1.618)，与哨兵 (-5.100,-2.100) 相距 0.482 m = 面接触",
+ "message_counts": {
+  "/world/rmul2027_3v3/model/sentry/link/base_footprint/sensor/bumper_contact/contact": 3419,
+  "/world/rmul2027_3v3/model/contact_probe_1/link/base_link/sensor/enemy_body_contact/contact": 3419,
+  "/world/rmul2027_3v3/model/sentry/link/front_roller_6_link/sensor/front_roller_6_contact/contact": 6166
+ },
+ "conclusion": "两车接触链路有效：同一次 0.10 m/s 低速刚体接触，我方车身 bumper_contact 与对方车身 body contact 各记录 3419 条消息（front_roller_6 的 6166 条是 4 个见证滚子的轮-地常态接触，按设计不进 matrix 的接触判据）。",
+ "bug_found": "gz 8.15 的 contact 传感器发布 gz.msgs.Contacts（repeated Contact），且 Contact.collision1/collision2 是 gz.msgs.Entity 消息（名字在 .name），不是 string。任务 1/3/4 的验收代码按单条 gz.msgs.Contact + 字符串解析 → 回调每次抛 AttributeError → 一直“0 条消息”，即“接触 0”判据此前是空判据。已在 tools/verify_two_car.py（entity_name()/Contacts 订阅）与 tools/verify_contact_chain.py 修复。",
+ "not_done": "verify_contact_chain.py 的 3 相位版（P1 两车 / P2 车-墙 / P3 车-平台，含退开+静置 3 s 无假消息）本轮未跑通：同一话题在独立诊断脚本里能收到消息，在 3 相位脚本里订阅与 gz topic -e 都收不到（根因未定位），列为后置；车-墙/车-平台分类代码已就绪，但缺一次成功运行。",
+ "raw_log": "contact_chain/contact_chain_diag_raw.log"
+}

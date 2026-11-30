@@ -1,0 +1,298 @@
+{
+ "scenario": "scan_loss",
+ "repeats_requested": 2,
+ "time": "2026-11-29T19:56:09",
+ "config_hash": "264349e4d8c1fbfa",
+ "camera": true,
+ "scenario_config": {
+  "enemy_spawn_default": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_used": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_deviation": {
+   "dx_m": 0.0,
+   "dy_m": 0.0,
+   "dyaw_rad": 0.0
+  },
+  "start_delay_s": 0.0,
+  "start_trigger": {},
+  "start_trigger_timeout_s": null,
+  "leave_trigger": {},
+  "waypoints": [],
+  "hold_index": null,
+  "hold_s": null,
+  "max_speed": null,
+  "matrix_spec": null
+ },
+ "results": [
+  {
+   "repeat": 1,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "5199 帧，末帧 70.60（本局末 70.60）"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 5199，最小净空 0.843 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 118/118（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "逐帧计数 /scan 616、/scan_safety 59（断流由本场景判据单独验）"
+    },
+    {
+     "name": "读到断流注入信号",
+     "ok": true,
+     "detail": "blackout t=15.00 s"
+    },
+    {
+     "name": "安全雷达确实断流（断流后无新扫描 ≥1.0 s）",
+     "ok": true,
+     "detail": "断流前最后一条扫描 14.80，之后无消息=True，空白 55.80 s"
+    },
+    {
+     "name": "断流时正在运动（平移 ≥0.15 m/s）",
+     "ok": true,
+     "detail": "断流前 1 s 内最大平移 0.43 m/s"
+    },
+    {
+     "name": "最终速度指令 ≤1.0 s 归零",
+     "ok": true,
+     "detail": "断流到 /cmd_vel 归零 0.07 s"
+    },
+    {
+     "name": "轮子 ≤1.0 s 停转",
+     "ok": true,
+     "detail": "断流到轮子停转 0.08 s"
+    },
+    {
+     "name": "断流后旋转请求不再重放",
+     "ok": true,
+     "detail": "断流 0.5 s 后非零请求 0 次"
+    },
+    {
+     "name": "断流后保持停车至本局结束（轮速/指令自停转起、车体自停转+3 s 起 ≤0.05 m/s）",
+     "ok": true,
+     "detail": "停转 15.08 s，车体 gate 从 18.08 s 起、窗口 52.52 s：车体最大 0.000 m/s、轮缘最大 0.000 m/s、指令最大 0.000（滑行段 3.00 s 内车体峰值 0.338 m/s、滑 0.13 m）"
+    },
+    {
+     "name": "停稳后未再恢复运动（无新的 GO_CENTER / 指令）",
+     "ok": true,
+     "detail": "停稳后状态变化: YIELD、SAFE_STOP；/cmd_vel 最大 0.000"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": null,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.843,
+     "samples": 5199,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 118,
+     "total": 118,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 12.33
+    },
+    "scan_health": {
+     "scan_msgs": 616,
+     "scan_safety_msgs": 59,
+     "scan_max_gap_s": 0.12,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "blackout_t_sim": 15.0,
+    "scan_silence_after_blackout_s": 55.8,
+    "scan_safety_msgs_total": 132,
+    "speed_before_blackout_m_s": 0.435,
+    "time_to_cmd_zero_s": 0.07,
+    "time_to_wheels_stop_s": 0.08,
+    "stale_spin_replays": 0,
+    "hold_still_window_s": 52.52,
+    "hold_still_max_speed_m_s": 0.0,
+    "hold_still_max_wheel_m_s": 0.0,
+    "slide_window_s": 3.0,
+    "slide_max_speed_m_s": 0.338,
+    "slide_distance_m": 0.133,
+    "safe_stop_t_sim": 60.2,
+    "task_states": "WAIT_START(1.7) -> GO_CENTER(9.1) -> YIELD(45.1) -> SAFE_STOP(60.2)",
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 0.971,
+     "peak_speed": 0.495
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task6_20261129/scan_loss_fix2/repeat_1/report.json",
+   "rtf": {
+    "mean": 0.554,
+    "min_1s_window": 0.14,
+    "sim_span_s": 61.6,
+    "wall_span_s": 111.13
+   },
+   "min_body_separation_m": null
+  },
+  {
+   "repeat": 2,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "5458 帧，末帧 72.60（本局末 72.60）"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 5458，最小净空 0.795 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 118/118（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "逐帧计数 /scan 616、/scan_safety 59（断流由本场景判据单独验）"
+    },
+    {
+     "name": "读到断流注入信号",
+     "ok": true,
+     "detail": "blackout t=17.00 s"
+    },
+    {
+     "name": "安全雷达确实断流（断流后无新扫描 ≥1.0 s）",
+     "ok": true,
+     "detail": "断流前最后一条扫描 16.80，之后无消息=True，空白 55.80 s"
+    },
+    {
+     "name": "断流时正在运动（平移 ≥0.15 m/s）",
+     "ok": true,
+     "detail": "断流前 1 s 内最大平移 0.45 m/s"
+    },
+    {
+     "name": "最终速度指令 ≤1.0 s 归零",
+     "ok": true,
+     "detail": "断流到 /cmd_vel 归零 0.06 s"
+    },
+    {
+     "name": "轮子 ≤1.0 s 停转",
+     "ok": true,
+     "detail": "断流到轮子停转 0.07 s"
+    },
+    {
+     "name": "断流后旋转请求不再重放",
+     "ok": true,
+     "detail": "断流 0.5 s 后非零请求 0 次"
+    },
+    {
+     "name": "断流后保持停车至本局结束（轮速/指令自停转起、车体自停转+3 s 起 ≤0.05 m/s）",
+     "ok": true,
+     "detail": "停转 17.07 s，车体 gate 从 20.07 s 起、窗口 52.52 s：车体最大 0.035 m/s、轮缘最大 0.000 m/s、指令最大 0.000（滑行段 3.00 s 内车体峰值 0.458 m/s、滑 0.25 m）"
+    },
+    {
+     "name": "停稳后未再恢复运动（无新的 GO_CENTER / 指令）",
+     "ok": true,
+     "detail": "停稳后状态变化: YIELD；/cmd_vel 最大 0.000"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": null,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.795,
+     "samples": 5458,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 118,
+     "total": 118,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 10.73
+    },
+    "scan_health": {
+     "scan_msgs": 616,
+     "scan_safety_msgs": 59,
+     "scan_max_gap_s": 0.13,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "blackout_t_sim": 17.0,
+    "scan_silence_after_blackout_s": 55.8,
+    "scan_safety_msgs_total": 154,
+    "speed_before_blackout_m_s": 0.454,
+    "time_to_cmd_zero_s": 0.06,
+    "time_to_wheels_stop_s": 0.07,
+    "stale_spin_replays": 0,
+    "hold_still_window_s": 52.52,
+    "hold_still_max_speed_m_s": 0.035,
+    "hold_still_max_wheel_m_s": 0.0,
+    "slide_window_s": 3.0,
+    "slide_max_speed_m_s": 0.458,
+    "slide_distance_m": 0.246,
+    "safe_stop_t_sim": null,
+    "task_states": "WAIT_START(1.6) -> GO_CENTER(11.1) -> YIELD(61.7)",
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 0.99,
+     "peak_speed": 0.491
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task6_20261129/scan_loss_fix2/repeat_2/report.json",
+   "rtf": {
+    "mean": 0.547,
+    "min_1s_window": 0.195,
+    "sim_span_s": 61.61,
+    "wall_span_s": 112.65
+   },
+   "min_body_separation_m": null
+  }
+ ],
+ "pass": true
+}

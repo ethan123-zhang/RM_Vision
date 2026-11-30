@@ -1,0 +1,75 @@
+{
+ "title": "任务 6.1 接触记录链路正对照",
+ "time": "2026-11-29T18:35:35",
+ "phases": [
+  {
+   "phase": "P1 低速撞静止哨兵（两车接触）",
+   "probe": "contact_probe_1",
+   "expect": "我方 bumper_contact 与试探车 body contact 都记到 two_car 接触",
+   "expect_kind": "two_car",
+   "contact_detected_s": null,
+   "matched_messages": 0,
+   "kinds_seen": [],
+   "cli_pairs": [],
+   "cli_kinds": [],
+   "raw_samples": [],
+   "silence_window_s": 3.0,
+   "messages_in_silence": 0,
+   "final_probe_pose": [
+    -5.1,
+    -1.482,
+    -1.571
+   ],
+   "pass": false,
+   "also": {
+    "sensor_topic": "sentry_bumper",
+    "matched_messages": 0,
+    "kinds_seen": [],
+    "cli_pairs": [],
+    "cli_kinds": [],
+    "raw_samples": []
+   }
+  },
+  {
+   "phase": "P2 低速撞场地外墙（车-墙，box level 0.40）",
+   "probe": "contact_probe_2",
+   "expect": "试探车 body contact 记到 probe_wall 接触",
+   "expect_kind": "probe_wall",
+   "contact_detected_s": null,
+   "matched_messages": 0,
+   "kinds_seen": [],
+   "cli_pairs": [],
+   "cli_kinds": [],
+   "raw_samples": [],
+   "silence_window_s": 3.0,
+   "messages_in_silence": 0,
+   "final_probe_pose": [
+    -5.644,
+    1.2,
+    -3.142
+   ],
+   "pass": false
+  },
+  {
+   "phase": "P3 低速撞蓝方高台（车-平台，box level 0.20）",
+   "probe": "contact_probe_3",
+   "expect": "试探车 body contact 记到 probe_platform 接触",
+   "expect_kind": "probe_platform",
+   "contact_detected_s": null,
+   "matched_messages": 0,
+   "kinds_seen": [],
+   "cli_pairs": [],
+   "cli_kinds": [],
+   "raw_samples": [],
+   "silence_window_s": 3.0,
+   "messages_in_silence": 0,
+   "final_probe_pose": [
+    2.5,
+    -1.335,
+    1.571
+   ],
+   "pass": false
+  }
+ ],
+ "pass": false
+}

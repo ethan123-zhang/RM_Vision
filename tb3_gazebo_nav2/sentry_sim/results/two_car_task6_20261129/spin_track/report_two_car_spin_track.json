@@ -1,0 +1,204 @@
+{
+ "scenario": "spin_track",
+ "repeats_requested": 1,
+ "time": "2026-11-29T18:02:29",
+ "config_hash": "54b97ba2714c728f",
+ "camera": true,
+ "scenario_config": {
+  "enemy_spawn_default": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_used": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_deviation": {
+   "dx_m": 0.0,
+   "dy_m": 0.0,
+   "dyaw_rad": 0.0
+  },
+  "start_delay_s": 0.0,
+  "waypoints": [],
+  "hold_index": null,
+  "hold_s": null,
+  "max_speed": null,
+  "matrix_spec": null
+ },
+ "results": [
+  {
+   "repeat": 1,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "4564 帧，末帧 60.84（本局末 60.84）"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 4564，最小净空 0.724 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 93/93（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 489 帧（最大间隔 0.13 s）、/scan_safety 488 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "转+平移重叠 ≥3.0 s",
+     "ok": true,
+     "detail": "最长连续重叠 26.80 s"
+    },
+    {
+     "name": "累计同向转角 ≥2π",
+     "ok": true,
+     "detail": "累计 22.14 rad（3.52 圈）"
+    },
+    {
+     "name": "有效路线横向偏差 ≤0.20 m",
+     "ok": true,
+     "detail": "最大横向偏差 0.107 m（样本 3750）"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(1.3) -> GO_CENTER(12.1) -> HOLD_CENTER(45.3)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": true,
+     "detail": "开赛 11.99 s → HOLD_CENTER 45.29 s，用时 33.3 s"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": true,
+     "detail": "真值复算最长连续驻留 20.53 s"
+    },
+    {
+     "name": "旋转许可生效过（任务 4）",
+     "ok": true,
+     "detail": "permit 记录 13 条"
+    },
+    {
+     "name": "camera:=true 起来且 /camera/image 有帧（任务 5.1）",
+     "ok": true,
+     "detail": "图像帧 594"
+    },
+    {
+     "name": "map→camera_optical_frame 覆盖图像 stamp ≥99%（任务 5.1）",
+     "ok": true,
+     "detail": "对齐 484/484（100.00%），缺失样本 ['无']"
+    },
+    {
+     "name": "/joint_states 有 gimbal 两轴（任务 5.1）",
+     "ok": true,
+     "detail": "gimbal 关节 在（共 6 个关节名）"
+    },
+    {
+     "name": "引用任务 5 报告（5.3 判据不在本脚本重写）",
+     "ok": true,
+     "detail": "任务 5 报告 存在，pass=True"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": null,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.724,
+     "samples": 4564,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 93,
+     "total": 93,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 12.03
+    },
+    "scan_health": {
+     "scan_msgs": 489,
+     "scan_safety_msgs": 488,
+     "scan_max_gap_s": 0.13,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": 45.29,
+    "dwell_s": 20.53,
+    "camera": {
+     "camera_enabled": true,
+     "image_frames": 594,
+     "image_aligned": 484,
+     "image_attempts": 484,
+     "image_missing_samples": [],
+     "image_alignment_fraction": 1.0,
+     "tf_frames": [
+      "map",
+      "camera_optical_frame"
+     ]
+    },
+    "task5_report": {
+     "path": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task5_20261129/report_gimbal.json",
+     "pass": true,
+     "time": "2026-11-29T16:11:07"
+    },
+    "overlap_s": 26.8,
+    "spin_overlap_window": [
+     12.72,
+     39.52
+    ],
+    "max_rotation_rad": 22.14,
+    "max_lateral_m": 0.107,
+    "spin_request_changes": 3,
+    "spin_request_max": 0.8,
+    "permit_records": 13,
+    "reasons": [
+     "",
+     "near_goal",
+     "not_translating",
+     "permit",
+     "pre_match",
+     "stabilizing",
+     "state:HOLD_CENTER",
+     "state:WAIT_START"
+    ],
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 1.0,
+     "peak_speed": 0.495
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task6_20261129/spin_track/repeat_1/report.json",
+   "rtf": {
+    "mean": 0.561,
+    "min_1s_window": 0.188,
+    "sim_span_s": 48.85,
+    "wall_span_s": 87.12
+   },
+   "min_body_separation_m": null
+  }
+ ],
+ "pass": true
+}

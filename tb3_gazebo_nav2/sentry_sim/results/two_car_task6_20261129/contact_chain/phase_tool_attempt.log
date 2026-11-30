@@ -1,0 +1,20 @@
+== 起栈（scenario:=clear spawn_enemy:=false，哨兵静止当靶子）
+  sentry 在场: True
+  subscribe /world/rmul2027_3v3/model/sentry/link/base_footprint/sensor/bumper_contact/contact
+
+== 相位 P1 低速撞静止哨兵（两车接触）: 我方 bumper_contact 与试探车 body contact 都记到 two_car 接触 ==
+  spawn contact_probe_1  (-5.10, -1.28, yaw -1.57) -> OK
+  subscribe /world/rmul2027_3v3/model/contact_probe_1/link/base_link/sensor/enemy_body_contact/contact
+  -> 接触 无（-1.00 s），订阅命中 [] / CLI 命中 []，静置后新消息 0，FAIL
+
+== 相位 P2 低速撞场地外墙（车-墙，box level 0.40）: 试探车 body contact 记到 probe_wall 接触 ==
+  spawn contact_probe_2  (-5.20, +1.20, yaw +3.14) -> OK
+  subscribe /world/rmul2027_3v3/model/contact_probe_2/link/base_link/sensor/enemy_body_contact/contact
+  -> 接触 无（-1.00 s），订阅命中 [] / CLI 命中 []，静置后新消息 0，FAIL
+
+== 相位 P3 低速撞蓝方高台（车-平台，box level 0.20）: 试探车 body contact 记到 probe_platform 接触 ==
+  spawn contact_probe_3  (+2.50, -1.95, yaw +1.57) -> OK
+  subscribe /world/rmul2027_3v3/model/contact_probe_3/link/base_link/sensor/enemy_body_contact/contact
+  -> 接触 无（-1.00 s），订阅命中 [] / CLI 命中 []，静置后新消息 0，FAIL
+
+接触链路正对照: FAIL（报告 /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task6_20261129/contact_chain/report_contact_chain.json）

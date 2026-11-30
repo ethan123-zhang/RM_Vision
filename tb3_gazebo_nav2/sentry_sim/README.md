@@ -358,6 +358,63 @@ collision_monitor 的 NoTouch 把车永久停住 —— `safety_scan_relay.py` �
 的正前方 ±11°/0.16 m 自遮挡过滤（默认关，`camera:=false` 旧行为不变）。
 ③ 云台位置环用 20 Hz 指令；相机渲染仍压 RTF（llvmpipe 约 0.6），只在验收时开。
 
+## 2.15 双车验收矩阵（任务 6，2026-11-30）
+
+计划 6.1–6.4 的 7 场景 × 27 局验收，一个入口跑完（每局自己 stop→起 headless→等开赛→按仿真
+时间采集→stop；`spin_track`/`scan_loss` 自动 `camera:=true`）：
+
+```bash
+cd ~/sentry_ws && bash /mnt/e/RM/_probe/sync_build2.sh
+python3 tools/verify_two_car.py --all --output results/two_car_matrix_20261129_final   # 27 局，约 1 h
+python3 tools/verify_two_car.py --scenario cross --repeats 2 --output results/xxx      # 单场景
+python3 tools/verify_two_car.py --replay-dir results/xxx/cross                        # 离线重算（不仿真）
+python3 tools/verify_two_car.py --rebuild-matrix results/two_car_matrix_20261129_final # 重建汇总
+```
+
+**结果：27/27 PASS**（config_hash `1fb12561778d9588`；所有场景的判据统计口径见报告
+`rebuild.criteria_notes`）。证据在 `results/two_car_matrix_20261129_final/`：矩阵汇总
+`report_two_car_matrix.json`（含每局 checks、轨迹、RTF、接触分类、禁区交集、状态时间线），
+每局 `repeat_N/report.json`，`raw_snapshot.json` 供 `--replay/--rebuild-matrix`（159 MB，未入库）。
+
+| 场景 | 局数 | 通过 | 关键读数（实测范围） |
+| :-- | --: | --: | :-- |
+| `clear` | 3 | 3 | 驻留 20.8–21.0 s、HOLD 开赛后 31.9–34.5 s、最小间距 3.01–3.17 m、接触 0、RTF 0.997 |
+| `cross` | 5 | 5 | 最近接近 **0.817–0.997 m**、轨迹交叉 71–111°、交会时对方在动、转+平移 18.8–27.4 s、开阔段净空 0.77–0.89 m |
+| `head_on` | 5 | 5 | 最近 **0.386–0.440 m**、速度方向差 146–166°、我方避让偏离标称路线 0.46–0.69 m、HOLD +30.6–33.4 s |
+| `yield` | 5 | 5 | YIELD 进入 1–3 次、瓶颈占用 17.3–22.9 s、**路通→恢复推进 0.01–0.08 s**（判据 ≤3 s）、无 SAFE_STOP |
+| `blocked` | 3 | 3 | SAFE_STOP 开赛后 38.2/48.8/68.6 s、停稳 0.000 m/s、YIELD 1–4 次（上限 4） |
+| `scan_loss` | 3 | 3 | 断流→轮停 0.09–0.21 s、低阻滑行 2.2–5.8 s（峰值 0.37–0.40 m/s、0.40–0.62 m，只记录）、停稳后保持到局末 50–53 s、RTF 0.55–0.60 |
+| `spin_track` | 3 | 3 | 转+平移 26.4–27.4 s、3.52–3.55 圈、横向偏差 0.063–0.082 m、相机 TF 覆盖 100%、云台两轴在、RTF 0.54–0.60 |
+
+全部 27 局：两车整局在场、车身接触 0（两车/墙/平台/隧道分类）、禁区交集 0（整车外廓+步间
+插值，最小净空 0.46–0.87 m）、TF/扫描健康（起栈前 2 s 预热不计）、开赛起 ≤90 s 完成驻留。
+
+**GUI 复跑**（计划 6.4）：`results/two_car_task6_20261129/gui_cross/`（交会帧 `frame_012.png`，
+RTF 实测 0.63–0.92、均值 0.797）、`gui_yield/`（让行帧 `frame_018.png`，RTF 0.62–1.00、均值 0.833）。
+
+**判据口径（重要，都是本轮踩出来的）**：
+
+1. **gz contact 传感器发的是 `gz.msgs.Contacts`（repeated Contact），且 `collision1/2` 是
+   `gz.msgs.Entity`（名字在 `.name`）**。以前按单条 `Contact` + string 解析 → 回调每次抛异常
+   → 永远"0 条消息"，所以**任务 1/3/4 的"接触 0"其实是没收到任何消息的空判据**。现在修好并用
+   0.10 m/s 低速碰撞正对照证明链路有效（我方 bumper 3419 条 + 对方 body 3419 条，
+   `results/two_car_task6_20261129/contact_chain/report_contact_chain_diag.json`）。
+2. **场景时序用触发式，别用固定延迟/固定距离**：`enemy_routes.*` 支持 `start_trigger`
+   （cross 用 `sentry_y_gte 1.0`）和 `leave_trigger`（yield 用 `sentry_slow: 0.08 m/s × 2 s`）。
+   固定 `start_delay_s` 在我方边转边平移（进度抖 ±3–4 s）时会让交会错位；固定距离触发会因
+   我方停下位置在 2.0–4.5 m 间抖而互等死锁。
+3. **yield/blocked/cross/head_on 用场景专用对方出生位**（`enemy_routes.*.spawn`，报告记录与
+   默认出生偏差）：同速上限下对方从蓝方绕到中央要 ~40 s，我方 ~28 s，"对方先占位/在开阔段
+   交会"不可能自然发生（任务 3 §4 已记录该限制）。
+4. **scan_loss"断流后保持停车"按"停稳后保持"口径**：`t_settle` = 轮停后车体首次连续 2 s
+   ≤0.05 m/s 的起点（要求 ≤10 s），t_settle 之后到局末 gate；滑行段（低摩擦 0.4–0.6 m）只
+   记录不 gate（任务 4 §5 口径）。旧口径"停转+3 s 起一直 gate"会把物理滑行判成失败。
+5. **TF 失效注入**（`tools/inject_tf_loss.py`，不进矩阵 gate）：no-restore PASS——杀
+   `odin1_sim_bridge` 后 `/cmd_vel` 0.20 s 归零、轮子 0.21 s 停转、任务层 11 s 进 SAFE_STOP；
+   **restore FAIL**——只重启定位桥能恢复 `map→odom`（0.97 s），但 `odom→base_footprint` 停在
+   失效时刻，Nav2 报 extrapolation、新目标不动。结论：恢复需要整栈重启（或桥 respawn + 重建
+   odom TF），只重启定位桥不够。
+
 ## 3. 已验证读数（全部可复跑）
 
 | 项 | 读数 |

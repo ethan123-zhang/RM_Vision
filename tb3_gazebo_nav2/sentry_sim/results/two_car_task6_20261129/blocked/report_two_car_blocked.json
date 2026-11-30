@@ -1,0 +1,205 @@
+{
+ "scenario": "blocked",
+ "repeats_requested": 1,
+ "time": "2026-11-29T17:49:08",
+ "config_hash": "8011cac7edf5466c",
+ "camera": false,
+ "scenario_config": {
+  "enemy_spawn_default": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_used": {
+   "x": 1.0,
+   "y": -2.2,
+   "z": 0.0,
+   "yaw": 1.5708
+  },
+  "enemy_spawn_deviation": {
+   "dx_m": -4.1,
+   "dy_m": -4.3,
+   "dyaw_rad": 3.142
+  },
+  "start_delay_s": 0.0,
+  "waypoints": [
+   [
+    1.0,
+    -2.2
+   ],
+   [
+    0.9,
+    -1.2
+   ],
+   [
+    0.0,
+    -0.3
+   ],
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "hold_index": null,
+  "hold_s": null,
+  "max_speed": 0.3,
+  "matrix_spec": {
+   "block_zone": [
+    [
+     -0.6,
+     -0.6
+    ],
+    [
+     0.6,
+     -0.6
+    ],
+    [
+     0.6,
+     0.6
+    ],
+    [
+     -0.6,
+     0.6
+    ]
+   ],
+   "safe_stop_deadline_s": 100.0
+  }
+ },
+ "results": [
+  {
+   "repeat": 1,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "3988 帧，首帧 1.20 / 末帧 51.63（本局末 51.63），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 4.49）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "4054 帧，首帧 0.10 / 末帧 51.63（本局末 51.63），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 0.26）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 3988，最小净空 0.823 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 75/75（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 406 帧（最大间隔 0.12 s）、/scan_safety 406 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "对方停车封住瓶颈（瓶颈圈内停留 ≥3.0 s）",
+     "ok": true,
+     "detail": "对方在瓶颈区 35.45 s（2858 帧）"
+    },
+    {
+     "name": "限时内进入 SAFE_STOP（≤100 s 仿真时间）",
+     "ok": true,
+     "detail": "开赛 11.00 s → SAFE_STOP 42.89，用时 31.9 s"
+    },
+    {
+     "name": "无无限重试（重发次数 ≤3、YIELD 进入 ≤4）",
+     "ok": true,
+     "detail": "YIELD→GO_CENTER 0 次（上限 3），YIELD 进入 1 次（上限 4）"
+    },
+    {
+     "name": "未提前完成驻留（堵路必须真的挡住）",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(1.2) -> GO_CENTER(11.1) -> YIELD(27.8) -> SAFE_STOP(42.9)"
+    },
+    {
+     "name": "停稳（最后 5 s 车体 ≤0.05 m/s、轮速 ≤0.01 m/s、指令 ≈0）",
+     "ok": true,
+     "detail": "车体最大 0.000 m/s、轮缘最大 0.000 m/s、指令最大 0.000"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 2.767,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.823,
+     "samples": 3988,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 75,
+     "total": 75,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 9.23
+    },
+    "scan_health": {
+     "scan_msgs": 406,
+     "scan_safety_msgs": 406,
+     "scan_max_gap_s": 0.12,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "closest_approach": {
+     "t_sim": 30.88,
+     "separation_m": 2.767,
+     "sentry": [
+      30.875,
+      -2.405,
+      2.332,
+      0.551
+     ],
+     "enemy": [
+      30.797,
+      -0.032,
+      -0.05,
+      1.37
+     ]
+    },
+    "safe_stop_t_sim": 42.89,
+    "safe_stop_after_match_s": 31.89,
+    "yield_entries": 1,
+    "bottleneck_occupied_s": 35.45,
+    "encounters": [],
+    "tail_speed_m_s": 0.0,
+    "tail_wheel_m_s": 0.0,
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 0.983,
+     "peak_speed": 0.495
+    }
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_task6_20261129/blocked/repeat_1/report.json",
+   "rtf": {
+    "mean": 0.717,
+    "min_1s_window": 0.207,
+    "sim_span_s": 40.63,
+    "wall_span_s": 56.7
+   },
+   "min_body_separation_m": 2.767
+  }
+ ],
+ "pass": true
+}

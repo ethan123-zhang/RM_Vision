@@ -1,0 +1,372 @@
+{
+ "scenario": "clear",
+ "repeats_requested": 3,
+ "time": "2026-11-29T18:45:42",
+ "config_hash": "54b97ba2714c728f",
+ "camera": false,
+ "scenario_config": {
+  "enemy_spawn_default": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_used": {
+   "x": 5.1,
+   "y": 2.1,
+   "z": 0.0,
+   "yaw": -1.5708
+  },
+  "enemy_spawn_deviation": {
+   "dx_m": 0.0,
+   "dy_m": 0.0,
+   "dyaw_rad": 0.0
+  },
+  "start_delay_s": 0.0,
+  "waypoints": [
+   [
+    5.1,
+    2.1
+   ],
+   [
+    4.6,
+    0.4
+   ],
+   [
+    4.3,
+    -2.2
+   ],
+   [
+    3.0,
+    -3.3
+   ],
+   [
+    1.4,
+    -3.3
+   ]
+  ],
+  "hold_index": null,
+  "hold_s": null,
+  "max_speed": 0.3,
+  "matrix_spec": null
+ },
+ "results": [
+  {
+   "repeat": 1,
+   "pass": false,
+   "error": "240 s 内没有收到开赛信号",
+   "launch_log_tail": "[scenario_car.py-9] [INFO] [1795948725.498538293] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[omni_cmd_adapter.py-8] [INFO] [1795948727.378550442] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 0 commands\n[scenario_car.py-9] [INFO] [1795948727.605772110] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[scenario_car.py-9] [WARN] [1795948729.668238812] [scenario_car]: scenario_car: is_active 请求 3 s 无响应，重发\n[scenario_car.py-9] [INFO] [1795948729.668920501] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[scenario_car.py-9] [INFO] [1795948731.733854354] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[omni_cmd_adapter.py-8] [INFO] [1795948733.226617059] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 0 commands\n[scenario_car.py-9] [INFO] [1795948733.824570725] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[scenario_car.py-9] [WARN] [1795948734.391945047] [scenario_car]: scenario_car: is_active 请求 3 s 无响应，重发\n[safety_scan_relay.py-5] [INFO] [1795948734.436564376] [safety_scan_relay]: relayed 200 scans; self-mask dropped 0 points (±0.0° / 0.00 m)\n[scenario_car.py-9] [INFO] [1795948735.853515775] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[scenario_car.py-9] [INFO] [1795948737.868545130] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[omni_cmd_adapter.py-8] [INFO] [1795948738.772756611] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 0 commands\n[scenario_car.py-9] [WARN] [1795948738.772854361] [scenario_car]: scenario_car: is_active 请求 3 s 无响应，重发\n[scenario_car.py-9] [INFO] [1795948739.913380241] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[scenario_car.py-9] [INFO] [1795948741.987449506] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[scenario_car.py-9] [WARN] [1795948743.385910749] [scenario_car]: scenario_car: is_active 请求 3 s 无响应，重发\n[scenario_car.py-9] [INFO] [1795948743.994042928] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[omni_cmd_adapter.py-8] [INFO] [1795948744.626516596] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 0 commands\n[safety_scan_relay.py-5] [INFO] [1795948745.846948696] [safety_scan_relay]: relayed 300 scans; self-mask dropped 0 points (±0.0° / 0.00 m)\n[scenario_car.py-9] [INFO] [1795948746.034564786] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[scenario_car.py-9] [WARN] [1795948748.125522164] [scenario_car]: scenario_car: is_active 请求 3 s 无响应，重发\n[scenario_car.py-9] [INFO] [1795948748.126390579] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[scenario_car.py-9] [INFO] [1795948750.141935385] [scenario_car]: scenario_car: 等待就绪: action_ready, global_costmap, local_costmap, nav2_active\n[omni_cmd_adapter.py-8] [INFO] [1795948750.634469258] [omni_cmd_adapter]: omni_cmd_adapter: forwarded 0 commands\n"
+  },
+  {
+   "repeat": 2,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "3828 帧，首帧 1.35 / 末帧 58.69（本局末 58.69），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 4.46）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "3902 帧，首帧 0.11 / 末帧 58.69（本局末 58.69），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 4.46）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 3828，最小净空 0.716 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 89/89（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 477 帧（最大间隔 0.12 s）、/scan_safety 477 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "sentry 出生在位",
+     "ok": true,
+     "detail": "首帧 (-5.10, -2.10) vs 配置 (-5.10, -2.10)，偏差 0.000 m"
+    },
+    {
+     "name": "sentry 开赛前位移 ≤0.02 m",
+     "ok": true,
+     "detail": "实测 0.000 m"
+    },
+    {
+     "name": "enemy_robot 出生在位",
+     "ok": true,
+     "detail": "首帧 (5.10, 2.10) vs 配置 (5.10, 2.10)，偏差 0.000 m"
+    },
+    {
+     "name": "enemy_robot 开赛前位移 ≤0.02 m",
+     "ok": true,
+     "detail": "实测 0.000 m"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(1.3) -> GO_CENTER(11.1) -> HOLD_CENTER(42.8)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": true,
+     "detail": "开赛 11.00 s → HOLD_CENTER 42.80 s，用时 31.8 s"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": true,
+     "detail": "真值复算最长连续驻留 20.85 s"
+    },
+    {
+     "name": "只发 1 个导航目标",
+     "ok": true,
+     "detail": "action status 里出现 1 个目标 id"
+    },
+    {
+     "name": "对方实测位移 ≥0.50 m",
+     "ok": true,
+     "detail": "实测 6.52 m"
+    },
+    {
+     "name": "两车最小间距 ≥0.10 m（记录项）",
+     "ok": true,
+     "detail": "按真值几何 3.155 m"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 3.155,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.716,
+     "samples": 3828,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 89,
+     "total": 89,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 9.31
+    },
+    "scan_health": {
+     "scan_msgs": 477,
+     "scan_safety_msgs": 477,
+     "scan_max_gap_s": 0.12,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": 42.8,
+    "dwell_s": 20.85,
+    "enemy_displacement_m": 6.52,
+    "closest_approach": {
+     "t_sim": 37.38,
+     "separation_m": 3.155,
+     "sentry": [
+      37.384,
+      -0.015,
+      0.135,
+      0.537
+     ],
+     "enemy": [
+      37.311,
+      1.444,
+      -3.301,
+      3.121
+     ]
+    },
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 1.0,
+     "peak_speed": 0.495
+    },
+    "goal_count": 1
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_matrix_20261129/clear/repeat_2/report.json",
+   "rtf": {
+    "mean": 0.867,
+    "min_1s_window": 0.189,
+    "sim_span_s": 47.69,
+    "wall_span_s": 55.02
+   },
+   "min_body_separation_m": 3.155
+  },
+  {
+   "repeat": 3,
+   "pass": true,
+   "checks": [
+    {
+     "name": "sentry 整局在场",
+     "ok": true,
+     "detail": "4168 帧，首帧 1.58 / 末帧 63.32（本局末 63.32），最大空档 0.02 s"
+    },
+    {
+     "name": "sentry 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 7.72）"
+    },
+    {
+     "name": "enemy_robot 整局在场",
+     "ok": true,
+     "detail": "4256 帧，首帧 0.10 / 末帧 63.32（本局末 63.32），最大空档 0.02 s"
+    },
+    {
+     "name": "enemy_robot 真值无长时间空档",
+     "ok": true,
+     "detail": "最大空档 0.02 s（起点 7.72）"
+    },
+    {
+     "name": "车身接触 0（两车/车-墙/车-平台/车-隧道）",
+     "ok": true,
+     "detail": "车身接触 0 条（分类: 无）；原始消息 0 条（含过滤项 无）"
+    },
+    {
+     "name": "禁区交集 0（整车外廓 vs 隧道/高地）",
+     "ok": true,
+     "detail": "交集采样 0 / 步间插值 4168，最小净空 0.831 m"
+    },
+    {
+     "name": "TF map→base_footprint 健康",
+     "ok": true,
+     "detail": "可用 94/94（100.0%），最长断档 0.00 s（起栈后前 2 s 预热不计）"
+    },
+    {
+     "name": "扫描健康（无 >1.0 s 断流）",
+     "ok": true,
+     "detail": "/scan 504 帧（最大间隔 0.12 s）、/scan_safety 503 帧（最大间隔 0.10 s）"
+    },
+    {
+     "name": "sentry 出生在位",
+     "ok": true,
+     "detail": "首帧 (-5.10, -2.10) vs 配置 (-5.10, -2.10)，偏差 0.000 m"
+    },
+    {
+     "name": "sentry 开赛前位移 ≤0.02 m",
+     "ok": true,
+     "detail": "实测 0.000 m"
+    },
+    {
+     "name": "enemy_robot 出生在位",
+     "ok": true,
+     "detail": "首帧 (5.10, 2.10) vs 配置 (5.10, 2.10)，偏差 0.000 m"
+    },
+    {
+     "name": "enemy_robot 开赛前位移 ≤0.02 m",
+     "ok": true,
+     "detail": "实测 0.000 m"
+    },
+    {
+     "name": "到达中央并进入 HOLD_CENTER",
+     "ok": true,
+     "detail": "状态序列: WAIT_START(1.6) -> GO_CENTER(13.1) -> HOLD_CENTER(47.5)"
+    },
+    {
+     "name": "开赛起 ≤90 s 仿真时间完成驻留",
+     "ok": true,
+     "detail": "开赛 12.99 s → HOLD_CENTER 47.49 s，用时 34.5 s"
+    },
+    {
+     "name": "中央区连续驻留 ≥5.0 s",
+     "ok": true,
+     "detail": "真值复算最长连续驻留 20.85 s"
+    },
+    {
+     "name": "只发 1 个导航目标",
+     "ok": true,
+     "detail": "action status 里出现 1 个目标 id"
+    },
+    {
+     "name": "对方实测位移 ≥0.50 m",
+     "ok": true,
+     "detail": "实测 6.52 m"
+    },
+    {
+     "name": "两车最小间距 ≥0.10 m（记录项）",
+     "ok": true,
+     "detail": "按真值几何 3.001 m"
+    }
+   ],
+   "metrics": {
+    "min_body_separation_m": 3.001,
+    "keepout": {
+     "intersections": 0,
+     "min_clearance_m": 0.831,
+     "samples": 4168,
+     "zones_hit": {},
+     "worst": null
+    },
+    "tf_health": {
+     "available": 94,
+     "total": 94,
+     "fraction": 1.0,
+     "max_gap_s": 0.0,
+     "warmup_s": 2.0,
+     "fail_intervals": [],
+     "node_max_gap_s": 12.85
+    },
+    "scan_health": {
+     "scan_msgs": 504,
+     "scan_safety_msgs": 503,
+     "scan_max_gap_s": 0.12,
+     "scan_safety_max_gap_s": 0.1
+    },
+    "hold_center_t_sim": 47.49,
+    "dwell_s": 20.85,
+    "enemy_displacement_m": 6.52,
+    "closest_approach": {
+     "t_sim": 41.94,
+     "separation_m": 3.001,
+     "sentry": [
+      41.943,
+      0.006,
+      -0.023,
+      -1.422
+     ],
+     "enemy": [
+      41.869,
+      1.444,
+      -3.301,
+      3.12
+     ]
+    },
+    "cmd": {
+     "peak_vx": 0.35,
+     "peak_vy": 0.35,
+     "peak_wz": 1.0,
+     "peak_speed": 0.495
+    },
+    "goal_count": 1
+   },
+   "report": "/mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/two_car_matrix_20261129/clear/repeat_3/report.json",
+   "rtf": {
+    "mean": 0.856,
+    "min_1s_window": 0.173,
+    "sim_span_s": 50.34,
+    "wall_span_s": 58.82
+   },
+   "min_body_separation_m": 3.001
+  }
+ ],
+ "pass": false
+}
