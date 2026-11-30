@@ -52,6 +52,7 @@ from rclpy.time import Time                                     # noqa: E402
 from nav_msgs.msg import OccupancyGrid, Odometry, Path      # noqa: E402
 from geometry_msgs.msg import Twist                             # noqa: E402
 from nav2_msgs.action import NavigateToPose                     # noqa: E402
+from nav2_msgs.srv import ClearEntireCostmap                    # noqa: E402
 from rclpy.qos import (DurabilityPolicy, QoSProfile,            # noqa: E402
                        ReliabilityPolicy)
 from tf2_ros import Buffer, TransformListener                   # noqa: E402
@@ -68,6 +69,13 @@ from path_guard import clearance_grid, peek_plan_clearance  # noqa: E402  S3c �
 
 DEFAULT_MAP = "/mnt/e/RM/tb3_gazebo_nav2/rm_field/maps/rmul2027_3v3_up.yaml"
 SNAP_MAX_DIST = 1.0        # m，吸附搜索上限（再远就不猜了，直接拒绝，免得"点这里去了那里"）
+# 2026-11-26：死路取消后自动重试。实测"点了目标车一动不动"几乎都是路径被**移动中的敌车**
+# 挤窄（净空 0.13 m）→ 死路判定立刻取消；敌车 1~2 s 就让开了，重规划即可通过。
+# 每次重试前先清一遍全局代价地图：低位安全雷达只有 2.5 m 量程，敌车开过去以后旧格子的
+# 标记清不掉（幽灵障碍会一直把路挤窄），实测全局图里能攒出 700+ 个幽灵格。
+DEAD_RETRIES_MAX = 6
+DEAD_RETRY_DELAY_S = 2.0
+COSTMAP_CLEAR_SETTLE_S = 0.25     # 清完等一拍，让代价地图重新发布再规划
 
 
 def yaml_load(path):
@@ -122,6 +130,9 @@ class RosBackend:
         self.cmd_pub = self.node.create_publisher(Twist, "cmd_vel_nav", 10)
         self.node.create_subscription(OccupancyGrid, "/global_costmap/costmap",
                                       self._on_costmap, qos)
+        # 清全局代价地图：去掉移动障碍留下的旧标记（见文件头 DEAD_RETRIES_MAX 注释）
+        self.clear_cli = self.node.create_client(
+            ClearEntireCostmap, "/global_costmap/clear_entirely_global_costmap")
         self._stop = threading.Event()
         self._shut = False
         self._timers = []
@@ -272,6 +283,18 @@ class RosBackend:
         if name in ("SUCCEEDED", "CANCELED"):
             self.last_goal = None
 
+    def clear_costmap(self):
+        """清一遍全局代价地图：去掉移动障碍（敌车）走过留下的旧标记。
+
+        低位安全雷达 0.05–2.5 m、Mid-360 单层 0.30 m 高，敌车开走后旧格子既没有射线经过、
+        也没有新观测覆盖 → nav2 的 obstacle_layer 不会自己清，实测全局图里能攒出 700+ 个
+        "幽灵格"，把本来能过的走廊挤到净空 0.1x m，死路判定就一直取消。返回是否发出去了。
+        """
+        if not self.clear_cli.service_is_ready():
+            return False
+        self.clear_cli.call_async(ClearEntireCostmap.Request())
+        return True
+
     def cancel(self):
         if self.goal_handle is not None:
             self.goal_handle.cancel_goal_async()
@@ -327,6 +350,11 @@ class MapWindow(tk.Tk):
         # S3c：死路（路径最窄处代价过高）→ 连续命中 2 次就取消目标并停车
         self._dead_end_hits = 0
         self._dead_cancelled = False
+        # 死路后自动重试：_dead_retries 记已重试次数；_goal_serial 保证"用户已经点新目标/
+        # 按了取消"时，在途的重试定时器不会把旧目标又发出去。
+        self._dead_retries = 0
+        self._goal_serial = 0
+        self._last_dyn_note = 0.0
         self.after(100, self._tick)
         self.after(800, self._print_geom)
 
@@ -537,7 +565,9 @@ class MapWindow(tk.Tk):
         gx, gy, dyn_cost, dyn_moved = dg
         self.clicked_xy = (x, y) if (moved or dyn_moved) else None
         self.goal_xy = (gx, gy)
-        # 新目标：死路判定重新计数
+        # 新目标：死路判定重新计数、在途重试作废
+        self._goal_serial += 1
+        self._dead_retries = 0
         self._dead_end_hits = 0
         self._dead_cancelled = False
         if moved or dyn_moved:
@@ -553,6 +583,18 @@ class MapWindow(tk.Tk):
             self.backend.status = msg
         else:
             print(f"CLICK go ({gx:.3f}, {gy:.3f})", flush=True)
+        # 先清一遍全局代价图（去幽灵障碍）再发目标：清完等一拍，让代价地图重新发布
+        serial = self._goal_serial
+        if self.backend.clear_costmap():
+            self.after(int(COSTMAP_CLEAR_SETTLE_S * 1000),
+                       lambda: self._dispatch_goal(gx, gy, serial))
+        else:
+            self._dispatch_goal(gx, gy, serial)
+
+    def _dispatch_goal(self, gx, gy, serial):
+        """真正发目标：贴墙就先脱困，否则直接发。"""
+        if self._closing or self._shut or serial != self._goal_serial:
+            return
         pose, here = self._clear_here()
         if here is not None and here < 0.72:
             # 贴墙时规划器把起点判成致命区、点哪都失败 → 先脱困再发目标
@@ -612,11 +654,56 @@ class MapWindow(tk.Tk):
 
     def _on_right(self, _ev):
         print("CLICK cancel", flush=True)
+        self._goal_serial += 1          # 作废在途的死路重试
         self.backend.cancel()
 
     def _on_middle(self, _ev):
         print("CLICK cancel", flush=True)
+        self._goal_serial += 1
         self.backend.cancel()
+
+    # ---- 死路自动重试：临时障碍让开后重新规划 -------------------------------
+    def _schedule_dead_retry(self, dinfo):
+        """死路取消后隔 DEAD_RETRY_DELAY_S 重发同一目标，最多 DEAD_RETRIES_MAX 次。
+
+        为什么要重试：路径被挤到净空 <0.20 m 的十有八九是**正在移动的敌车**（它 1~2 s 就走开），
+        一次就永久放弃的话，用户看到的就是"点了目标、车一动不动"（2026-11-26 实测两次点击均在
+        0.2 s 内被判死路取消）。重试仍然失败才判定真的过不去。
+        """
+        if self._closing or self._shut or self.goal_xy is None:
+            return
+        if self._dead_retries >= DEAD_RETRIES_MAX:
+            print(f"DEAD END give up after {DEAD_RETRIES_MAX} retries "
+                  f"min_clear={dinfo['min_clear']:.2f}", flush=True)
+            self.backend.status = (f"过不去：重试 {DEAD_RETRIES_MAX} 次仍被挡（最窄净空 "
+                                   f"{dinfo['min_clear']:.2f} m）—— 等敌车走开再点一次，或换个目标")
+            return
+        self._dead_retries += 1
+        k, serial = self._dead_retries, self._goal_serial
+        gx, gy = self.goal_xy
+        self.backend.status = (f"被挡，{DEAD_RETRY_DELAY_S:.1f} s 后重试 {k}/{DEAD_RETRIES_MAX}"
+                               f"（目标 {gx:.2f},{gy:.2f}）")
+
+        def _retry():
+            if self._closing or self._shut or serial != self._goal_serial or self.goal_xy is None:
+                return                      # 用户已点新目标/按了取消/关窗
+            cleared = self.backend.clear_costmap()
+
+            def _send():
+                if (self._closing or self._shut or serial != self._goal_serial
+                        or self.goal_xy is None):
+                    return
+                self._dead_end_hits = 0
+                self._dead_cancelled = False
+                print(f"DEAD END retry {k}/{DEAD_RETRIES_MAX} goal=({gx:.2f},{gy:.2f})", flush=True)
+                self.backend.send_goal(gx, gy)
+
+            if cleared:
+                self.after(int(COSTMAP_CLEAR_SETTLE_S * 1000), _send)
+            else:
+                _send()
+
+        self.after(int(DEAD_RETRY_DELAY_S * 1000), _retry)
 
     # ---- 自检（无鼠标环境：按世界坐标点一次，等结果，报最终位姿）----------
     def programmatic_click(self, x, y):
@@ -664,6 +751,7 @@ class MapWindow(tk.Tk):
             self.rescue(resend=self.goal_xy)
         elif self.backend.result_status == "SUCCEEDED":
             self._rescue_used = 0
+            self._dead_retries = 0
         # S3c：死路判定（路径最窄处代价过高 → 取消目标，车停下，别原地磨）。
         # 连续 2 帧命中才认，避免代价图单帧噪声。判定口径见 tools/path_guard.py。
         if self.backend.goal_handle is not None and not self._dead_cancelled:
@@ -673,13 +761,31 @@ class MapWindow(tk.Tk):
             else:
                 self._dead_end_hits = 0
             if self._dead_end_hits >= 2:
-                self._dead_cancelled = True
-                self.backend.cancel()
                 wx, wy = dinfo["worst_xy"]
-                print(f"DEAD END cancel min_clear={dinfo['min_clear']:.2f} "
-                      f"worst=({wx:.2f},{wy:.2f})", flush=True)
-                self.backend.status = (f"过不去：路径最窄处净空仅 {dinfo['min_clear']:.2f} m"
-                                       f"（{wx:.2f},{wy:.2f}）→ 已取消，停在这里")
+                static_clear = self._clear_at(wx, wy)
+                # 判据分两类（2026-11-26 实测）：
+                #  * 静态净空 <0.55 m → 真的是"地形上的窄缝"，footprint 过不去，取消+重试；
+                #  * 静态净空 >=0.55 m → 挤窄路径的是**移动障碍**（敌车）或它的残影，地形明明是
+                #    空地。这种情况不能取消：否则用户点了目标、0.2 s 后目标被撤，看起来就是
+                #    "车一动不动"。交给 MPPI/collision_monitor 动态避让，顺手清一次代价图。
+                if static_clear >= 0.55:
+                    now = time.monotonic()
+                    if now - self._last_dyn_note > 2.0:
+                        self._last_dyn_note = now
+                        print(f"PINCH dynamic ignore min_clear={dinfo['min_clear']:.2f} "
+                              f"worst=({wx:.2f},{wy:.2f}) static_clear={static_clear:.2f}",
+                              flush=True)
+                        self.backend.clear_costmap()
+                    self._dead_end_hits = 1          # 别每个 tick 都重复处理
+                else:
+                    self._dead_cancelled = True
+                    self.backend.cancel()
+                    print(f"DEAD END cancel min_clear={dinfo['min_clear']:.2f} "
+                          f"worst=({wx:.2f},{wy:.2f}) static_clear={static_clear:.2f}", flush=True)
+                    self.backend.status = (f"被挡：路径最窄处净空仅 {dinfo['min_clear']:.2f} m"
+                                           f"（{wx:.2f},{wy:.2f}）· 静态缝隙太窄"
+                                           f"（离障碍 {static_clear:.2f} m）")
+                    self._schedule_dead_retry(dinfo)
         elif self._dead_cancelled and self.backend.goal_handle is None:
             self._dead_end_hits = 0
         self.canvas.delete("dyn")

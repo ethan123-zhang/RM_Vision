@@ -6,6 +6,9 @@
   不会像 GUI 里插动态模型那样把 RTF 打到 0.1；
 - 目标点只在"车能站"的自由格里挑（离静态障碍 >= --clearance），并且**离我方车 >= --car-clear**
   ——否则敌车会主动撞过来，测的就不是"我撞它"了；
+- **沿静态地图做 8 连通 BFS 寻路**（只在净空 >= --path-clear 的格子走），再沿折线插值：
+  2026-11-26 之前是"朝随机点直线插值"，目标点合法但线段会穿过墙/平台，看起来就是敌车穿墙。
+  改成寻路后，每一步都落在自由格里；一旦下一步不可行（被墙/车挡住）就换目标重规划；
 - 发布 `/enemy_pose`（PoseStamped, map 系），配合 tools/teleop_gui.py 显示"离敌车多远/有没有碰撞"。
 
 用法：
@@ -20,6 +23,7 @@ import random
 import subprocess
 import sys
 import time
+from collections import deque
 
 import numpy as np
 from PIL import Image
@@ -60,6 +64,8 @@ def main():
     ap.add_argument("--map", default=DEFAULT_MAP)
     ap.add_argument("--speed", type=float, default=0.45, help="m/s")
     ap.add_argument("--clearance", type=float, default=0.9, help="目标点离静态障碍的最小距离 m")
+    ap.add_argument("--path-clear", type=float, default=0.55,
+                    help="走路时每一步离静态障碍的最小距离 m（0.4 m 车体半宽 + 余量，防穿墙）")
     ap.add_argument("--car-clear", type=float, default=0.0,
                     help="敌车离我方车至少这么远 m（0=不管车，纯随机漫游；要它别撞你就给 1.2）")
     ap.add_argument("--contact", type=float, default=0.47, help="判定碰撞的中心距 m")
@@ -100,6 +106,62 @@ def main():
             return x, y
         return None
 
+    # ---- 寻路：只在"敌车能站"的自由格里走，绝不穿墙 -------------------------
+    # 目标点是合法自由格，但"当前点→目标点"的直线可能横穿墙/平台；之前按直线插值，
+    # 视觉上就是敌车穿墙（用户 2026-11-26 报）。改成在净空图上 8 连通 BFS，再沿折线走。
+    passable = clear >= args.path_clear
+    # 就近可行格：起点/终点可能落在净空不足的格上（出界/贴墙），先吸到最近的可行格
+    _unused, (near_r, near_c) = ndimage.distance_transform_edt(~passable, return_indices=True)
+
+    def to_rc(x, y):
+        return (H - 1 - int(round((y - oy) / res)), int(round((x - ox) / res)))
+
+    def to_xy(r, c):
+        return (ox + c * res, oy + (H - 1 - r) * res)
+
+    def snap_free(r, c):
+        r, c = min(max(r, 0), H - 1), min(max(c, 0), W - 1)
+        return int(near_r[r, c]), int(near_c[r, c])
+
+    def plan_waypoints(start_xy, goal_xy, min_seg=0.25):
+        """返回世界坐标折线（不含起点）；不可达返回 None。"""
+        sr, sc = snap_free(*to_rc(*start_xy))
+        gr, gc = snap_free(*to_rc(*goal_xy))
+        prev = {(sr, sc): None}
+        q = deque([(sr, sc)])
+        while q:
+            r, c = q.popleft()
+            if (r, c) == (gr, gc):
+                break
+            for dr in (-1, 0, 1):
+                for dc in (-1, 0, 1):
+                    if dr == 0 and dc == 0:
+                        continue
+                    rr, cc = r + dr, c + dc
+                    if not (0 <= rr < H and 0 <= cc < W) or (rr, cc) in prev:
+                        continue
+                    if not passable[rr, cc]:
+                        continue
+                    if dr and dc and not (passable[r, cc] and passable[rr, c]):
+                        continue                      # 不许擦着墙角斜穿
+                    prev[(rr, cc)] = (r, c)
+                    q.append((rr, cc))
+        if (gr, gc) not in prev:
+            return None
+        cells = [(gr, gc)]
+        while prev[cells[-1]] is not None:
+            cells.append(prev[cells[-1]])
+        cells.reverse()
+        out, last = [], tuple(start_xy)
+        for r, c in cells:
+            x, y = to_xy(r, c)
+            if math.hypot(x - last[0], y - last[1]) >= min_seg:
+                out.append((x, y))
+                last = (x, y)
+        if not out or math.hypot(out[-1][0] - goal_xy[0], out[-1][1] - goal_xy[1]) > 0.05:
+            out.append(tuple(goal_xy))
+        return out
+
     # 先 spawn 到第一个随机点
     rclpy.init()
     node = Node("wander_obstacle",
@@ -121,10 +183,12 @@ def main():
         print(f"spawn 失败 rc={rc}", flush=True)
         return 4
     print(f"[wander] {args.name} 起点 ({spawn_xy[0]:.2f},{spawn_xy[1]:.2f}) 速度 {args.speed} m/s "
-          f"净空>={args.clearance} 离车>={args.car_clear}", flush=True)
+          f"净空>={args.clearance} 路径净空>={args.path_clear} 离车>={args.car_clear}", flush=True)
 
     pos = list(spawn_xy)
     target = pick_target(state["car"])
+    route = plan_waypoints(pos, target) if target is not None else None
+    route_i = 0
     min_car = 999.0
     contact_reported = False
     t0 = time.monotonic()
@@ -133,28 +197,42 @@ def main():
         while args.duration <= 0 or time.monotonic() - t0 < args.duration:
             rclpy.spin_once(node, timeout_sec=0.0)
             car = state["car"]
-            if target is None:
+            # 走完 / 没路线 / 车贴过来 → 重新挑目标并寻路
+            if route is None or route_i >= len(route):
                 target = pick_target(car)
-            if target is not None:
-                dx, dy = target[0] - pos[0], target[1] - pos[1]
+                route = plan_waypoints(pos, target) if target is not None else None
+                route_i = 0
+            elif car is not None and \
+                    math.hypot(pos[0] - car[0], pos[1] - car[1]) < args.car_clear * 0.75:
+                target = pick_target(car)
+                route = plan_waypoints(pos, target) if target is not None else None
+                route_i = 0
+            if route is not None:
+                wx, wy = route[route_i]
+                dx, dy = wx - pos[0], wy - pos[1]
                 d = math.hypot(dx, dy)
-                if d < 0.12:
-                    target = pick_target(car)
-                else:
+                if d < 0.10:
+                    route_i += 1
+                elif d > 1e-9:
                     step = min(d, args.speed * 0.1)
-                    pos[0] += dx / d * step
-                    pos[1] += dy / d * step
-                if car is not None:
-                    dc = math.hypot(pos[0] - car[0], pos[1] - car[1])
-                    min_car = min(min_car, dc)
-                    if dc < args.car_clear * 0.75:      # 车冲过来了：换一个更远的目标
-                        target = pick_target(car)
-                    if dc < args.contact and not contact_reported:
-                        contact_reported = True
-                        print(f"CONTACT 敌车({pos[0]:.2f},{pos[1]:.2f}) 车({car[0]:.2f},{car[1]:.2f}) "
-                              f"中心距 {dc:.2f} m  ← 撞上了", flush=True)
-                    if dc > args.contact + 0.15:
-                        contact_reported = False
+                    nx, ny = pos[0] + dx / d * step, pos[1] + dy / d * step
+                    nr, nc = to_rc(nx, ny)
+                    free_ok = (0 <= nr < H and 0 <= nc < W and passable[nr, nc]
+                               and (car is None
+                                    or math.hypot(nx - car[0], ny - car[1]) > args.car_clear * 0.5))
+                    if free_ok:
+                        pos[0], pos[1] = nx, ny
+                    else:
+                        route = None          # 下一步会进墙/撞车：换目标重规划
+            if car is not None:
+                dc = math.hypot(pos[0] - car[0], pos[1] - car[1])
+                min_car = min(min_car, dc)
+                if dc < args.contact and not contact_reported:
+                    contact_reported = True
+                    print(f"CONTACT 敌车({pos[0]:.2f},{pos[1]:.2f}) 车({car[0]:.2f},{car[1]:.2f}) "
+                          f"中心距 {dc:.2f} m  ← 撞上了", flush=True)
+                if dc > args.contact + 0.15:
+                    contact_reported = False
             req = Pose(name=args.name)
             req.position.x = pos[0]
             req.position.y = pos[1]
