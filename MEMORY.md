@@ -5,13 +5,15 @@
 ## 1. 当前状态
 
 - 现在做什么、卡在哪、下一步：[PROGRESS.md](PROGRESS.md)（顶部区块，最新的在最前）。
-- 最近一次交接：[docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md](docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md)（任务 5 独立观测云台：5.1–5.3 全 PASS（17/17，可达角域 3.95°），`camera:=false` 回归 6/6；遗留：yaw 有限行程整圈不可连续保持、云台自遮挡过滤口径、任务 6 交会时刻）。
-- 上一轮：[docs/handoffs/2026-11-28-two-car-task4-spin.md](docs/handoffs/2026-11-28-two-car-task4-spin.md)（任务 4 小陀螺与近障碍退出：spin_track/scan_loss/clear 全绿，SpinRateCritic + spin_permit + 静态地图直发；遗留：交会时刻与 TF 失效注入留任务 6）。
+- 最近一次交接：[docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)（任务 6 双车验收矩阵：7 场景 27 局 **27/27 PASS**（config `1fb12561…`），接触传感器/触发式场景时序/GUI 截图；遗留：TF restore、contact 3 相位脚本、yield 余量小）。
+- 上一轮：[docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md](docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md)（任务 5 独立观测云台：5.1–5.3 全 PASS（17/17，可达角域 3.95°），`camera:=false` 回归 6/6）。
 
 ## 2. 交接记录（docs/handoffs/）
 
 按会话追加，新文件优先于旧文件：
 
+- [2026-11-30 任务 6：双车验收矩阵（27/27 PASS、接触传感器、触发式场景时序、GUI 截图）](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)
+- [2026-11-29 C 板 × 达妙 DM-J4310-2EC V1.1：CAN 台架打通（问询式反馈 / ESC_ID 扫描 / 按住 KEY 匀速转）](docs/handoffs/2026-11-29-cboard-dm-j4310-motor-bench.md)
 - [2026-11-29 任务 5：独立观测云台（云台关节 + 地图固定方向保持 + 验收）](docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md)
 - [2026-11-28 任务 4：小陀螺与近障碍退出](docs/handoffs/2026-11-28-two-car-task4-spin.md)
 - [2026-11-28 任务 3：双车生成、开赛信号与中央驻留](docs/handoffs/2026-11-28-two-car-task3-match-and-hold.md)

@@ -1,15 +1,58 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-11-29 傍晚（**任务 5 独立观测云台完成**：5.1–5.3 全部 PASS（17/17 判据，
-> 独立复现 3.95°）；`camera:=false` 回归 6/6。**下次会话从任务 6（双车验收矩阵）开始**）
-> 上一轮：2026-11-29 下午（GUI 演示验收：`clear` 与 `spin_track` 各现场跑一局，
-> 界面上确认"双车到中央驻留"与"边走边转 + 近目标自动收旋转"都正常；**无代码改动**）
-> 再上一轮：2026-11-28 深夜（RMUL 2027 双车全向哨兵计划：任务 0–4 完成（基线、全向轮底盘、
-> 区域/限制图、双车开赛与中央驻留、小陀螺与断流停机）；遗留：参考 CAD 忠实度未验收、
-> 车体低阻滑行、区域侧别/中央区尺寸是约定值、交会时刻需任务 6 调参、TF 失效注入未做）
+> 最后更新：2026-11-30 上午（**任务 6 双车验收矩阵完成**：7 场景 27 局 **27/27 PASS**
+> （config `1fb12561…`），含 4 个新场景 evaluator、接触传感器、触发式场景时序、GUI 截图；
+> **下次会话从任务 7（旧麦轮栈回归 + 交付清单）开始**）
+> 上一轮：2026-11-29 傍晚（任务 5 独立观测云台 5.1–5.3 全 PASS（17/17，可达角域 3.95°）；
+> C 板 × 达妙 DM 台架并行打通）
+> 再上一轮：2026-11-29 下午（GUI 演示验收：clear/spin_track 各一局，无代码改动）
+> 更早：2026-11-28 深夜（任务 0–4 完成：基线、全向轮底盘、区域/限制图、双车开赛与中央驻留、
+> 小陀螺与断流停机）
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
+
+> **🆕 2026-11-30 任务 6（双车验收矩阵）**：交接
+> [2026-11-30-two-car-task6-acceptance-matrix.md](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)。
+> - **结果**：`tools/verify_two_car.py --all` 跑计划 6.2 全部 7 场景 **27 局 27/27 PASS**
+>   （config `1fb12561778d9588`，evaluator `2026-11-30.2`）：clear 3/3、cross 5/5、head_on 5/5、
+>   yield 5/5、blocked 3/3、scan_loss 3/3、spin_track 3/3；全部两车在场、车身接触 0（分类）、
+>   禁区交集 0（整车外廓+插值，净空 0.46–0.87 m）、TF/扫描健康、开赛起 ≤90 s 驻留。
+> - **新增/改动**：`verify_two_car.py` 矩阵化（`--all/--repeats/--replay-dir/--rebuild-matrix`、
+>   4 个新 evaluator、6.4 全字段报告、接触分类）、`scenario_car.py` 场景专用出生位 +
+>   `start_trigger`/`leave_trigger`、`scenario_car/model.sdf` 车身 contact 传感器、
+>   `two_car.yaml` 4 组路线时序 + `matrix` 判据节、`tools/inject_tf_loss.py`、
+>   `tools/verify_contact_chain.py`、`test_two_car_config.py` schema 用例（pytest 22 passed）。
+> - **关键数字**：cross 最近接近 0.817–0.997 m（轨迹交叉 71–111°，交会时对方在动）；head_on
+>   0.386–0.440 m（方向差 146–166°）；yield 路通→恢复 0.01–0.08 s；blocked SAFE_STOP 38/49/69 s；
+>   scan_loss 断流→轮停 0.09–0.21 s、停稳后保持 50–53 s（滑行 0.4–0.6 m 只记录）；
+>   spin_track 3.52–3.55 圈、横向 0.063–0.082 m、相机 TF 100%。GUI：cross RTF 0.63–0.92、
+>   yield 0.62–1.00（截图在 `results/two_car_task6_20261129/gui_*`）。
+> - **口径修正（重要）**：①**gz contact 传感器发 `gz.msgs.Contacts`（repeated Contact）+
+>   `Entity.name`** → 旧代码"接触 0"是空判据（影响任务 1/3/4 的结论表述，已修 + 正对照
+>   3419×2 条证明链路有效）；②场景时序改**触发式**（cross `sentry_y_gte 1.0`、yield
+>   `sentry_slow 0.08×2 s`），固定延迟/固定距离都会抖/互等死锁；③yield/blocked/cross/head_on
+>   用**场景专用对方出生位**（报告逐局记偏差；任务 3 §4 已预期）；④scan_loss"保持停车"用
+>   **停稳后保持**口径（t_settle ≤10 s，滑行段只记录，旧口径把低摩擦滑行判成失败）。
+> - **未完成/风险**：TF **restore** 未通过（只重启定位桥不重建 `odom→base_footprint`，Nav2
+>   extrapolation → 新目标不动；no-restore 5/5 PASS）；contact 3 相位脚本未跑通（记录链路已由
+>   独立诊断证明）；yield YIELD 次数 1–3（预算 4，余量小）；GUI 只留截图无录像。
+> - **下一步**：**任务 7**（旧麦轮栈巡逻+动态避障与任务 0 基线对比、`colcon test`、GUI 一局
+>   cross、README 交付清单与未通过项复现方法）。
+
+> **🆕 2026-11-29 傍晚 C 板 × 达妙 DM-J4310-2EC V1.1 台架打通**（与下面的哨兵仿真线并行）：
+> 交接 [2026-11-29-cboard-dm-j4310-motor-bench.md](docs/handoffs/2026-11-29-cboard-dm-j4310-motor-bench.md)。
+> - **结论**：C 板 CAN1 已能控制该电机 —— 上电自动发现（ESC_ID=1、MST_ID=0、MIT）、读寄存器、
+>   短按 KEY 使能、**按住 KEY 以 2 rad/s 匀速转、松开刹停**，反馈掉线/故障自动失能（用户实测确认）。
+> - **新增/改动**：`application/dm_proto.c/.h`（帧编解码）、`application/dm_bench.c/.h`（台架）、
+>   `tests/test_dm_proto.c` + `run_dm_tests.ps1`；`CAN_receive.c`（双路钩子）、`chassis_task.c`（模式 6）、
+>   `chassis_bringup.h`（模式 6 + 跳过校准）、`Src/freertos.c`、uvprojx、README。默认模式 = 6。
+> - **排障过程中确认的 4 个机制**（写进 handoff §3）：①达妙反馈是**问询式**，干听收不到；
+>   ②"无 ACK/红灯"是物理层事实（ACK 与帧内容无关），现场是零终端 + ID 不匹配；③台架按 ID 0 问
+>   ESC_ID=1 的电机只会被 ACK 不回 → 加 ESC_ID 扫描；④官方 `calibrate_task` 在 flash 校准页无效时
+>   会连续长鸣 20 s，台架模式已跳过该任务。
+> - **验收证据**：Keil `0 Error(s) 0 Warning(s)`（Code=66528）；主机测试 PASS；用户实测"能动了/成功了"。
+> - **未完成**：多关节、位置闭环（代码保留可切）、aiVault/技能沉淀、Git 提交推送（用户要求先不推）。
 
 > **🆕 2026-11-29 傍晚 任务 5（独立观测云台）**：交接
 > [2026-11-29-two-car-task5-observation-gimbal.md](docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md)。
