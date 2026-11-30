@@ -725,6 +725,16 @@
               <FilePath>..\application\trigger_bench_logic.c</FilePath>
             </File>
             <File>
+              <FileName>dm_proto.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\application\dm_proto.c</FilePath>
+            </File>
+            <File>
+              <FileName>dm_bench.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\application\dm_bench.c</FilePath>
+            </File>
+            <File>
               <FileName>detect_task.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\application\detect_task.c</FilePath>

@@ -26,6 +26,7 @@
 
 
 #include "detect_task.h"
+#include "dm_bench.h"
 
 extern CAN_HandleTypeDef hcan1;
 extern CAN_HandleTypeDef hcan2;
@@ -66,6 +67,14 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
     uint8_t rx_data[8];
 
     HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &rx_header, rx_data);
+
+    /* 达妙 DM 电机台架（BRINGUP_MODE 6）：反馈帧 ID = MST_ID（默认 0）、
+       寄存器应答同 ID，都远低于 DJI 的 0x200 段，交给台架按帧内容区分。
+       CAN1/CAN2 都转过去：台架先两路都听，指令只发在收到反馈的那一路。 */
+    if (rx_header.DLC == 8u)
+    {
+        dm_bench_can_rx(rx_data, rx_header.StdId, hcan);
+    }
 
     switch (rx_header.StdId)
     {

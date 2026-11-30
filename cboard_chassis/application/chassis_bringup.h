@@ -32,6 +32,7 @@
  *    3 = 单轮速度闭环（KEY 选 ID，8/1/8/1 秒正/零/反/零，再按取消）
  *    4 = 固定电流开环（KEY 选电流档，固定驱动 CAN ID 4，无速度环）
  *    5 = 拨弹盘台架（C610 ID7 / CAN1，KEY 选盘轴 50/100/150/200 rpm）
+ *    6 = 达妙 DM 单电机台架（DM-J4310-2EC V1.1 / CAN1 / 位置速度模式）
  * ========================================================================== */
 #define CHASSIS_BRINGUP_MODE_NORMAL 0
 #define CHASSIS_BRINGUP_MODE_SWEEP 1
@@ -39,11 +40,12 @@
 #define CHASSIS_BRINGUP_MODE_SPEED_TEST 3
 #define CHASSIS_BRINGUP_MODE_OPEN_LOOP 4
 #define CHASSIS_BRINGUP_MODE_TRIGGER_BENCH 5
+#define CHASSIS_BRINGUP_MODE_DM_BENCH 6
 
-/* 2026-11-17：当前待烧写构建 = 拨弹盘台架（C610 ID7 接 CAN1）。
-   测完拨弹盘要回底盘调车或跑车时，把下面改成 SPEED_TEST 或 NORMAL 重烧。 */
+/* 2026-11-28：当前待烧写构建 = 达妙 DM 单电机台架（DM-J4310-2EC V1.1 接 CAN1）。
+   测完要回底盘调车、跑车或拨弹盘台架时，把下面改成 SPEED_TEST / NORMAL / TRIGGER_BENCH 重烧。 */
 #ifndef CHASSIS_BRINGUP_MODE
-#define CHASSIS_BRINGUP_MODE CHASSIS_BRINGUP_MODE_TRIGGER_BENCH
+#define CHASSIS_BRINGUP_MODE CHASSIS_BRINGUP_MODE_DM_BENCH
 #endif
 
 /* C 板 KEY 按键：PA0，按下为低（官方 6.key_exit 例程同款） */
@@ -70,6 +72,15 @@
 #ifndef CHASSIS_BRINGUP_MUTE_TEST_TASK
 #define CHASSIS_BRINGUP_MUTE_TEST_TASK                                        \
   (CHASSIS_BRINGUP_MODE != CHASSIS_BRINGUP_MODE_NORMAL)
+#endif
+
+/* 达妙 DM 台架下不创建 calibrate_task：flash 里校准数据无效时它会在上电后
+   自动做 20 s 陀螺仪校准，期间 imu_start_buzzer() 让蜂鸣器连续长鸣，
+   把台架的"就绪/失败码"提示音全盖掉（2026-11-28 实测就是这个长鸣）。
+   底盘正常跑车/调车轮时这项保持 0，官方行为不变。 */
+#ifndef CHASSIS_BRINGUP_SKIP_CALI
+#define CHASSIS_BRINGUP_SKIP_CALI                                             \
+  (CHASSIS_BRINGUP_MODE == CHASSIS_BRINGUP_MODE_DM_BENCH)
 #endif
 
 /* 启动等待超时：官方是死等，这里等不到就走，没遥控时主循环只会发 0 电流 */

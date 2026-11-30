@@ -143,8 +143,12 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+  // [BRINGUP] 达妙 DM 台架不建校准任务：它上电自动校准陀螺仪时会连续长鸣 20 s，
+  // 把台架的提示音盖掉（原因见 chassis_bringup.h 的 CHASSIS_BRINGUP_SKIP_CALI）。
+#if !CHASSIS_BRINGUP_SKIP_CALI
     osThreadDef(cali, calibrate_task, osPriorityNormal, 0, 512);
     calibrate_tast_handle = osThreadCreate(osThread(cali), NULL);
+#endif
 
     osThreadDef(ChassisTask, chassis_task, osPriorityAboveNormal, 0, 512);
     chassisTaskHandle = osThreadCreate(osThread(ChassisTask), NULL);
