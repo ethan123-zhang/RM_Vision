@@ -219,7 +219,10 @@ def _launch_setup(context, *args, **kwargs):
                 'publish_cloud': False,
                 'odom_topic': '/odom',
                 'truth_topic': '/gt_odom',
-                'publish_odom_tf': True,
+                # 任务 7（handoff 2026-11-30 §3.1）：A 拆分——omni 底盘时 odom->base_footprint
+                # 由 omni_base_controller 独占发布（enable_odom_tf:=true），桥只发 map->odom。
+                # 旧麦轮入口（drive_model:=mecanum）没有控制器 TF，仍然由桥代发，行为不变。
+                'publish_odom_tf': not is_omni,
                 # S2c: injected Odin1 map-frame vs field-frame offset, default 0.
                 'map_offset_x': ParameterValue(
                     LaunchConfiguration('map_offset_x'), value_type=float),

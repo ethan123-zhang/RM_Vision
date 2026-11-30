@@ -409,11 +409,69 @@ RTF 实测 0.63–0.92、均值 0.797）、`gui_yield/`（让行帧 `frame_018.p
 4. **scan_loss"断流后保持停车"按"停稳后保持"口径**：`t_settle` = 轮停后车体首次连续 2 s
    ≤0.05 m/s 的起点（要求 ≤10 s），t_settle 之后到局末 gate；滑行段（低摩擦 0.4–0.6 m）只
    记录不 gate（任务 4 §5 口径）。旧口径"停转+3 s 起一直 gate"会把物理滑行判成失败。
-5. **TF 失效注入**（`tools/inject_tf_loss.py`，不进矩阵 gate）：no-restore PASS——杀
-   `odin1_sim_bridge` 后 `/cmd_vel` 0.20 s 归零、轮子 0.21 s 停转、任务层 11 s 进 SAFE_STOP；
-   **restore FAIL**——只重启定位桥能恢复 `map→odom`（0.97 s），但 `odom→base_footprint` 停在
-   失效时刻，Nav2 报 extrapolation、新目标不动。结论：恢复需要整栈重启（或桥 respawn + 重建
-   odom TF），只重启定位桥不够。
+5. **TF 失效注入 + 恢复**（`tools/inject_tf_loss.py`，不进矩阵 gate；发布职责与恢复状态机见
+   §2.16）：**no-restore PASS**——杀 `odin1_sim_bridge` 后 `/cmd_vel` 0.22–0.38 s 归零、
+   轮子 0.24–0.39 s 停转、任务层 2.4 s 进 `RECOVERING`、10 s 没回鲜转 `SAFE_STOP`（杀桥后
+   12.6 s，开赛后 20.6 s，三次一致）；**restore PASS（2026-12-01 修好）**——重启桥后 2.6–4.1 s
+   回鲜、`map→odom` 跳变 0.042–0.216 m / 0.50–2.33°、任务层自己清图（2 张）并重发中央目标，
+   开赛起 41.2–41.9 s 驻留、接触 0、全程不再进 SAFE_STOP。旧的 FAIL 根因是发布职责没拆：
+   桥一挂两条边一起停，重启后 `odom→base_footprint` 没有新发布者。
+
+## 2.16 定位失效恢复 A+C（任务 7 / S4，2026-12-01）
+
+**发布职责拆分（A）**——每条边恰好 1 个发布者，`tools/verify_tf_ownership.py` 可复跑：
+
+| 边 | 发布者 | 怎么配 |
+| :-- | :-- | :-- |
+| `map → odom` | `odin1_sim_bridge`（Odin1 权威绝对定位） | launch 里 `publish_odom_tf: not is_omni`（双车 = false） |
+| `odom → base_footprint` | `omni_base_controller`（底盘里程计） | `omni_control.yaml` 的 `enable_odom_tf: true` |
+| `base_link` 以下 | `robot_state_publisher` | URDF 静态，未改 |
+
+旧麦轮入口（`drive_model:=mecanum`）没有控制器 TF，仍由桥代发 `odom→base`，行为不变。
+
+桥另加**就绪守门**：`/odom` 与 `/gt_odom` 两路输入的戳都要新鲜（龄 ≤`ready_max_age` 0.5 s）
+才发 `map→odom`；第一帧打 `map->odom 就绪：relocalized at x=… y=… yaw=…`。旧行为是拿到过期
+`/odom` 也照算，等于把"上次位姿"当现状发。
+
+**为什么必须拆**（任务 6 的 restore FAIL 根因）：旧配置 `enable_odom_tf: false` + 桥每帧代发
+`odom→base`，桥一挂两条边一起停；桥重启后 `map→odom` 0.97 s 就回来了，但 `odom→base` 停在
+失效时刻 → Nav2 `extrapolation` → 定位"看着有了"但新目标不动。拆完之后桥重启只需恢复自己这条边。
+
+**恢复状态机（C）**（`two_car_mission.py`，参数在 `two_car.yaml` 的 `mission.recovery`）：
+
+| 阶段 | 判据 | 动作 |
+| :-- | :-- | :-- |
+| 失效检测 | `map→base_footprint` 连续 **2.0 s** 不新鲜（比时间戳，不是"查不查得到"） | 取消目标 → `RECOVERING` |
+| STOP | 取消回执确认（5 s 上限） | 停车（`collision_monitor` + 指令超时） |
+| RELOCALIZE | 等新鲜位姿（**10 s** 上限）→ 连续 **0.5 s** 稳定（≤0.05 m / 2°） | 重定位守门 |
+| ALIGN | 与**失效前最后位姿**比跳变：≤0.3 m/5° 自动；>0.5 m/20° 等人工；中间带自动但记 `auto_band` | 跳变检查 |
+| CLEAR | `clear_entirely_*` 服务（现场发现名字，不写死命名空间） | 清全局/局部代价地图 |
+| RESUME | — | 重发中央目标 → `GO_CENTER`；事件发 `/sentry/recovery`（transient_local JSON） |
+
+超时：整个恢复 **30 s**；等回鲜超时或跳变超人工阈值 → `SAFE_STOP` 等人工（不静默续跑）。
+`RECOVERING` 期间 `spin_permit` 自动不许可旋转（它只认 `GO_CENTER`/`YIELD`）。
+
+```bash
+python3 tools/verify_tf_ownership.py --negative-control --output results/xxx   # 唯一发布者 + 灵敏性正对照
+python3 tools/inject_tf_loss.py --output results/xxx                          # no-restore + restore 两局
+```
+
+**实测**（`results/tf_recovery_20261201/`）：
+
+| 项 | 读数 |
+| :-- | :-- |
+| `/tf` 发布者名册 | `odin1_sim_bridge` / `omni_base_controller` / `robot_state_publisher`（无第四方） |
+| 边频率 | `map→odom` 100 Hz = `/odom` 100 Hz；`odom→base` 100 Hz = `/joint_states` 100 Hz（比值 1.00） |
+| 重复发布者正对照 | 多起一个 `publish_odom_tf:=true` 的桥 → `odom→base` **200.33 Hz = 2.00×**、重复时间戳 301 个（检查确实灵） |
+| 杀桥 | `odom→base` 继续新鲜、`map→odom` 变旧（1.86 s 龄）→ 两条边职责确实分开 |
+| restore | 回鲜 2.5–4.1 s（进程 0.6 s + 桥自报就绪 0.9–2.1 s + listener 发现 0–1.3 s）、`map→odom` 跳变 ≤0.216 m / 2.33°、事件 `resumed`（停机 7.0–7.7 s、清 2 张图）、开赛起 41.2–42.4 s 驻留、接触 0 |
+| no-restore | `RECOVERING` 2.4 s → `SAFE_STOP`（杀桥后 12.6 s，三次一致） |
+| 回归子集（S4 后） | clear/cross/head_on/scan_loss ×3 = **12/12 PASS**（TF 健康每局 100%、接触 0、无局误入 RECOVERING）；`config_hash a7345c46…` |
+
+**口径变更（重要）**：handoff §4 的 restore 判据原写"重启桥 → TF 恢复新鲜 ≤1 s"，实测**进程
+重启这条路径做不到**——新 participant 的 DDS 发现本身 1.3–2.7 s。判据改为 **≤8 s**（含进程启动
+与发现），并单独记录三个分量；1 s 只在"节点不退出、原地重发"时成立，而那正是旧 FAIL 的做法
+（边回鲜但链不完整）。改阈值不动任何被测机制。
 
 ## 3. 已验证读数（全部可复跑）
 

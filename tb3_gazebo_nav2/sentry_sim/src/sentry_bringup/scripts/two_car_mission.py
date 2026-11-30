@@ -12,8 +12,14 @@
     YIELD       取消当前 action 并**确认取消完成**，停车等路通：用 `ComputePathToPose` 只规划
                 判前段是否恢复，恢复后**重发一次**目标。每局累计重试 ≤3 次；
                 单次等待 15 s 仿真时间仍无路 → SAFE_STOP
+    RECOVERING  定位失效恢复（S4，handoff 2026-11-30 §3.2 策略 C）：连续 `tf_loss_declare_s`
+                拿不到新鲜的 `map→base_footprint` → 取消目标、停车 → 等 Odin1 回鲜
+                （`recover_tf_timeout_s` 内）→ 连续 `recover_stable_s` 位姿稳定（≤0.05 m / 2°）
+                → 与**失效前最后位姿**比较跳变（≤0.3 m/5° 自动继续；>0.5 m/20° 保持
+                SAFE_STOP 等人工）→ 清全局/局部代价地图 → 重发中央目标回 GO_CENTER。
+                事件（停机时长/跳变量/决策/清图服务）发 `/sentry/recovery`（transient_local）。
     HOLD_CENTER 终止态：已完成 5.0 s 驻留
-    SAFE_STOP   终止态：停住不动（每局只能从 GO_CENTER/YIELD 进入）
+    SAFE_STOP   终止态：停住不动（只能从 GO_CENTER/YIELD/RECOVERING 进入）
 
 回执口径（计划 3.4）
     * 每个目标只读一次结果 future；
@@ -26,6 +32,7 @@
 """
 
 import collections
+import json
 import math
 import os
 import time
@@ -175,6 +182,7 @@ try:                                        # pragma: no cover - Windows 上无 
     from rclpy.time import Time
     from sensor_msgs.msg import LaserScan
     from std_msgs.msg import Bool, String
+    from std_srvs.srv import Empty
     from tf2_ros import Buffer, TransformListener
     _ROS_OK = True
 except ImportError:                          # pragma: no cover
@@ -204,6 +212,25 @@ if _ROS_OK:
             self.stuck_s = float(mission.get('yield_stuck_seconds', 2.0))
             self.retry_max = int(mission.get('yield_retry_max', 3))
             self.yield_wait_timeout_s = float(mission.get('yield_wait_timeout_s', 15.0))
+            # S4: 定位失效恢复（handoff 2026-11-30 §3.2 策略 C）
+            recovery = mission.get('recovery', {})
+            self.tf_loss_declare_s = float(recovery.get('tf_loss_declare_s', 2.0))
+            self.recover_tf_timeout_s = float(recovery.get('recover_tf_timeout_s', 10.0))
+            self.recover_total_timeout_s = float(
+                recovery.get('recover_total_timeout_s', 30.0))
+            self.recover_stable_s = float(recovery.get('recover_stable_s', 0.5))
+            self.recover_stable_xy_m = float(recovery.get('recover_stable_xy_m', 0.05))
+            self.recover_stable_yaw_rad = float(
+                recovery.get('recover_stable_yaw_rad', 0.035))
+            self.recover_jump_auto_m = float(recovery.get('recover_jump_auto_m', 0.30))
+            self.recover_jump_auto_yaw = math.radians(
+                float(recovery.get('recover_jump_auto_deg', 5.0)))
+            self.recover_jump_manual_m = float(
+                recovery.get('recover_jump_manual_m', 0.50))
+            self.recover_jump_manual_yaw = math.radians(
+                float(recovery.get('recover_jump_manual_deg', 20.0)))
+            self.recover_costmap_wait_s = float(
+                recovery.get('recover_costmap_wait_s', 5.0))
             self.match_topic = self.config.get('scenario', {}).get(
                 'match_topic', '/sim/match_started')
 
@@ -222,6 +249,22 @@ if _ROS_OK:
             self.dwell = DwellTracker(self.dwell_s, self.dwell_max_linear,
                                       self.dwell_max_angular)
             self.poses = PoseHistory()
+            # S4: 定位新鲜度与恢复（TF 失效 → 停车 → 重定位 → 对齐 → 清图 → 重发目标）
+            self.tf_ok_t = None            # 最近一次新鲜 map→base 的仿真时刻
+            self.last_good_pose = None     # 失效前最后一个新鲜位姿（跳变检查基准）
+            self.recover_phase = ''
+            self.recover_reason = ''
+            self.recover_started = None
+            self.recover_stage_t = None
+            self.recover_anchor = None
+            self.recover_stable_pose = None
+            self.recover_stable_since = None
+            self.recover_jump = None
+            self.recover_events = []
+            self.costmap_clients = None
+            self.costmap_services = []
+            self.costmap_pending = 0
+            self.costmap_done = True
             self.goal_handle = None
             self.goal_finished = False
             self.goal_sent_at = None
@@ -249,6 +292,8 @@ if _ROS_OK:
                                    durability=QoSDurabilityPolicy.TRANSIENT_LOCAL)
             self.state_pub = self.create_publisher(String, self.get_parameter(
                 'mission_state_topic').value, qos_state)
+            # S4: 恢复事件（transient_local，验收脚本晚订阅也能拿到最后一条）
+            self.recovery_pub = self.create_publisher(String, '/sentry/recovery', qos_state)
             self.create_subscription(Bool, self.match_topic, self._on_match, qos_state)
             qos_twist = QoSProfile(depth=5, history=QoSHistoryPolicy.KEEP_LAST,
                                    reliability=QoSReliabilityPolicy.RELIABLE)
@@ -319,10 +364,19 @@ if _ROS_OK:
             self.state_pub.publish(msg)
             self.get_logger().info('two_car_mission: -> %s（%s）' % (state, reason or '无'))
 
-        def _pose(self):
+        def _pose(self, now=None):
+            """map→base_footprint，**新鲜度也要过**。
+
+            tf2 的 buffer 在发布者死后仍会把最后一条缓存当"最新"返回（lookup 不抛异常），
+            所以只看能不能查到会把"断流"判成"正常"。这里比时间戳：>0.5 s 视为没有位姿。
+            """
             try:
                 tf = self.tf_buffer.lookup_transform('map', 'base_footprint', Time())
             except Exception:                   # noqa: BLE001
+                return None
+            stamp = tf.header.stamp.sec + tf.header.stamp.nanosec * 1e-9
+            ref = self._now() if now is None else now
+            if stamp <= 0.0 or ref - stamp > 0.5:
                 return None
             p = tf.transform.translation
             q = tf.transform.rotation
@@ -360,7 +414,7 @@ if _ROS_OK:
             if handle is None or not handle.accepted:
                 self.get_logger().warn('two_car_mission: 目标被拒绝/发送失败')
                 return
-            if self.state in ('YIELD', 'SAFE_STOP', 'HOLD_CENTER'):
+            if self.state in ('YIELD', 'RECOVERING', 'SAFE_STOP', 'HOLD_CENTER'):
                 self.get_logger().warn('two_car_mission: 目标在 %s 才被接受，立即取消'
                                        % self.state)
                 handle.cancel_goal_async()
@@ -477,9 +531,19 @@ if _ROS_OK:
             dt = 0.1 if self._last_tick is None else max(0.0, now - self._last_tick)
             self._last_tick = now
 
-            pose = self._pose()
+            pose = self._pose(now)
             if pose is not None:
+                self.tf_ok_t = now
+                self.last_good_pose = pose
                 self.poses.add(now, pose[0], pose[1], pose[2])
+            elif (self.state in ('GO_CENTER', 'YIELD')
+                  and self.tf_ok_t is not None
+                  and now - self.tf_ok_t >= self.tf_loss_declare_s):
+                # S4 失效检测：连续拿不到新鲜位姿（不是"查不到"——tf2 会返回旧缓存）
+                self._enter_recovering(
+                    'map→base_footprint 已 %.1f s 无新鲜变换（定位失效）'
+                    % (now - self.tf_ok_t))
+                return
 
             if self.state in ('', 'WAIT_START'):
                 if self.state == '':
@@ -496,6 +560,10 @@ if _ROS_OK:
 
             if self.state == 'YIELD':
                 self._tick_yield(now)
+                return
+
+            if self.state == 'RECOVERING':
+                self._tick_recovering(now)
                 return
 
             if self.state == 'HOLD_CENTER':
@@ -614,6 +682,176 @@ if _ROS_OK:
                                        % self.retries)
                 self._set_state('GO_CENTER', '恢复可通行，重发目标')
                 return
+
+        # ------------------------------------------------- S4: 定位失效恢复
+        def _enter_recovering(self, reason):
+            """失效 → 停车（取消目标）→ 重定位 → 对齐 → 清图 → 重发（handoff §3.2 策略 C）。"""
+            self.recover_reason = reason
+            self.recover_started = self._now()
+            self.recover_stage_t = self.recover_started
+            self.recover_phase = 'STOP'
+            self.recover_anchor = self.last_good_pose
+            self.recover_stable_pose = None
+            self.recover_stable_since = None
+            self.recover_jump = None
+            self.costmap_clients = None
+            self.costmap_services = []
+            self.costmap_done = True
+            self.dwell.reset()
+            # 目标已经结束（回执已消费）时没有 handle 可取消，直接算"取消完成"
+            self.cancel_confirmed = self.goal_handle is None
+            self.cancel_attempts = 0
+            self._set_state('RECOVERING', reason)
+            self._cancel_goal()
+
+        def _tick_recovering(self, now):
+            started = self.recover_started if self.recover_started is not None else now
+            if now - started > self.recover_total_timeout_s:
+                self._finish_recovery('total_timeout', now)
+                self._set_state('SAFE_STOP', '定位恢复 %.0f s 未完成（等人工）'
+                                % self.recover_total_timeout_s)
+                return
+
+            if self.recover_phase == 'STOP':
+                # 取消要确认（未确认不重发），但也不能无限等：5 s 后照常往下走
+                if self.cancel_confirmed or now - self.recover_stage_t >= 5.0:
+                    self.recover_phase = 'RELOCALIZE'
+                    self.recover_stage_t = now
+                return
+
+            if self.recover_phase == 'RELOCALIZE':
+                pose = self._pose(now)
+                if pose is None:
+                    self.recover_stable_pose = None
+                    if now - self.recover_stage_t > self.recover_tf_timeout_s:
+                        self._finish_recovery('tf_timeout', now)
+                        self._set_state(
+                            'SAFE_STOP',
+                            '定位 %.0f s 未回鲜（重启/重定位后仍无新鲜 TF，等人工）'
+                            % self.recover_tf_timeout_s)
+                    return
+                if self.recover_stable_pose is None:
+                    self.recover_stable_pose = pose
+                    self.recover_stable_since = now
+                    return
+                jump_xy = math.hypot(pose[0] - self.recover_stable_pose[0],
+                                     pose[1] - self.recover_stable_pose[1])
+                jump_yaw = abs(wrap_angle(pose[2] - self.recover_stable_pose[2]))
+                if (jump_xy <= self.recover_stable_xy_m
+                        and jump_yaw <= self.recover_stable_yaw_rad):
+                    if now - self.recover_stable_since >= self.recover_stable_s:
+                        self._judge_relocalized(pose, now)
+                    return
+                self.recover_stable_pose = pose
+                self.recover_stable_since = now
+                return
+
+            if self.recover_phase == 'CLEAR':
+                if self.costmap_done or now - self.recover_stage_t > self.recover_costmap_wait_s:
+                    self._resume_after_recovery(now)
+
+        def _judge_relocalized(self, pose, now):
+            """跳变检查：与失效前位姿比，≤0.3 m/5° 自动继续；>0.5 m/20° 等人工。"""
+            anchor = self.recover_anchor
+            event = {'jump_m': None, 'jump_deg': None, 'decision': 'no_anchor'}
+            if anchor is not None:
+                jump_m = math.hypot(pose[0] - anchor[0], pose[1] - anchor[1])
+                jump_deg = math.degrees(abs(wrap_angle(pose[2] - anchor[2])))
+                event = {'jump_m': round(jump_m, 3), 'jump_deg': round(jump_deg, 2),
+                         'decision': 'auto'}
+                if (jump_m > self.recover_jump_manual_m
+                        or jump_deg > math.degrees(self.recover_jump_manual_yaw)):
+                    event['decision'] = 'manual'
+                elif (jump_m > self.recover_jump_auto_m
+                      or jump_deg > math.degrees(self.recover_jump_auto_yaw)):
+                    # 0.3–0.5 m / 5–20°：自动继续但标出来（handoff §3.2 第 6 条没给中间带）
+                    event['decision'] = 'auto_band'
+            self.recover_jump = event
+            if event['decision'] == 'manual':
+                self._finish_recovery('jump_manual', now)
+                self._set_state('SAFE_STOP',
+                                '重定位跳变 %.2f m / %.1f° 超人工阈值 %.2f m / %.0f°'
+                                % (event['jump_m'], event['jump_deg'],
+                                   self.recover_jump_manual_m,
+                                   math.degrees(self.recover_jump_manual_yaw)))
+                return
+            self.get_logger().info(
+                'two_car_mission: 重定位完成（跳变 %s m / %s°，决策 %s）→ 清代价地图'
+                % (event['jump_m'], event['jump_deg'], event['decision']))
+            self.recover_phase = 'CLEAR'
+            self.recover_stage_t = now
+            self._clear_costmaps(now)
+
+        def _clear_costmaps(self, now):
+            """清全局/局部图：服务名按 Nav2 的 clear_entirely_* 现场发现，不写死命名空间。"""
+            if self.costmap_clients is None:
+                self.costmap_clients = []
+                for name, _types in self.get_service_names_and_types():
+                    if (name.endswith('/clear_entirely_global_costmap')
+                            or name.endswith('/clear_entirely_local_costmap')):
+                        self.costmap_clients.append(
+                            (name, self.create_client(Empty, name)))
+                self.costmap_services = [n for n, _c in self.costmap_clients]
+            self.costmap_done = False
+            self.costmap_pending = 0
+            sent = 0
+            for _name, client in self.costmap_clients:
+                if not client.service_is_ready():
+                    continue
+                future = client.call_async(Empty.Request())
+                future.add_done_callback(self._on_costmap_cleared)
+                self.costmap_pending += 1
+                sent += 1
+            if not self.costmap_clients:
+                self.costmap_done = True
+                self.get_logger().warn('two_car_mission: 没找到 clear_entirely_* 服务，跳过清图')
+            elif sent == 0:
+                self.costmap_done = True
+                self.get_logger().warn('two_car_mission: 代价地图服务未就绪，跳过清图')
+            else:
+                self.get_logger().info('two_car_mission: 已请求清理 %d 张代价地图（%s）'
+                                       % (sent, ', '.join(self.costmap_services)))
+
+        def _on_costmap_cleared(self, _future):
+            self.costmap_pending = max(0, self.costmap_pending - 1)
+            if self.costmap_pending == 0:
+                self.costmap_done = True
+
+        def _resume_after_recovery(self, now):
+            """清图完成 → 重发中央目标（等价 YIELD 的恢复路径，取消已完成）。"""
+            self.goal_handle = None
+            self.goal_finished = False
+            self.goal_send_future = None
+            self.goal_tracker.clear()
+            self.goal_result_consumed = False
+            self.goal_result_status = None
+            self.cancel_future = None
+            self.cancel_confirmed = True
+            self.last_good_progress_t = now
+            self.recover_phase = 'RESUME'
+            self._finish_recovery('resumed', now)
+            self._set_state('GO_CENTER', '定位恢复完成，重发中央目标')
+            self._send_goal()
+
+        def _finish_recovery(self, outcome, now):
+            event = {
+                'outcome': outcome,
+                'reason': self.recover_reason,
+                't_enter_sim': None if self.recover_started is None
+                else round(self.recover_started, 2),
+                't_end_sim': round(now, 2),
+                'downtime_s': None if self.recover_started is None
+                else round(now - self.recover_started, 2),
+                'phase': self.recover_phase,
+                'costmap_services': list(self.costmap_services),
+            }
+            if self.recover_jump:
+                event.update(self.recover_jump)
+            self.recover_events.append(event)
+            msg = String()
+            msg.data = json.dumps(event, ensure_ascii=False)
+            self.recovery_pub.publish(msg)
+            self.get_logger().info('two_car_mission: 恢复事件 %s' % msg.data)
 
 
 def main(argv=None):

@@ -1,0 +1,96 @@
+{
+ "title": "TF 发布职责（唯一发布者）检查",
+ "started_at": "2026-11-30T18:31:07",
+ "publishers": [
+  "odin1_sim_bridge",
+  "omni_base_controller",
+  "robot_state_publisher"
+ ],
+ "baseline": {
+  "window_s": 3.0,
+  "tf_messages": 543,
+  "odom_hz": 100.0,
+  "joint_states_hz": 100.0,
+  "map_odom_hz": 100.0,
+  "odom_base_hz": 100.0,
+  "map_odom_gaps": {
+   "duplicates": 0,
+   "median_gap_ms": 10.0
+  },
+  "odom_base_gaps": {
+   "duplicates": 0,
+   "median_gap_ms": 10.0
+  }
+ },
+ "after_restart": {
+  "window_s": 3.0,
+  "tf_messages": 1929,
+  "odom_hz": 100.0,
+  "joint_states_hz": 100.0,
+  "map_odom_hz": 100.0,
+  "odom_base_hz": 100.0,
+  "map_odom_gaps": {
+   "duplicates": 0,
+   "median_gap_ms": 10.0
+  },
+  "odom_base_gaps": {
+   "duplicates": 0,
+   "median_gap_ms": 10.0
+  }
+ },
+ "negative_control": {
+  "window_s": 3.0,
+  "tf_messages": 3507,
+  "odom_hz": 100.0,
+  "joint_states_hz": 100.0,
+  "map_odom_hz": 200.33,
+  "odom_base_hz": 200.33,
+  "map_odom_gaps": {
+   "duplicates": 301,
+   "median_gap_ms": 0.0
+  },
+  "odom_base_gaps": {
+   "duplicates": 301,
+   "median_gap_ms": 0.0
+  }
+ },
+ "finished_at": "2026-11-30T18:31:56",
+ "checks": [
+  {
+   "name": "两条边都新鲜（起栈后 120 s 内）",
+   "ok": true,
+   "detail": "{\"map->odom\": {\"fresh\": true, \"age_s\": 0.003}, \"odom->base_footprint\": {\"fresh\": true, \"age_s\": 0.003}}"
+  },
+  {
+   "name": "/tf 发布者名册含桥与底盘控制器（无第三方 TF 源）",
+   "ok": true,
+   "detail": "[\"odin1_sim_bridge\", \"omni_base_controller\", \"robot_state_publisher\"]"
+  },
+  {
+   "name": "边频率 = 单发布者期望（map→odom≈/odom，odom→base≈/joint_states）",
+   "ok": true,
+   "detail": "map→odom 100.00 Hz / odom 100.00 Hz = 1.0；odom→base 100.00 Hz / joint 100.00 Hz = 1.0"
+  },
+  {
+   "name": "杀桥后 odom→base_footprint 仍新鲜（独立发布者存在）",
+   "ok": true,
+   "detail": "{\"map->odom\": {\"fresh\": false, \"age_s\": 1.86}, \"odom->base_footprint\": {\"fresh\": true, \"age_s\": 0.0}}"
+  },
+  {
+   "name": "杀桥后 map→odom 变旧（桥是这条边的发布者）",
+   "ok": true,
+   "detail": "{\"map->odom\": {\"fresh\": false, \"age_s\": 1.86}, \"odom->base_footprint\": {\"fresh\": true, \"age_s\": 0.0}}"
+  },
+  {
+   "name": "重启桥（publish_odom_tf:=false）后 map→odom 回鲜且节拍恢复",
+   "ok": true,
+   "detail": "{\"window_s\": 3.0, \"tf_messages\": 1929, \"odom_hz\": 100.0, \"joint_states_hz\": 100.0, \"map_odom_hz\": 100.0, \"odom_base_hz\": 100.0, \"map_odom_gaps\": {\"duplicates\": 0, \"median_gap_ms\": 10.0}, \"odom_base_gaps\": {\"duplicates\": 0, \"median_gap_ms\": 10.0}}"
+  },
+  {
+   "name": "正对照：重复发布者能被测出来（频率≥1.25× 或重复时间戳）",
+   "ok": true,
+   "detail": "odom→base 200.33 Hz / joint 100.00 Hz = 2.003；重复时间戳 301 个"
+  }
+ ],
+ "pass": true
+}

@@ -5,9 +5,14 @@
 #   wheel_radius = 0.050（provisional）
 #   wheel_names 必须逆时针、从 +x 方向那只轮开始；wheel_offset 是首轮相对 +x 的角度偏移，本例 0
 #
-# 为什么 open_loop=false + enable_odom_tf=false：
-#   里程计用实际关节反馈算（不让仿真真值冒充），TF 仍由 odin1_sim_bridge 单独发布，
-#   避免 odom->base_footprint 出现第二个发布者。
+# 为什么 open_loop=false：里程计用实际关节反馈算，不让仿真真值冒充。
+#
+# TF 发布职责（2026-12-01 定，handoff 2026-11-30-tf-recovery-and-size-policy §3.1）：
+#   map  -> odom            : Odin1 独占（仿真里是 odin1_sim_bridge，publish_odom_tf:=false）
+#   odom -> base_footprint  : **本控制器独占**（enable_odom_tf:=true）
+#   每条边恰好 1 个发布者。之前这里是 false、由桥每帧 /odom 代发，结果是桥一挂两条边
+#   一起停，桥重启后 odom->base 没有重新发布 → Nav2 extrapolation、新目标不动（任务 6 的
+#   restore 用例就是这么 FAIL 的）。
 
 controller_manager:
   ros__parameters:
@@ -45,7 +50,7 @@ omni_base_controller:
     base_frame_id: base_footprint
     open_loop: false
     position_feedback: true
-    enable_odom_tf: false
+    enable_odom_tf: true
     # 0.30 s：比 Nav2 速度链 20 Hz 的发布间隔大一个数量级，又能在上游断流时快速停车
     cmd_vel_timeout: 0.30
     diagonal_covariance:

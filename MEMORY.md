@@ -5,14 +5,16 @@
 ## 1. 当前状态
 
 - 现在做什么、卡在哪、下一步：[PROGRESS.md](PROGRESS.md)（顶部区块，最新的在最前）。
-- 最近一次交接：[docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md](docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md)（**下个对话开工依据**：TF 恢复 A+C——Odin1 独占 map→odom、里程计独占 odom→base、重启后必须先重定位再对齐冻结；尺寸保真口径。只定方案未实施）。
-- 上一轮：[docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)（任务 6 双车验收矩阵：7 场景 27 局 **27/27 PASS**（config `1fb12561…`），接触传感器/触发式场景时序/GUI 截图）。
+- 最近一次交接：[docs/handoffs/2026-11-30-tf-recovery-implemented.md](docs/handoffs/2026-11-30-tf-recovery-implemented.md)（**S4/TF 恢复 A+C 已实施并验收**：发布职责拆分 + `RECOVERING` 自动恢复；唯一发布者 7/7、注入 13/13、回归子集 12/12；**下次从任务 7.1 colcon test 开始**）。
+- 上一轮：[docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)（任务 6：7 场景 27 局 **27/27 PASS**）。
+- 方案留档：[docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md](docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md)（TF 恢复 A+C 方案 + 尺寸保真口径；方案已于当晚落地）。
 
 ## 2. 交接记录（docs/handoffs/）
 
 按会话追加，新文件优先于旧文件：
 
-- [2026-11-30 待实施：TF 恢复 A+C（Odin1 独占 map→odom、重启后先重定位）与尺寸保真口径](docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md)
+- [2026-11-30 已实施：S4/TF 恢复 A+C（发布职责拆分、RECOVERING、唯一发布者 7/7、注入 13/13、回归 12/12）](docs/handoffs/2026-11-30-tf-recovery-implemented.md)
+- [2026-11-30 方案：TF 恢复 A+C 与尺寸保真口径（当晚已落地）](docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md)
 - [2026-11-30 任务 6：双车验收矩阵（27/27 PASS、接触传感器、触发式场景时序、GUI 截图）](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)
 - [2026-11-29 C 板 × 达妙 DM-J4310-2EC V1.1：CAN 台架打通（问询式反馈 / ESC_ID 扫描 / 按住 KEY 匀速转）](docs/handoffs/2026-11-29-cboard-dm-j4310-motor-bench.md)
 - [2026-11-29 任务 5：独立观测云台（云台关节 + 地图固定方向保持 + 验收）](docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md)

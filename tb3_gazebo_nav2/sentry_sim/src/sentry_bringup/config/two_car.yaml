@@ -126,6 +126,26 @@ mission:
   yield_stuck_seconds: 2.0
   yield_retry_max: 3
   yield_wait_timeout_s: 15.0
+  # S4 定位失效恢复（handoff 2026-11-30 §3.2 策略 C）
+  #   发布职责：Odin1 独占 map→odom，omni_base_controller 独占 odom→base_footprint。
+  #   失效 = 连续 tf_loss_declare_s 拿不到**新鲜**的 map→base_footprint（tf2 缓存会继续
+  #   返回旧值，所以按时间戳判，不按"查不查得到"判）。
+  #   恢复 = 停车（取消目标）→ 等 Odin1 回鲜（recover_tf_timeout_s 内）→ 连续
+  #   recover_stable_s 位姿稳定（≤recover_stable_xy_m / recover_stable_yaw_rad）→
+  #   与失效前最后位姿比跳变（≤auto 自动继续；>manual 保持 SAFE_STOP 等人工）→
+  #   清全局/局部代价地图 → 重发中央目标。事件发 /sentry/recovery。
+  recovery:
+    tf_loss_declare_s: 2.0        # 连续多久没新鲜位姿就判失效
+    recover_tf_timeout_s: 10.0    # 进入 RELOCALIZE 后等回鲜的上限（超时 SAFE_STOP）
+    recover_total_timeout_s: 30.0 # 整个恢复流程上限
+    recover_stable_s: 0.5         # 位姿连续稳定多久算重定位完成
+    recover_stable_xy_m: 0.05
+    recover_stable_yaw_rad: 0.035 # ≈2°
+    recover_jump_auto_m: 0.30     # ≤0.3 m / 5° 自动继续
+    recover_jump_auto_deg: 5.0
+    recover_jump_manual_m: 0.50   # >0.5 m / 20° 要求人工确认（保持 SAFE_STOP）
+    recover_jump_manual_deg: 20.0
+    recover_costmap_wait_s: 5.0   # 清图服务响应上限（超时按已清处理并记日志）
 
 # 旋转许可 / 小陀螺（计划 4.2；spin_permit.py 读这一节，SpinRateCritic 读 limits.spin_target_rate）
 spin:

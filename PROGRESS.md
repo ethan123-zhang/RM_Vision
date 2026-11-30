@@ -1,30 +1,47 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-11-30 上午（**任务 6 双车验收矩阵完成**：7 场景 27 局 **27/27 PASS**
-> （config `1fb12561…`），含 4 个新场景 evaluator、接触传感器、触发式场景时序、GUI 截图；
-> **下次会话从任务 7（旧麦轮栈回归 + 交付清单）开始**）
-> 上一轮：2026-11-29 傍晚（任务 5 独立观测云台 5.1–5.3 全 PASS（17/17，可达角域 3.95°）；
-> C 板 × 达妙 DM 台架并行打通）
-> 再上一轮：2026-11-29 下午（GUI 演示验收：clear/spin_track 各一局，无代码改动）
-> 更早：2026-11-28 深夜（任务 0–4 完成：基线、全向轮底盘、区域/限制图、双车开赛与中央驻留、
-> 小陀螺与断流停机）
+> 最后更新：2026-11-30 晚（**S4/TF 失效恢复 A+C 已实施并验收**：发布职责拆成"Odin1 独占
+> map→odom、里程计独占 odom→base_footprint"、任务层新增 `RECOVERING` 自动恢复；
+> `verify_tf_ownership` 7/7、`inject_tf_loss` 13/13（restore 由 FAIL 转 PASS）、回归子集
+> clear/cross/head_on/scan_loss ×3 **12/12 PASS**；**下次从任务 7.1（colcon test）开始**）
+> 上一轮：2026-11-30 上午（任务 6 双车验收矩阵 **27/27 PASS**（config `1fb12561…`），
+> 含 4 个新场景 evaluator、接触传感器、触发式场景时序、GUI 截图）
+> 再上一轮：2026-11-29 傍晚（任务 5 独立观测云台 17/17；C 板 × 达妙 DM 台架并行打通）
+> 更早：2026-11-29 下午（GUI 演示验收：clear/spin_track 各一局，无代码改动）
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
 
-> **🆕 2026-11-30 下午 下个对话的开工依据（只定方案，未实施）**：
+> **🆕 2026-11-30 晚 S4/TF 恢复 A+C 已实施并验收**（本轮）：交接
+> [2026-11-30-tf-recovery-implemented.md](docs/handoffs/2026-11-30-tf-recovery-implemented.md)；
+> 机制同步到 [sentry_sim/README.md §2.16](tb3_gazebo_nav2/sentry_sim/README.md)。
+> - **发布职责（A）**：`map→odom` = `odin1_sim_bridge` 独占；`odom→base_footprint` =
+>   `omni_base_controller` 独占（`enable_odom_tf: true`）；launch 里桥 `publish_odom_tf: not is_omni`
+>   （旧麦轮入口不变）；桥加**就绪守门**（两路输入龄 ≤0.5 s 才发 + `relocalized at ...` 日志）。
+> - **恢复状态机（C）**：`two_car_mission.py` 新增 `RECOVERING`（取消目标→等回鲜 10 s→连续
+>   0.5 s 稳定 ≤0.05 m/2°→跳变检查（≤0.3 m/5° 自动、>0.5 m/20° 人工、中间带 `auto_band`）→
+>   清 global/local 代价地图→重发中央目标）；事件发 `/sentry/recovery`；参数在 `mission.recovery`。
+> - **验收**：`verify_tf_ownership.py --negative-control` **7/7 PASS**（名册只有 3 个节点；边频率
+>   比 1.00；杀桥后 odom→base 仍新鲜、map→odom 变旧；重复发布者正对照 2.00×/301 重复戳）；
+>   `inject_tf_loss.py` **13/13 PASS**（no-restore：`RECOVERING` 2.4 s → `SAFE_STOP` 杀桥后 12.6 s；
+>   restore：回鲜 2.5–4.1 s、跳变 0.042–0.216 m/0.50–2.33°、`resumed` 停机 7.0–7.7 s 清 2 张图、
+>   开赛起 41.2–42.4 s 驻留、接触 0、不再 `SAFE_STOP`）；回归子集 clear/cross/head_on/scan_loss ×3
+>   **12/12 PASS**（TF 健康每局 100%、无局误入 RECOVERING、`config_hash a7345c468a0e635b`）。
+> - **口径变更**：restore 的"回鲜 ≤1 s"改为 **≤8 s**——进程重启的 DDS 发现本身 1.3–2.7 s；
+>   1 s 只在"节点不退出、原地重发"时成立（那正是旧 FAIL 的做法）。三个分量分开记录。
+> - **证据**：`tb3_gazebo_nav2/sentry_sim/results/tf_recovery_20261201/`。
+> - **未完成**：任务 **7.1** `colcon test`（本轮只跑 pytest 13 passed）、**7.2** 旧麦轮栈对比 +
+>   GUI 一局、**7.3** 交付清单；尺寸保真回填仍等实车实测。
+
+> **🆕 2026-11-30 下午 S4 方案（已于当晚实施，见上一块；此块保留方案与尺寸口径）**：
 > [2026-11-30-tf-recovery-and-size-policy.md](docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md)。
-> - **待实施（用户已批准，下个对话做）**：①TF 发布职责拆分 —— **Odin1 独占 `map→odom`、里程计
->   （`omni_base_controller`）独占 `odom→base_footprint`**（`enable_odom_tf: true` + bridge
->   `publish_odom_tf: false`，每条边恰好 1 个发布者）；②恢复策略 C —— 失效→停车→重启 Odin1→
->   **必须先重定位**（等位姿稳定）→ 用当前 odom 一次性对齐并冻结 `map→odom`→跳变检查
->   （≤0.3 m/5° 自动继续，>0.5 m/20° 人工确认）→ 清代价地图→cancel+重发目标；
->   ③`inject_tf_loss.py` 的 **restore 用例从 FAIL 变 PASS**，再回归矩阵子集。
+> - ~~待实施~~ → **已实施（2026-11-30 晚）**：①TF 发布职责拆分（Odin1 独占 `map→odom`、
+>   `omni_base_controller` 独占 `odom→base_footprint`，每条边恰好 1 个发布者）；②恢复策略 C；
+>   ③`inject_tf_loss.py` 的 restore 用例**已从 FAIL 变 PASS**，并已回归矩阵子集（12/12）。
 > - **尺寸口径（用户 2026-11-30 定）**：细节（质量/惯量/滚子布局/摩擦/gain）可 provisional；
 >   **尺寸必须与实车一致**（轮心半径、轮径、最大水平投影、云台轴位、相机高度、车高），实车测量后
 >   回填三处（`omni_base.xacro`/`sentry.urdf.xacro`/`two_car.yaml`）并重跑结构+任务 1/2/5/6 子集；
 >   交付说明分别写"仿真功能验收"与"参考 CAD 忠实度（未验收）"。
-> - **本对话已收尾**：任务 6 完成（27/27），代码与证据已本地提交，未推 GitHub（用户要求）。
 
 > **🆕 2026-11-30 任务 6（双车验收矩阵）**：交接
 > [2026-11-30-two-car-task6-acceptance-matrix.md](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)。

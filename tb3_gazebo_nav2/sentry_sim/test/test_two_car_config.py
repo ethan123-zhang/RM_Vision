@@ -362,3 +362,28 @@ def test_scenario_params_are_complete(config):
     assert abs(float(mission['dwell_max_angular']) - 0.10) < 1e-9
     assert int(mission['yield_retry_max']) == 3
     assert abs(float(mission['yield_wait_timeout_s']) - 15.0) < 1e-9
+
+
+def test_recovery_params_are_complete(config):
+    """S4 定位失效恢复（handoff 2026-11-30 §3.2）的阈值必须齐且单调。
+
+    口径：跳变自动阈值 < 人工阈值（否则"自动继续"和"等人工"两个档会打架），
+    重定位稳定窗口必须短于等回鲜的上限（否则永远来不及稳定）。
+    """
+    recovery = config['mission'].get('recovery', {})
+    for key in ('tf_loss_declare_s', 'recover_tf_timeout_s',
+                'recover_total_timeout_s', 'recover_stable_s',
+                'recover_stable_xy_m', 'recover_stable_yaw_rad',
+                'recover_jump_auto_m', 'recover_jump_auto_deg',
+                'recover_jump_manual_m', 'recover_jump_manual_deg',
+                'recover_costmap_wait_s'):
+        assert key in recovery, 'mission.recovery.%s 缺失（two_car_mission.py 要用）' % key
+    assert 0.0 < float(recovery['tf_loss_declare_s']) <= 3.0
+    assert float(recovery['recover_stable_s']) < float(recovery['recover_total_timeout_s'])
+    assert float(recovery['recover_jump_auto_m']) < float(recovery['recover_jump_manual_m'])
+    assert float(recovery['recover_jump_auto_deg']) < float(recovery['recover_jump_manual_deg'])
+    # 判据本身来自 handoff：自动 ≤0.3 m/5°，人工 >0.5 m/20°
+    assert abs(float(recovery['recover_jump_auto_m']) - 0.30) < 1e-9
+    assert abs(float(recovery['recover_jump_auto_deg']) - 5.0) < 1e-9
+    assert abs(float(recovery['recover_jump_manual_m']) - 0.50) < 1e-9
+    assert abs(float(recovery['recover_jump_manual_deg']) - 20.0) < 1e-9

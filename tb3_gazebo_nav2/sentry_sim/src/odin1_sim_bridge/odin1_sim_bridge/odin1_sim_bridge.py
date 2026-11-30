@@ -10,7 +10,18 @@ Out /odin1/odometry  nav_msgs/Odometry  frame_id=map  child=map pose of the
           Mid-360 IMU, i.e. map_T_base plus the fixed lever arm. Kept so the
           real-hardware Odin1 consumers see the same interface as before.
 Out TF map -> odom          = truth(map_T_base) * inverse(odom_T_base)
-Out TF odom -> base_footprint  from /odom, z forced to 0 (planar footprint)
+Out TF odom -> base_footprint  from /odom, z forced to 0 (planar footprint);
+          **only when publish_odom_tf:=true** — the omni wheel controller owns that
+          edge (enable_odom_tf:=true in omni_control.yaml). Each edge has exactly
+          one publisher: Odin1 does map->odom, the odometry does odom->base
+          (handoff 2026-11-30-tf-recovery-and-size-policy §3.1).
+
+Readiness gate (tasks 7/S4): map->odom is only published when both /odom and the
+ground truth are fresh (age <= ready_max_age). After a restart this keeps the
+bridge from deriving a map->odom out of a stale pair and publishing the last
+pose as if it were current; the first published frame logs
+"relocalized at (x, y, yaw)". The gate is skipped when use_sim_time is false
+(then /odom stamps are sim time while the node clock is wall time).
 
 The old map -> sentry/imu_link TF is gone on purpose. base_link already hangs
 off base_footprint via robot_state_publisher, so a second map -> imu_link edge
@@ -125,6 +136,8 @@ class Odin1SimBridge(Node):
         self.declare_parameter('odom_frame', 'odom')
         self.declare_parameter('base_frame', 'base_footprint')
         self.declare_parameter('publish_odom_tf', True)
+        # 就绪守门：两路输入的最大允许年龄（仿真秒）
+        self.declare_parameter('ready_max_age', 0.5)
         # S2c: Odin1 map frame -> field frame rigid offset, injected on purpose.
         self.declare_parameter('map_offset_x', 0.0)
         self.declare_parameter('map_offset_y', 0.0)
@@ -141,6 +154,13 @@ class Odin1SimBridge(Node):
         self.base_frame = self.get_parameter('base_frame').value
         publish_odom_tf = bool(self.get_parameter('publish_odom_tf').value)
         self.publish_odom_tf = publish_odom_tf
+        self.ready_max_age = float(self.get_parameter('ready_max_age').value)
+        # 守门只在仿真时钟下生效：use_sim_time=false 时 /odom 的戳仍是仿真时间，
+        # 拿墙钟比会永远"不新鲜"，于是照旧直接发（独立跑桥做离线实验时）。
+        self.use_sim_time = bool(self.get_parameter('use_sim_time').value)
+        self._ready = False
+        self._blocked_frames = 0
+        self._last_block_log = -1e9
         self.map_offset = (float(self.get_parameter('map_offset_x').value),
                            float(self.get_parameter('map_offset_y').value),
                            float(self.get_parameter('map_offset_yaw').value))
@@ -200,6 +220,18 @@ class Odin1SimBridge(Node):
             self.tf.sendTransform(tf)
 
         if self._truth is not None:
+            now_s = self.get_clock().now().nanoseconds / 1e9
+            if self.use_sim_time and not self._inputs_fresh(msg, now_s):
+                self._blocked_frames += 1
+                self._ready = False
+                if now_s - self._last_block_log > 5.0:
+                    self._last_block_log = now_s
+                    self.get_logger().warn(
+                        'map->%s 守门：输入不新鲜（odom 龄 %.3f s / 真值龄 %.3f s，'
+                        '已拦 %d 帧），暂不发'
+                        % (self.odom_frame, now_s - self._stamp_s(msg),
+                           now_s - self._stamp_s(self._truth), self._blocked_frames))
+                return
             truth = self._noisy_truth()
             mt = _map_T_odom(truth, _pose2d(msg), self.map_offset)
             qx, qy, qz, qw = _yaw_to_quat(mt[2])
@@ -215,10 +247,34 @@ class Odin1SimBridge(Node):
             tf.transform.rotation.z = qz
             tf.transform.rotation.w = qw
             self.tf.sendTransform(tf)
+
+            if not self._ready:
+                self._ready = True
+                base = _apply_offset(truth, self.map_offset)
+                self.get_logger().info(
+                    'map->%s 就绪：relocalized at x=%.3f y=%.3f yaw=%.1f deg'
+                    '（此前拦下 %d 帧不新鲜输入）'
+                    % (self.odom_frame, base[0], base[1], math.degrees(base[2]),
+                       self._blocked_frames))
+                self._blocked_frames = 0
         elif not self._warned_truth:
             self._warned_truth = True
             self.get_logger().warn('no ground truth on %s yet: map -> %s TF not '
                                    'published' % ('/gt_odom', self.odom_frame))
+
+    @staticmethod
+    def _stamp_s(msg):
+        return msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+
+    def _inputs_fresh(self, odom_msg, now_s):
+        """两路输入都要新鲜：拿旧 /odom 或旧真值算出的 map->odom 是"上次位姿"。"""
+        if now_s <= 0.0:
+            return False
+        for msg in (odom_msg, self._truth):
+            stamp = self._stamp_s(msg)
+            if stamp <= 0.0 or now_s - stamp > self.ready_max_age:
+                return False
+        return True
 
     def _on_truth(self, msg):
         self._truth = msg

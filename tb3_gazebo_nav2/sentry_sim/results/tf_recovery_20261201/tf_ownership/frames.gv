@@ -1,0 +1,16 @@
+digraph G {
+"base_link" -> "back_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 20.339\nBuffer length: 2.36\nMost recent transform: 12.081\nOldest transform: 9.721\n"];
+"base_footprint" -> "base_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "front_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 20.339\nBuffer length: 2.36\nMost recent transform: 12.081\nOldest transform: 9.721\n"];
+"base_link" -> "left_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 20.339\nBuffer length: 2.36\nMost recent transform: 12.081\nOldest transform: 9.721\n"];
+"base_link" -> "right_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 20.339\nBuffer length: 2.36\nMost recent transform: 12.081\nOldest transform: 9.721\n"];
+"odom" -> "base_footprint"[label=" Broadcaster: default_authority\nAverage rate: 100.639\nBuffer length: 1.252\nMost recent transform: 12.121\nOldest transform: 10.869\n"];
+"base_link" -> "livox_base_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"livox_base_link" -> "livox_frame"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"livox_frame" -> "livox_imu_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"map" -> "odom"[label=" Broadcaster: default_authority\nAverage rate: 100.433\nBuffer length: 2.31\nMost recent transform: 12.121\nOldest transform: 9.811\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1796034593.545376"[ shape=plaintext ] ;
+}->"map";
+}
