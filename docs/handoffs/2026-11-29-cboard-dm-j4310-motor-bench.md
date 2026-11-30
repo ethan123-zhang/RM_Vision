@@ -83,3 +83,8 @@
 - `cboard_chassis/Src/freertos.c`（模式 6 不建 `calibrate_task`）
 - `cboard_chassis/MDK-ARM/chassis_task.uvprojx`（新增两个源文件）
 - `cboard_chassis/README.md`（达妙台架一节：接线、判据、失败码、回环自检、LED）
+## 8. 推送记录（2026-11-30）
+
+- 项目库 `RM_Vision` 分支 `codex/car-local-obstacle-avoidance`：代码提交 `d09badd`（feat(cboard): 达妙 DM-J4310 单电机台架打通），已 push 并回读一致。
+- 知识库 `aiVault` 分支 `main`：提交 `6efbdf9`（notes: 达妙 DM-J4310 CAN 接入 + CAN 链路层诊断），已 push 并回读一致。
+- 本会话未提交的其它改动（`tb3_gazebo_nav2`、`_extract/`、`docs/notes/`）属于其它会话，未纳入本次提交。
