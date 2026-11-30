@@ -12,6 +12,20 @@
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
 
+> **🆕 2026-11-30 下午 下个对话的开工依据（只定方案，未实施）**：
+> [2026-11-30-tf-recovery-and-size-policy.md](docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md)。
+> - **待实施（用户已批准，下个对话做）**：①TF 发布职责拆分 —— **Odin1 独占 `map→odom`、里程计
+>   （`omni_base_controller`）独占 `odom→base_footprint`**（`enable_odom_tf: true` + bridge
+>   `publish_odom_tf: false`，每条边恰好 1 个发布者）；②恢复策略 C —— 失效→停车→重启 Odin1→
+>   **必须先重定位**（等位姿稳定）→ 用当前 odom 一次性对齐并冻结 `map→odom`→跳变检查
+>   （≤0.3 m/5° 自动继续，>0.5 m/20° 人工确认）→ 清代价地图→cancel+重发目标；
+>   ③`inject_tf_loss.py` 的 **restore 用例从 FAIL 变 PASS**，再回归矩阵子集。
+> - **尺寸口径（用户 2026-11-30 定）**：细节（质量/惯量/滚子布局/摩擦/gain）可 provisional；
+>   **尺寸必须与实车一致**（轮心半径、轮径、最大水平投影、云台轴位、相机高度、车高），实车测量后
+>   回填三处（`omni_base.xacro`/`sentry.urdf.xacro`/`two_car.yaml`）并重跑结构+任务 1/2/5/6 子集；
+>   交付说明分别写"仿真功能验收"与"参考 CAD 忠实度（未验收）"。
+> - **本对话已收尾**：任务 6 完成（27/27），代码与证据已本地提交，未推 GitHub（用户要求）。
+
 > **🆕 2026-11-30 任务 6（双车验收矩阵）**：交接
 > [2026-11-30-two-car-task6-acceptance-matrix.md](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)。
 > - **结果**：`tools/verify_two_car.py --all` 跑计划 6.2 全部 7 场景 **27 局 27/27 PASS**
