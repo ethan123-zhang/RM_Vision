@@ -184,6 +184,6 @@ python3 tools/verify_two_car.py --scenario clear --repeats 1 --output results/af
 
 | 项 | 哈希 / 位置 |
 | :-- | :-- |
-| 项目库功能提交 | 见本文件所在提交的 `git log -1`（README §10 + 计划勾选 + 过期断言修正 + 本轮证据） |
+| 项目库功能提交 | `c7b057f`（任务 7 交付：README §10 + 计划勾选 + 过期断言修正 + 证据）→ **`262f776`**（更正"周期性停顿"误判、新增 `tools/measure_rtf.py` 与 `camera_rate`、分项实测与对照图） |
 | 知识库 aiVault | 无新增（本轮没有可迁移的新结论；TF 职责与 gz 时间戳已在上一轮入库） |
 | 未入库 | `云台滑环力矩演示.html`、`docs/decisions/2026-11-30-gimbal-slipring-power-arch.md`（用户 2026-12-01 定） |
