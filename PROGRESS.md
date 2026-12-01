@@ -1,21 +1,48 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-12-01 收尾（**S4/TF 失效恢复 A+C 已交付并推送 GitHub**；本会话补了知识沉淀
+> 最后更新：2026-12-01 傍晚（**计划任务 7.1–7.3 全部完成，0–7 收官**：colcon/gtest/pytest 全绿
+> （pytest 27 passed，顺手修掉一个滞后于 S4/A 的过期断言）、旧麦轮栈回归与任务 0 基线逐项对比无退化、
+> 双车 GUI 一局（`/cmd_vel` 单发布者、stop 后残留 0）、`sentry_sim/README.md` 新增 §10 交付清单。
+> **下一步只剩尺寸保真回填（等实车测量）与实车上线**，见交接
+> [2026-12-01-task7-delivery.md](docs/handoffs/2026-12-01-task7-delivery.md)）
+> 上一轮：2026-12-01 上午（**S4/TF 失效恢复 A+C 已交付并推送 GitHub**；本会话补了知识沉淀
 > （aiVault `ROS2_TF_Ownership_And_Recovery`）与收尾记录；**下次从任务 7.1（`colcon test`）开始**，
 > 之后 7.2 旧麦轮栈对比 + GUI 一局、7.3 交付清单；尺寸保真仍等实车实测）
-> 上一轮：2026-11-30 晚（**S4/TF 失效恢复 A+C 实施并验收**：发布职责拆成"Odin1 独占
+> 再上一轮：2026-11-30 晚（**S4/TF 失效恢复 A+C 实施并验收**：发布职责拆成"Odin1 独占
 > map→odom、里程计独占 odom→base_footprint"、任务层新增 `RECOVERING` 自动恢复；
 > `verify_tf_ownership` 7/7、`inject_tf_loss` 13/13（restore 由 FAIL 转 PASS）、回归子集
 > clear/cross/head_on/scan_loss ×3 **12/12 PASS**）
-> 再上一轮：2026-11-30 上午（任务 6 双车验收矩阵 **27/27 PASS**（config `1fb12561…`），
+> 更早：2026-11-30 上午（任务 6 双车验收矩阵 **27/27 PASS**（config `1fb12561…`），
 > 含 4 个新场景 evaluator、接触传感器、触发式场景时序、GUI 截图）
-> 更早：2026-11-29 傍晚（任务 5 独立观测云台 17/17；C 板 × 达妙 DM 台架并行打通）、
+> 2026-11-29 傍晚（任务 5 独立观测云台 17/17；C 板 × 达妙 DM 台架并行打通）、
 > 2026-11-29 下午（GUI 演示验收：clear/spin_track 各一局，无代码改动）
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
 
-> **🆕 2026-11-30 晚 S4/TF 恢复 A+C 已实施并验收**（本轮）：交接
+> **🆕 2026-12-01 傍晚 任务 7.1–7.3 完成，计划 0–7 收官**（本轮）：交接
+> [2026-12-01-task7-delivery.md](docs/handoffs/2026-12-01-task7-delivery.md)；
+> 交付面同步到 [sentry_sim/README.md §10](tb3_gazebo_nav2/sentry_sim/README.md)。
+> - **7.1 单测与构建**：`colcon test` → 11 tests / 0 failures（gtest `test_spin_rate_critic`
+>   10 用例 / 3 suites 全 PASSED）；仓库 pytest **27 passed**——前提是 source 了
+>   jazzy + `~/lidar_ws` + `~/sentry_ws`（少 source 会 3–4 个 xacro 用例 skip，skip 不算通过）。
+> - **抓出并修掉一个过期断言**：`test_omni_base_structure.py` 仍断言 `enable_odom_tf is False`，
+>   而 S4/A 已把 `odom→base_footprint` 交给控制器（`true`）。改成 `true` + 写明职责；
+>   `omni_base.xacro` 里同口径旧注释同步。**改的是断言，不是机制。**
+> - **7.2 旧栈回归**：巡逻 **5/5**（sim 105.7 s、RTF 0.963、最小离障 1.052 m、碰撞 false、plfail 1）、
+>   动态绕障 **5/5**（面距 +1.041 m、静态净空 1.325 m、横移 1.338 m、峰值 1.15 m/s）；
+>   与任务 0 基线（5/5、RTF 0.915、离障 1.049、面距 +1.018）**逐项在未退化侧**。
+>   证据 `results/task7_regression_20261201/`。
+> - **7.2 GUI 一局**（cross + camera）：两车在场、开赛自动出发到中央驻留；`/cmd_vel`
+>   **只有 1 个发布者（`collision_monitor`）**；stop 后残留进程 0。RTF 中位 0.758、稳定段中位 0.810，
+>   但 `camera:=true` 时每 ~6 s 出现一次 0.02–0.03 的塌陷（llvmpipe 相机渲染停顿，7/40 采样）。
+>   证据 `results/task7_gui_20261201/`。
+> - **7.3 交付清单**：README §10（环境/入口、单测、改动文件 45 个、轮组与坐标依据、结果与报告路径、
+>   未通过项与复现、两句结论）。计划文件 7.1–7.3 已勾选。`.gitignore` 加了云台滑环两个文件（用户定：不入库）。
+> - **未完成（现在真的只剩这些）**：尺寸保真回填（等实车测 6 个量）、实车/Odin1/S100 上线、
+>   GUI 相机周期性停顿（已知，非阻塞）。
+
+> **🆕 2026-11-30 晚 S4/TF 恢复 A+C 已实施并验收**（上一轮）：交接
 > [2026-11-30-tf-recovery-implemented.md](docs/handoffs/2026-11-30-tf-recovery-implemented.md)；
 > 机制同步到 [sentry_sim/README.md §2.16](tb3_gazebo_nav2/sentry_sim/README.md)。
 > - **发布职责（A）**：`map→odom` = `odin1_sim_bridge` 独占；`odom→base_footprint` =

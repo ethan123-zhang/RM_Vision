@@ -689,3 +689,119 @@ results/                 # 验收 JSON 证据
 - 比赛要素：**敌方车（动力学）、装甲板检测（HSV 纯色板）、让行**已做（§2.12/§2.13）；
   **装甲板数字识别 / 真实视觉链路**未做（仿真里是纯色块，实车要换检测器）；
   追击/拦截、与裁判系统交互（装甲板受击判定、补弹/复活）也没做。
+
+## 10. 交付清单（任务 7，2026-12-01）
+
+> 计划 [2026-11-28-rmul2027-two-car-omni-sentry](../../docs/superpowers/plans/2026-11-28-rmul2027-two-car-omni-sentry.md)
+> 任务 7.1–7.3。本节是交付口：环境/入口、改动、依据、结果、未通过项与复现方法。
+> **结论口径见 §10.6**——"圆形四全向轮仿真功能验收"与"参考 CAD 忠实度"分开写。
+
+### 10.1 环境、同步与入口
+
+依赖同 §1。本目录是 source of truth，编译工作区在 WSL 的 `~/sentry_ws`：
+
+```bash
+# 1) 同步 + 编译（改完本目录都要跑一次）
+rsync -a /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/src/   ~/sentry_ws/src/
+rsync -a /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/tools/ ~/sentry_ws/tools/
+cp /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/run_sentry_*.sh ~/sentry_ws/
+cd ~/sentry_ws && colcon build --symlink-install --packages-select sentry_description sentry_bringup
+
+# 2) 入口（每条都有 stop；ROS_DOMAIN_ID 45 = 单车栈，46 = 双车栈，别混）
+./run_sentry_nav.sh gui:=false                              # 旧麦轮栈（巡逻/绕障回归）
+./run_sentry_two_car.sh scenario:=cross gui:=true camera:=true   # 双车全向
+./run_sentry_two_car.sh stop                                # 停；顺带清同域 FastRTPS shm
+```
+
+### 10.2 单测与构建（任务 7.1）
+
+| 命令 | 结果 |
+| :-- | :-- |
+| `colcon build --symlink-install --packages-select sentry_description sentry_bringup` | 2 包成功 |
+| `colcon test --packages-select sentry_description sentry_bringup && colcon test-result --verbose` | gtest `test_spin_rate_critic` **10 用例 / 3 suites 全 PASSED**；汇总 `11 tests, 0 errors, 0 failures, 0 skipped` |
+| `python3 -m pytest tb3_gazebo_nav2/sentry_sim/test -q` | **27 passed**（source 了 jazzy + `~/lidar_ws` + `~/sentry_ws`） |
+
+两条环境口径（踩过，写下来省下次）：
+
+1. **pytest 必须同时 source `~/sentry_ws/install/setup.bash`**，否则 `test_omni_base_structure.py`
+   的 3 个 xacro 用例会 skip（`$(find sentry_bringup)` 找不到；只 source jazzy 时是 4 个 skip）。
+   skip 不是通过。
+2. **本轮 7.1 抓出一个真回归**：`test_omni_base_structure.py::test_controller_yaml_matches_model`
+   还断言 `enable_odom_tf is False`（旧口径"TF 必须单发布者 = odin1 替身"）。S4/A 已把
+   `odom→base_footprint` 交给控制器（`enable_odom_tf: true`，§2.16），断言**滞后**→ 已改为 `True`
+   并在同一处写明职责；`omni_base.xacro` 里同口径的旧注释一并改掉。改的是**过期断言**，不是被测机制。
+
+### 10.3 改动文件（相对任务 0 基线 `e6c52f0`）
+
+45 个源码/脚本/测试文件 + `results/` 下的验收证据（大文件按 `.gitignore` 排除）：
+
+| 模块 | 文件 |
+| :-- | :-- |
+| 入口 | `run_sentry_two_car.sh`（新）、`run_sentry_nav.sh` |
+| 底盘模型 | `sentry_description/urdf/omni_base.xacro`（新）、`sentry.urdf.xacro`（omni 分支 + 云台）、`models/scenario_car/model.sdf`、两个 `package.xml` + `CMakeLists.txt` |
+| 控制/任务 | `sentry_bringup/config/{omni_control,omni_nav2,sentry_two_car_nav2,two_car}.yaml`、`bt/sentry_two_car_navigate.xml`、`scripts/{two_car_mission,scenario_car,spin_permit,observation_gimbal,omni_cmd_adapter,safety_scan_relay,static_map_publisher}.py`、`src/spin_rate_critic.cpp` + `include/sentry_bringup/spin_rate_critic_core.hpp` + `spin_critics.xml` + `test/test_spin_rate_critic.cpp`、`launch/{sentry_sim,sentry_nav2,sentry_two_car}.launch.py` |
+| 定位替身 | `odin1_sim_bridge/odin1_sim_bridge.py`（就绪守门 + TF 职责拆分） |
+| 工具 | `verify_two_car / verify_tf_ownership / inject_tf_loss / verify_omni_base / verify_gimbal / verify_contact_chain / verify_two_car_map / inject_two_car_mission / inject_adapter_loss / build_two_car_map / map_click / wander_obstacle`（`.py`） |
+| 测试 | `test/{test_omni_base_structure,test_two_car_config,test_two_car_mission_logic}.py` |
+| 文档 | 本文件 §2.14–§2.16 与本节 |
+
+### 10.4 轮组与场地坐标依据
+
+| 项 | 取值 | 依据 |
+| :-- | :-- | :-- |
+| 轮系 | 等角 90° 四个固定全向轮：轮心半径 **0.200 m**、轮半径 **0.050 m**、轮宽 0.032 m、8 滚子/轮 | **provisional**（本机无该车 CAD）；[几何记录](../../docs/handoffs/2026-11-28-omni-base-geometry.md) |
+| 车体最大水平投影 | 外接半径 **0.265 m** | RM2025 开源步兵方案文字事实"保险杠外径 530 mm"（唯一来自实车的尺寸） |
+| 导航外廓 | `circumscribed_radius 0.325`（0.265 + 0.06 安全边，外切正 16 边形） | `two_car.yaml` `footprint` |
+| 质量 | 底盘 20 kg、轮 0.8 kg、滚子 0.005 kg、云台 yaw 0.20 / pitch 0.12 / 相机 0.05 kg | provisional |
+| 云台轴位 | `base_link→yaw (0.13, 0, 0.06)`、`yaw→pitch (0, 0, 0.14)`、pitch→camera 固定 | `sentry.urdf.xacro` 与 `two_car.yaml` `gimbal.mount` 一致（验收脚本互校） |
+| 场地 | `rm_field/maps/rmul2027_3v3_up.{pgm,yaml}`（0.025 m/格）、`rm_field/worlds/rmul2027_3v3_up_nav2.sdf.xacro` | 任务 0 基线 |
+| 出生位/目标 | 我方 `(-5.10, -2.10, yaw 1.5708)`、敌方 `(5.10, 2.10, -1.5708)`、中央 `(0,0,0)`；启动区/控制区/禁行区多边形 | `two_car.yaml` |
+
+### 10.5 验收结果与报告路径
+
+| 项 | 结果 | 报告 |
+| :-- | :-- | :-- |
+| 双车矩阵（任务 6） | **7 场景 27/27 PASS** | `results/two_car_matrix_20261129_final/report_two_car_matrix.json` |
+| TF 唯一发布者 + 失效恢复（S4） | `verify_tf_ownership` **7/7**、`inject_tf_loss` **13/13**、回归子集 **12/12** | `results/tf_recovery_20261201/` |
+| 旧麦轮栈 巡逻（7.2 复跑） | **5/5**、sim 105.7 s、RTF 0.963、最小离障 1.052 m、碰撞 false、`plan` 失败 1 次 | `results/task7_regression_20261201/report_sentry_patrol.json` |
+| 旧麦轮栈 动态绕障（7.2 复跑） | **5/5 判据 PASS**、面距 +1.041 m、静态净空 1.325 m、横移 1.338 m、峰值 1.15 m/s | `results/task7_regression_20261201/report_detour.json` |
+| 与任务 0 基线对比 | 全部在未退化侧（基线：5/5、RTF 0.915、离障 1.049、面距 +1.018、峰值 1.16） | 判据见 [任务 0 基线](../../docs/handoffs/2026-11-28-two-car-task0-baseline.md) §0.3 |
+| 双车 GUI 一局（7.2） | 两车在场（Entity Tree）、开赛自动出发并到中央驻留、**`/cmd_vel` 发布者 1 个（`collision_monitor`）**、`stop` 后残留进程 0 | `results/task7_gui_20261201/`（`cross/`、`cross_transit/`、`gui_run.json`、`gui_transit.json`） |
+| GUI RTF（`gui:=true camera:=true`，40 个 1 Hz 采样） | 中位 **0.758**、稳定段（≥0.5，29 个）中位 **0.810**、全样本均值 0.617；**每 ~6 s 一次塌到 0.02–0.03**（7/40） | `results/task7_gui_20261201/rtf_clean_20261201.json` |
+
+任务 1/2/4/5 的读数见各自交接文档（[任务 1](../../docs/handoffs/2026-11-28-two-car-task1-omni-base.md)、
+[任务 5](../../docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md) 等），本节不重复。
+
+### 10.6 未通过 / 未做 / 复现
+
+- **尺寸保真未验收**（等实车实测）：轮心半径、轮径、最大水平投影、云台轴位、相机高度、车高
+  六个量测量后回填 `omni_base.xacro` / `sentry.urdf.xacro` / `two_car.yaml` 三处，再重跑结构 pytest
+  与任务 1/2/5/6 子集。现状是"参考 CAD 忠实度：未验收"，见 §10.7。
+- **未上实车**：真 Odin1、S100、实车尺寸下的 Nav2 参数均未验证（§8 已列 Humble 差异）。
+- **GUI + 相机周期性停顿**：`camera:=true` 时每 ~6 s 一次 RTF≈0.02 的塌陷（相机渲染在 llvmpipe 上
+  的停顿）。要流畅演示就 `gui:=false`（RTF≈0.96）或 `camera:=false`（任务 6 实测 0.63–0.92）。
+- **复现上面任一格**：
+
+```bash
+# 7.1
+cd ~/sentry_ws && colcon test --packages-select sentry_description sentry_bringup && colcon test-result --verbose
+python3 -m pytest /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/test -q     # 需 source jazzy + lidar_ws + sentry_ws
+
+# 7.2 旧栈（~4 min）
+./run_sentry_nav.sh stop; sleep 2; rm -f /dev/shm/fastrtps_*
+./run_sentry_nav.sh gui:=false && python3 tools/patrol_s2a.py
+./run_sentry_nav.sh stop; sleep 2; rm -f /dev/shm/fastrtps_*
+./run_sentry_nav.sh gui:=false && python3 tools/verify_detour.py --moving 1.5 0.65 1.5 -0.15 --moving-speed 0.3 --goal 3 -2.5
+
+# 7.2 GUI + 速度链 + 残留
+./run_sentry_two_car.sh scenario:=cross gui:=true camera:=true
+ros2 topic info /cmd_vel -v        # 应只有 1 个 publisher（collision_monitor）
+./run_sentry_two_car.sh stop && pgrep -af 'gz sim|two_car_mission|scenario_car|odin1_sim_bridge'
+```
+
+### 10.7 结论（两句，别合并）
+
+1. **圆形四固定全向轮 + 双车哨兵栈：仿真功能验收通过**（任务 1–7：底盘运动学、双车编队与
+   中央驻留、小陀螺与近障退出、观测云台、27 局场景矩阵、TF 唯一发布者与失效恢复、旧栈回归全绿）。
+2. **参考 CAD 忠实度：未验收**——本机没有该车的 CAD/实车测量，轮系与上装尺寸全为明确标记的
+   provisional 值（唯一来自实车的事实是保险杠外径 530 mm 与 17.6 kg 质量量级）。

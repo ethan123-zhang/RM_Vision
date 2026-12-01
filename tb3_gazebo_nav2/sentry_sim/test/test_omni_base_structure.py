@@ -256,7 +256,9 @@ def test_controller_yaml_matches_model(omni_urdf):
     assert abs(float(params['robot_radius']) - WHEEL_OFFSET) < 1e-9
     assert abs(float(params['wheel_radius']) - WHEEL_RADIUS) < 1e-9
     assert params['open_loop'] is False
-    assert params['enable_odom_tf'] is False, 'TF 必须单发布者（odin1 替身）'
+    # 2026-11-30 S4/A 起：odom->base_footprint 归本控制器，桥只发 map->odom；
+    # 每条约定的边恰好一个发布者（验收见 tools/verify_tf_ownership.py）。
+    assert params['enable_odom_tf'] is True, 'odom->base_footprint 必须由控制器发（唯一发布者）'
     assert params['base_frame_id'] == 'base_footprint'
     assert 0.1 <= float(params['cmd_vel_timeout']) <= 0.5
     declared = {j.get('name') for j in _all(omni_urdf, 'ros2_control')[0].findall('joint')}

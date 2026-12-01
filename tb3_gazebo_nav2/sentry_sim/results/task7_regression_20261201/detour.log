@@ -1,0 +1,14 @@
+spawn enemy_robot at (1.50, 0.65) size=0.40: rc=True result=True
+[spawn] rc=0
+[moving] 敌车 (1.50,0.65)↔(1.50,-0.15) @ 0.3 m/s
+START (-0.000,0.000) -> GOAL (3.00,-2.50), 障碍 (1.50,0.65) 边长 0.40，移动 [1.5, 0.65, 1.5, -0.15] @ 0.3 m/s
+
+===== 判据 =====
+  [PASS] 到达(SUCCEEDED, <=0.30 m): SUCCEEDED 到点误差 0.185 m
+  [PASS] 绕障面距(>=0.05 m): 中心距 1.491 m → 面距 +1.041 m（外接半径口径 +0.937 m）
+  [PASS] 不蹭墙(静态净空>=0.05 m): 最小静态净空 1.325 m
+  [PASS] 确实绕行(横向偏移>=0.40 m): 最大横向偏移 1.338 m
+  [PASS] 无死循环(停滞<=5 s): 最长停滞 0.1 s
+
+用时 14.3 s（仿真）  路径 4.71 m（直线 3.91 m）  最大速度 1.15 m/s  采样 144 点
+报告: /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/results/task7_regression_20261201/report_detour.json

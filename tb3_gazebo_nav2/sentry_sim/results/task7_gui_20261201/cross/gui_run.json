@@ -1,0 +1,24 @@
+{
+  "scenario": "cross",
+  "camera": true,
+  "frames_saved": 50,
+  "interval_s": 3,
+  "note": "抓图脚本第一轮：每 5 张留 1 张入库（frame_000/005/.../045）。抓图后紧跟的 RTF 采样受 PrintWindow 拖累，低值是抓图假象，干净读数见 rtf_clean_20261201.json",
+  "rtf_samples": [
+    0.002,
+    0.023,
+    0.576,
+    0.019,
+    0.64,
+    0.904,
+    0.025,
+    0.571,
+    0.738,
+    0.53
+  ],
+  "rtf_note": "原值见 _probe/task7_72_gui_cross.ps1 输出；此处保留 3 位小数",
+  "cmd_vel_first_query": "Publisher count: 0（ros2 topic info -v，daemon 缓存滞后，不可用作判据）",
+  "cmd_vel_recheck": "Publisher count: 1（collision_monitor）、Subscription count: 2（第二轮 cross_transit 实测）",
+  "residue": "(none)",
+  "finished_at": "2026-12-01T18:01:16"
+}

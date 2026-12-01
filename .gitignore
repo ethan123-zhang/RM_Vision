@@ -73,3 +73,9 @@ tb3_gazebo_nav2/sentry_sim/results/**/snapshot.pkl
 # 2026-11-30 任务 6 验收：158 MB 原始采集快照（raw_snapshot.json）是本机 `--replay/--rebuild-matrix`
 # 的输入，太大不入库；每局结论已写进同目录 report.json，矩阵结论在 report_two_car_matrix.json
 tb3_gazebo_nav2/sentry_sim/results/**/raw_snapshot.json
+
+# ---- 云台滑环资料（2026-12-01 用户决定不入库）----
+# 决策稿状态仍是「提议（待队内确认）」，正文第 0 节缺参考文章内容；单页演示同批。
+# 定稿（状态改「已采纳」+ 补齐正文）后再从本段移除。
+docs/decisions/2026-11-30-gimbal-slipring-power-arch.md
+云台滑环力矩演示.html

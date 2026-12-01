@@ -1,0 +1,25 @@
+{
+  "scenario": "cross",
+  "camera": true,
+  "frames_saved": 12,
+  "interval_ms": 1000,
+  "note": "行进段 1 s 间隔抓帧；脚本按 24 帧执行，Gazebo 窗口未被 EnumWindows 命中的帧不落盘，实存 12 帧",
+  "rtf_samples": [
+    0.424,
+    0.159,
+    0.026,
+    0.36,
+    0.021,
+    0.631
+  ],
+  "cmd_vel_info": "Type: geometry_msgs/msg/Twist; Publisher count: 1; Subscription count: 2",
+  "cmd_vel_publisher": "collision_monitor",
+  "speed_chain_nodes": [
+    "/controller_server",
+    "/omni_cmd_adapter",
+    "/two_car_mission",
+    "/velocity_smoother"
+  ],
+  "residue": "(none)",
+  "finished_at": "2026-12-01T18:05:00"
+}

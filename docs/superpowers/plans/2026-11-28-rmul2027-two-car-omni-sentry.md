@@ -113,9 +113,12 @@
 
 ## 任务 7　复跑原入口并交付
 
-- [ ] **7.1** 跑新配置单测与构建。按最终包范围执行 `colcon build --symlink-install --packages-select sentry_description sentry_bringup`，再 `colcon test --packages-select sentry_description sentry_bringup` 和 `colcon test-result --verbose`。从仓库执行 `python3 -m pytest tb3_gazebo_nav2/sentry_sim/test/test_two_car_config.py -q`。
-- [ ] **7.2** 按任务 0 的命令再跑一次旧麦轮栈，巡逻和动态避障与基线逐项对比。然后用 `./run_sentry_two_car.sh scenario:=cross gui:=true camera:=true` 起一局，两车可见、开赛自动出发、能观察旋转与避让，退出后用 `./run_sentry_two_car.sh stop` 验证没有残留进程或第二个速度发布者。
-- [ ] **7.3** 更新 `README.md`，提供安装依赖、同步、编译、双车入口、停止方法和完整验收命令。交付清单列出改动文件、轮组及场地坐标依据、测试矩阵实际结果、报告路径、未通过用例与复现方法。若仍用临时轮组尺寸，结论须写明「圆形四全向轮仿真功能验收」与「参考 CAD 忠实度」各自状态。
+- [x] **7.1** 跑新配置单测与构建。按最终包范围执行 `colcon build --symlink-install --packages-select sentry_description sentry_bringup`，再 `colcon test --packages-select sentry_description sentry_bringup` 和 `colcon test-result --verbose`。从仓库执行 `python3 -m pytest tb3_gazebo_nav2/sentry_sim/test/test_two_car_config.py -q`。
+  → 2026-12-01 完成：`colcon test-result` 11 tests / 0 failures（gtest `test_spin_rate_critic` 10 用例全 PASSED）；仓库 pytest **27 passed**（须 source jazzy + lidar_ws + sentry_ws，否则 3–4 个 xacro 用例 skip）。同日抓出并修掉一个**过期断言** `enable_odom_tf is False`（S4/A 已改为 `true`）。
+- [x] **7.2** 按任务 0 的命令再跑一次旧麦轮栈，巡逻和动态避障与基线逐项对比。然后用 `./run_sentry_two_car.sh scenario:=cross gui:=true camera:=true` 起一局，两车可见、开赛自动出发、能观察旋转与避让，退出后用 `./run_sentry_two_car.sh stop` 验证没有残留进程或第二个速度发布者。
+  → 2026-12-01 完成：巡逻 5/5（RTF 0.963、最小离障 1.052 m、碰撞 false）、绕障 5/5（面距 +1.041 m、峰值 1.15 m/s），与任务 0 基线逐项对比**均在未退化侧**；GUI 一局两车在场、开赛自动出发到中央驻留，`/cmd_vel` **只有 1 个发布者**（`collision_monitor`），stop 后残留 0。
+- [x] **7.3** 更新 `README.md`，提供安装依赖、同步、编译、双车入口、停止方法和完整验收命令。交付清单列出改动文件、轮组及场地坐标依据、测试矩阵实际结果、报告路径、未通过用例与复现方法。若仍用临时轮组尺寸，结论须写明「圆形四全向轮仿真功能验收」与「参考 CAD 忠实度」各自状态。
+  → 2026-12-01 完成：`sentry_sim/README.md` 新增 **§10 交付清单**（环境/入口、单测、改动文件、轮组坐标依据、结果与报告路径、未通过与复现、两句结论）。
 
 实施完成后的最短验收命令在 WSL 的 `~/sentry_ws` 执行。
 

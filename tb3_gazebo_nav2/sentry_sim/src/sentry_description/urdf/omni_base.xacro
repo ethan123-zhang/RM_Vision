@@ -260,8 +260,9 @@
     <plugin filename="libgz_ros2_control-system.so"
             name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>$(find sentry_bringup)/config/omni_control.yaml</parameters>
-      <!-- 控制器跑在 controller_manager 里；把 omni 控制器自己的 ~/odom 重映射成 /odom，
-           让 odin1_sim_bridge 仍从 /odom + /gt_odom 算 map->odom（enable_odom_tf=false，TF 单发布者）。 -->
+      <!-- 控制器跑在 controller_manager 里；把 omni 控制器自己的 ~/odom 重映射成 /odom。
+           TF 职责（2026-11-30 S4/A 起）：odom->base_footprint 由本控制器发（enable_odom_tf:=true），
+           桥只从 /odom + /gt_odom 算 map->odom —— 每条边恰好一个发布者。 -->
       <ros>
         <remapping>/omni_base_controller/odom:=/odom</remapping>
       </ros>
