@@ -1,0 +1,16 @@
+   3.69s sim=  1.38 STATE      WAIT_START
+  22.82s sim= 11.10 STATE      GO_CENTER
+  26.02s sim= 12.80 SPIN       request=0.80 开始
+  26.20s sim= 12.90 SPIN       request=0.00 结束
+  32.59s sim= 16.40 STATE      YIELD
+  32.93s sim= 16.60 STATE      GO_CENTER
+  36.18s sim= 18.50 STATE      RECOVERING
+  48.53s sim= 26.00 RECOVERY   {"outcome": "resumed", "reason": "map→base_footprint 已 2.0 s 无新鲜变换（定位失效）", "t_enter_sim": 18.5, "t_end_sim": 26.0, "downtime_s": 7.5, "phase": "RESUME", "costmap_services": ["/global_costmap/clear_entirely_global_costmap", "/local_costmap/clear_entirely_local_costmap"], "jump_m": 0.162, "jump_deg": 1.64, "decision": "auto"}
+  48.53s sim= 26.00 STATE      GO_CENTER
+  51.20s sim= 27.50 SPIN       request=0.80 开始
+  51.57s sim= 27.70 SPIN       request=0.00 结束
+  53.15s sim= 28.60 SPIN       request=0.80 开始
+  53.68s sim= 28.90 SPIN       request=0.00 结束
+  54.72s sim= 29.50 SPIN       request=0.80 开始
+  90.14s sim= 47.40 SPIN       request=0.00 结束
+ 102.40s sim= 53.90 STATE      HOLD_CENTER

@@ -1,0 +1,60 @@
+########## 1/8 清场并起栈（演示档：camera_rate:=5，LP_NUM_THREADS=4，GUI+camera） ##########
+[run_sentry_two_car] ROS_DOMAIN_ID=46 GZ_PARTITION=sentry_two_car launching sentry_two_car (args: scenario:=cross gui:=true camera:=true camera_rate:=5)
+[run_sentry_two_car] OK  action=/navigate_to_pose  log=/tmp/sentry_nav/two_car.log
+########## 2/8 启动观测节点（状态/恢复/小陀螺/云台/真值/速度，105 s） ##########
+########## 3/8 等开赛信号与出发（20 s） ##########
+Type: geometry_msgs/msg/Twist
+Publisher count: 1
+Subscription count: 3
+   4.47s sim=  1.27 STATE      WAIT_START
+########## 4/8 行进中：采样云台与速度（12 s） ##########
+2
+########## 5/8 注入 TF 失效：杀掉 map→odom 的唯一发布者 odin1_sim_bridge ##########
+bridge killed
+0
+########## 6/8 重启桥（等自动恢复，不再人工干预） ##########
+  23.64s sim= 11.10 STATE      GO_CENTER
+  32.67s sim= 15.80 STATE      YIELD
+  33.00s sim= 16.00 STATE      GO_CENTER
+  36.33s sim= 18.00 STATE      RECOVERING
+  53.00s sim= 28.20 RECOVERY   {"outcome": "tf_timeout", "reason": "map→base_footprint 已 2.0 s 无新鲜变换（定位失效）", "t_enter_sim": 18.0, "t_end_sim": 28.2, "downtime_s": 10.2, "phase": "RELOCALIZE", "costmap_services": []}
+  53.00s sim= 28.20 STATE      SAFE_STOP
+########## 7/8 等观测节点收尾并汇总 ##########
+states      : WAIT_START -> GO_CENTER -> YIELD -> GO_CENTER -> RECOVERING -> SAFE_STOP
+recovery    : ['{"outcome": "tf_timeout", "reason": "map→base_footprint 已 2.0 s 无新鲜变换（定位失效）", "t_enter_sim": 18.0, "t_end_sim": 28.2, "downtime_s": 10.2, "phase": "RELOCALIZE", "costmap_services": []}']
+spin_starts : 1
+gimbal      : 515 samples
+travel      : 1.99 m
+cmd peak    : 0.495 m/s
+########## 8/8 停栈并检查残留 ##########
+residue: none
+########## 1/8 清场并起栈（演示档：camera_rate:=5，LP_NUM_THREADS=4，GUI+camera） ##########
+[run_sentry_two_car] ROS_DOMAIN_ID=46 GZ_PARTITION=sentry_two_car launching sentry_two_car (args: scenario:=cross gui:=true camera:=true camera_rate:=5)
+[run_sentry_two_car] OK  action=/navigate_to_pose  log=/tmp/sentry_nav/two_car.log
+########## 2/8 启动观测节点（状态/恢复/小陀螺/云台/真值/速度，105 s） ##########
+########## 3/8 等开赛信号与出发（20 s） ##########
+Type: geometry_msgs/msg/Twist
+Publisher count: 1
+Subscription count: 3
+   3.69s sim=  1.38 STATE      WAIT_START
+########## 4/8 行进中：采样云台与速度（12 s） ##########
+2
+########## 5/8 注入 TF 失效：杀掉 map→odom 的唯一发布者 odin1_sim_bridge ##########
+bridge killed
+0
+########## 6/8 重启桥（等自动恢复，不再人工干预） ##########
+  22.82s sim= 11.10 STATE      GO_CENTER
+  32.59s sim= 16.40 STATE      YIELD
+  32.93s sim= 16.60 STATE      GO_CENTER
+  36.18s sim= 18.50 STATE      RECOVERING
+  48.53s sim= 26.00 RECOVERY   {"outcome": "resumed", "reason": "map→base_footprint 已 2.0 s 无新鲜变换（定位失效）", "t_enter_sim": 18.5, "t_end_sim": 26.0, "downtime_s": 7.5, "phase": "RESUME", "costmap_services": ["/global_costmap/clear_entirely_global_costmap", "/local_costmap/clear_entirely_local_costmap"], "jump_m": 0.162, "jump_deg": 1.64, "decision": "auto"}
+  48.53s sim= 26.00 STATE      GO_CENTER
+########## 7/8 等观测节点收尾并汇总 ##########
+states      : WAIT_START -> GO_CENTER -> YIELD -> GO_CENTER -> RECOVERING -> GO_CENTER -> HOLD_CENTER
+recovery    : ['{"outcome": "resumed", "reason": "map→base_footprint 已 2.0 s 无新鲜变换（定位失效）", "t_enter_sim": 18.5, "t_end_sim": 26.0, "downtime_s": 7.5, "phase": "RESUME", "costmap_services": ["/global_costmap/clear_entirely_global_costmap", "/local_costmap/clear_entirely_local_costmap"], "jump_m": 0.162, "jump_deg": 1.64, "decision": "auto"}']
+spin_starts : 4
+gimbal      : 630 samples
+travel      : 5.5 m
+cmd peak    : 0.495 m/s
+########## 8/8 停栈并检查残留 ##########
+residue: none
