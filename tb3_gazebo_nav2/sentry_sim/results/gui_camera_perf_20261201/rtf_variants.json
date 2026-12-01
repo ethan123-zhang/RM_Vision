@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-01",
+  "world": "rmul2027_3v3",
+  "scenario": "cross",
+  "method": "tools/measure_rtf.py：订阅 /world/<w>/stats，用 sim_time/real_time 差分算 1 s 窗口 RTF；不采信 WorldStatistics.real_time_factor 单点",
+  "host": "WSL2 Ubuntu-24.04 / ROS 2 Jazzy / Gazebo Harmonic 8.15 / llvmpipe（无 DRM）",
+  "variant_rtf_median": {
+    "gui_nocam": {
+      "rtf": 0.686,
+      "p10": 0.663,
+      "p90": 0.712
+    },
+    "headless_cam": {
+      "rtf": 0.524,
+      "p10": 0.479,
+      "p90": 0.591
+    },
+    "gui_cam_10hz": {
+      "rtf": 0.467,
+      "p10": 0.436,
+      "p90": 0.528
+    },
+    "gui_cam_0p1hz": {
+      "rtf": 0.515,
+      "note": "60 s 内只有 3 帧相机图；说明帧率不是主因"
+    },
+    "gui_cam_no_image_bridge": {
+      "rtf": 0.511,
+      "note": "暂时去掉 /camera/image 桥接（已还原）"
+    },
+    "gui_cam_LP_NUM_THREADS_4": {
+      "rtf": 0.495
+    },
+    "gui_cam_rate5": {
+      "rtf": 0.511
+    },
+    "demo_profile_rate5_LP4": {
+      "rtf": 0.531,
+      "p10": 0.492,
+      "p90": 0.576,
+      "min": 0.456
+    },
+    "gui_cam_shadows_off": {
+      "rtf": 0.44,
+      "note": "假设被否：关阴影没有任何收益（已还原）"
+    }
+  },
+  "continuity_evidence": {
+    "odom_max_gap_ms": 72,
+    "camera_frame_max_gap_s": 0.232,
+    "camera_rate_sim_hz": 10.1,
+    "source": "_probe/stall2_gui_camera.csv（60 s，/odom 100 Hz + /camera/image + 各 pid CPU）"
+  },
+  "conclusion": "GUI+camera 没有周期性停顿；此前\"每 ~6 s 塌到 0.02\"是把 gz 的 real_time_factor 单点当真。真实差别是整体 RTF 约 0.47（慢放）。相机帧率、图像桥接、阴影都不是主因；camera_rate:=5 与 LP_NUM_THREADS=4 各带来 ~9%/6%，合用 0.531。"
+}

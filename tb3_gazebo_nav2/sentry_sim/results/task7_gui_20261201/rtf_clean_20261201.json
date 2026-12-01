@@ -1,7 +1,10 @@
 {
   "scenario": "cross",
   "camera": true,
-  "method": "一条 gz transport 流采样 40 s（timeout 40 gz topic -e -t /world/rmul2027_3v3/stats | grep -o real_time_factor），不抓图、不在采样期间起 CLI",
+  "status": "结论已被推翻（2026-12-01 晚复核）；原始样本保留，仅作\"当时怎么读错的\"存档",
+  "method_mistake": "当时用 gz topic -e | grep | head -40 取 40 行并按\"1 行≈1 s\"解读；实际 stats 约 10 Hz，管道块缓冲，40 行远不足 40 s。",
+  "field_unreliable": "同一 60 s 记录里 real_time_factor 相邻块可在 0.02/0.95 间乱跳（142/545 块<0.1），同窗口 sim_time/real_time 差分稳定 0.40–0.53。",
+  "corrected": "见 ../gui_camera_perf_20261201/ 与 tools/measure_rtf.py",
   "samples": [
     0.025273342572930402,
     0.8665796620685949,
@@ -43,17 +46,5 @@
     0.9326966124459036,
     0.0273377822475659,
     0.1783833297210709
-  ],
-  "stats": {
-    "n": 40,
-    "mean": 0.617,
-    "median": 0.758,
-    "min": 0.02,
-    "max": 1.051,
-    "dips_below_0_1": 7,
-    "steady_ge_0_5": 29,
-    "steady_median": 0.81
-  },
-  "observation": "每 ~6 s 出现一次 0.02–0.03 的瞬时塌陷，仅 camera:=true 时；判定为 llvmpipe 相机渲染停顿，与本轮改动无关",
-  "finished_at": "2026-12-01T18:07:00"
+  ]
 }

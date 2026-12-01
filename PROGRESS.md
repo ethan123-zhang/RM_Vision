@@ -34,13 +34,17 @@
 >   与任务 0 基线（5/5、RTF 0.915、离障 1.049、面距 +1.018）**逐项在未退化侧**。
 >   证据 `results/task7_regression_20261201/`。
 > - **7.2 GUI 一局**（cross + camera）：两车在场、开赛自动出发到中央驻留；`/cmd_vel`
->   **只有 1 个发布者（`collision_monitor`）**；stop 后残留进程 0。RTF 中位 0.758、稳定段中位 0.810，
->   但 `camera:=true` 时每 ~6 s 出现一次 0.02–0.03 的塌陷（llvmpipe 相机渲染停顿，7/40 采样）。
->   证据 `results/task7_gui_20261201/`。
+>   **只有 1 个发布者（`collision_monitor`）**；stop 后残留进程 0。证据 `results/task7_gui_20261201/`。
 > - **7.3 交付清单**：README §10（环境/入口、单测、改动文件 45 个、轮组与坐标依据、结果与报告路径、
 >   未通过项与复现、两句结论）。计划文件 7.1–7.3 已勾选。`.gitignore` 加了云台滑环两个文件（用户定：不入库）。
-> - **未完成（现在真的只剩这些）**：尺寸保真回填（等实车测 6 个量）、实车/Odin1/S100 上线、
->   GUI 相机周期性停顿（已知，非阻塞）。
+> - **追加：更正"GUI+camera 周期性停顿"**（用户要求修，重查后发现**没有停顿**）。当时的"每 ~6 s 塌到
+>   0.02"是测量误读：`gz` 的 `real_time_factor` 单点在亚秒发布间隔下自相矛盾（同一 60 s 里 142/545
+>   块 <0.1，而同窗口 `sim_time`/`real_time` 差分稳定 0.40–0.53），且 40 行采样被当成 40 s。
+>   三路通道复核都连续：`/odom` 最大空档 **72 ms**、相机帧最大间隔 **0.232 s**、相机 0.1 Hz 时 RTF 仍
+>   0.515。**真实现象只是慢**：GUI+camera RTF **0.467**；新增 `tools/measure_rtf.py`（按 sim_time 差分
+>   算 1 s 窗口）与 `camera_rate` 参数（默认 10，演示档 5），演示档 + `LP_NUM_THREADS=4` 到 **0.531**。
+>   证据 `results/gui_camera_perf_20261201/`（含对照图 `rtf_reported_vs_measured.png`）。
+> - **未完成（现在真的只剩这些）**：尺寸保真回填（等实车测 6 个量）、实车/Odin1/S100 上线。
 
 > **🆕 2026-11-30 晚 S4/TF 恢复 A+C 已实施并验收**（上一轮）：交接
 > [2026-11-30-tf-recovery-implemented.md](docs/handoffs/2026-11-30-tf-recovery-implemented.md)；

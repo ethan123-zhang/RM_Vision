@@ -710,6 +710,7 @@ cd ~/sentry_ws && colcon build --symlink-install --packages-select sentry_descri
 # 2) 入口（每条都有 stop；ROS_DOMAIN_ID 45 = 单车栈，46 = 双车栈，别混）
 ./run_sentry_nav.sh gui:=false                              # 旧麦轮栈（巡逻/绕障回归）
 ./run_sentry_two_car.sh scenario:=cross gui:=true camera:=true   # 双车全向
+./run_sentry_two_car.sh scenario:=cross gui:=true camera:=true camera_rate:=5   # GUI 演示档（相机 5 Hz，RTF ~0.51）
 ./run_sentry_two_car.sh stop                                # 停；顺带清同域 FastRTPS shm
 ```
 
@@ -767,7 +768,7 @@ cd ~/sentry_ws && colcon build --symlink-install --packages-select sentry_descri
 | 旧麦轮栈 动态绕障（7.2 复跑） | **5/5 判据 PASS**、面距 +1.041 m、静态净空 1.325 m、横移 1.338 m、峰值 1.15 m/s | `results/task7_regression_20261201/report_detour.json` |
 | 与任务 0 基线对比 | 全部在未退化侧（基线：5/5、RTF 0.915、离障 1.049、面距 +1.018、峰值 1.16） | 判据见 [任务 0 基线](../../docs/handoffs/2026-11-28-two-car-task0-baseline.md) §0.3 |
 | 双车 GUI 一局（7.2） | 两车在场（Entity Tree）、开赛自动出发并到中央驻留、**`/cmd_vel` 发布者 1 个（`collision_monitor`）**、`stop` 后残留进程 0 | `results/task7_gui_20261201/`（`cross/`、`cross_transit/`、`gui_run.json`、`gui_transit.json`） |
-| GUI RTF（`gui:=true camera:=true`，40 个 1 Hz 采样） | 中位 **0.758**、稳定段（≥0.5，29 个）中位 **0.810**、全样本均值 0.617；**每 ~6 s 一次塌到 0.02–0.03**（7/40） | `results/task7_gui_20261201/rtf_clean_20261201.json` |
+| GUI RTF（`gui:=true camera:=true`，1 s 窗口实测 40 s） | 中位 **0.467**（p10 0.436 / p90 0.528，min 0.422）；**无周期性停顿**：/odom 最大空档 **72 ms**、相机帧最大间隔 **0.232 s** | `results/gui_camera_perf_20261201/`、`tools/measure_rtf.py` |
 
 任务 1/2/4/5 的读数见各自交接文档（[任务 1](../../docs/handoffs/2026-11-28-two-car-task1-omni-base.md)、
 [任务 5](../../docs/handoffs/2026-11-29-two-car-task5-observation-gimbal.md) 等），本节不重复。
@@ -778,8 +779,16 @@ cd ~/sentry_ws && colcon build --symlink-install --packages-select sentry_descri
   六个量测量后回填 `omni_base.xacro` / `sentry.urdf.xacro` / `two_car.yaml` 三处，再重跑结构 pytest
   与任务 1/2/5/6 子集。现状是"参考 CAD 忠实度：未验收"，见 §10.7。
 - **未上实车**：真 Odin1、S100、实车尺寸下的 Nav2 参数均未验证（§8 已列 Humble 差异）。
-- **GUI + 相机周期性停顿**：`camera:=true` 时每 ~6 s 一次 RTF≈0.02 的塌陷（相机渲染在 llvmpipe 上
-  的停顿）。要流畅演示就 `gui:=false`（RTF≈0.96）或 `camera:=false`（任务 6 实测 0.63–0.92）。
+- **GUI + 相机：没有周期性停顿，但 RTF 只有 ~0.47（慢放，不是卡顿）**。2026-12-01 用三路独立通道复核
+  （`/odom` 的 `header.stamp`、`/camera/image` 帧间隔、各进程 CPU）：60 s 内 `/odom` 最大空档 **72 ms**，
+  相机帧最大墙钟间隔 **0.232 s**，1 s 窗口 RTF 中位 0.467、min 0.422 —— 连续，没有停顿。
+  之前的"每 ~6 s 塌到 0.02"是**测量误读**：gz 的 `WorldStatistics.real_time_factor` 在亚秒发布间隔下
+  会自相矛盾（相邻两个统计块可以 0.02 / 0.95 乱跳），而同一窗口 sim_time 实际推进 0.04–0.06 s。
+  **量 RTF 用 `tools/measure_rtf.py`**（自己按 sim_time/real_time 差分，1 s 窗口），不要采信单点字段。
+- **RTF 分项（同机同场，1 s 窗口中位）**：GUI 无相机 **0.686**、headless+相机 **0.524**、
+  GUI+相机 **0.467**。相机帧率不是主因：10 Hz / 5 Hz / 0.1 Hz = 0.467 / 0.511 / 0.515；
+  去掉图像桥接也只到 0.511；关世界阴影无效（0.440）。可用的旋钮是 `camera_rate:=5`（+9%）、
+  `LP_NUM_THREADS=4`（+6%），两者合用（演示档）**0.531**。要接近实速只能 `gui:=false`。
 - **复现上面任一格**：
 
 ```bash

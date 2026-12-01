@@ -1,0 +1,13 @@
+{
+  "topic": "/world/rmul2027_3v3/stats",
+  "blocks": 307,
+  "span_sim_s": 16.89,
+  "span_real_s": 31.67,
+  "rtf_global": 0.533,
+  "rtf_median": 0.531,
+  "rtf_p10": 0.492,
+  "rtf_p90": 0.576,
+  "rtf_min": 0.456,
+  "worst_window_at_s": 4.61,
+  "windows": 295
+}

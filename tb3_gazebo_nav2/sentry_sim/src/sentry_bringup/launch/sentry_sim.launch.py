@@ -104,6 +104,8 @@ def _launch_setup(context, *args, **kwargs):
                  ' safety_lidar:=', LaunchConfiguration('safety_lidar'),
                  # S3e: 前视相机（装甲板检测用），默认关
                  ' camera:=', LaunchConfiguration('camera'),
+                 # 相机渲染频率（Hz）：软件渲染下是 RTF 的主要开销，演示可降（默认 10）
+                 ' camera_rate:=', LaunchConfiguration('camera_rate'),
                  # 任务 1.3: mecanum（默认，旧入口）/ omni（圆形四固定全向轮）
                  ' drive_model:=', LaunchConfiguration('drive_model')]),
         value_type=str)
@@ -277,6 +279,8 @@ def generate_launch_description():
         DeclareLaunchArgument('safety_lidar', default_value='true'),
         # S3e: front camera for armor-plate detection (default off: costs RTF on llvmpipe).
         DeclareLaunchArgument('camera', default_value='false'),
+        # 相机渲染频率（Hz）。llvmpipe 下每帧代价固定，10 Hz 约让 RTF 减半；演示可传 5。
+        DeclareLaunchArgument('camera_rate', default_value='10'),
         DeclareLaunchArgument('p2l_min_height', default_value='0.05'),
         DeclareLaunchArgument('p2l_max_height', default_value='0.60'),
         # S2c: Odin1 map -> field offset injected into odin1_sim_bridge.

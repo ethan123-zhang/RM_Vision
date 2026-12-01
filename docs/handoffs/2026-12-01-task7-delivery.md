@@ -12,7 +12,8 @@
 | :-- | :-- | :-- |
 | 7.1 | `colcon build` + `colcon test` + `colcon test-result` + 仓库 `pytest` | 全绿（见 §2） |
 | 7.2a | 旧麦轮栈巡逻 5 点 + 动态障碍绕行，与任务 0 基线逐项对比 | 5/5 + 5/5，无退化 |
-| 7.2b | 双车 GUI 一局 `scenario:=cross gui:=true camera:=true` + 速度链/残留检查 | 通过（见 §4） |
+| 7.2b | 双车 GUI 一局 `scenario:=cross gui:=true camera:=true` + 速度链/残留检查 | 通过（见 §5） |
+| 追加 | 用户要求修复"GUI+camera 周期性停顿"；重查后**推翻了该结论**（是测量误读），并把真实成本拆开 | 见 §5.1–5.2 |
 | 7.3 | `sentry_sim/README.md` 新增 §10 交付清单；计划 7.1–7.3 勾选 | 完成 |
 | 收尾 | `.gitignore` 收掉 `云台滑环力矩演示.html` 与 `docs/decisions/2026-11-30-gimbal-slipring-power-arch.md` | 按用户指示不入库 |
 
@@ -98,16 +99,47 @@ assert params['enable_odom_tf'] is False, 'TF 必须单发布者（odin1 替身�
 | 开赛自动出发 | 帧序列：出生区（`cross/frame_010`）→ 中央附近（`frame_025`）→ 驻留（`frame_045`） |
 | 速度链 | `ros2 topic info /cmd_vel`：**Publisher count 1**（`collision_monitor`）、Subscription 2 |
 | 残留 | `stop` 后 `pgrep` 无 `gz sim / two_car_mission / scenario_car / odin1_sim_bridge / omni_cmd_adapter` |
-| GUI RTF（`camera:=true`，1 Hz×40 采样） | 中位 **0.758**、稳定段（≥0.5，29 个）中位 **0.810**、全样本均值 0.617、min 0.020 / max 1.051 |
-| GUI RTF 的毛病 | **每 ~6 s 一次塌到 0.02–0.03**（7/40），`camera:=true` 才有；不抓图也复现 |
+| GUI RTF（`camera:=true`，1 s 窗口实测） | 中位 **0.467**（p10 0.436 / p90 0.528，min 0.422），见 §5.1 |
+| 有没有停顿 | **没有**：60 s 内 `/odom` 最大空档 72 ms、相机帧最大墙钟间隔 0.232 s |
 
 **诚实边界**：静帧能证明"两车在场、开赛出发、到中央驻留"，**证明不了**"边转边平移"的连续性——
 那要看连续帧或视频。旋转/避让的量化证据仍以 headless 矩阵为准（任务 6：转+平移 18.8–27.4 s、
 cross 最近接近 0.817–0.997 m）。GUI 这局的定位是"人眼级 sanity + 速度链/残留检查"，不是新判据。
 
-**GUI 停顿的归类**：`gui:=true camera:=true` 时相机渲染在 llvmpipe 上周期性卡住，与本轮改动无关
-（S4 只碰 TF 职责与恢复状态机，不碰渲染）；要流畅演示就用 `gui:=false`（巡逻实测 RTF 0.963）
-或 `camera:=false`（任务 6 实测 0.63–0.92）。
+### 5.1 更正：没有"周期性停顿"，那是测量误读
+
+本轮先写了"`camera:=true` 时每 ~6 s 一次塌到 0.02–0.03（llvmpipe 相机渲染停顿）"，**这个结论是错的**，
+用户据此要求修复后重查，证据链如下（证据 `results/gui_camera_perf_20261201/`）：
+
+1. **采样方式错**：当时用 `gz topic -e | grep -o 'real_time_factor: …' | head -40` 取了 40 行，按"1 行 = 1 s"
+   解读。实际 stats 是 ~10 Hz（60 s 出 500+ 块），管道还是块缓冲——40 行根本不是 40 s，"每 6 s 一次"是
+   自己算出来的假周期。
+2. **字段本身不可信**：同一个 60 s 记录里，`WorldStatistics.real_time_factor` 在相邻两块之间
+   0.02 / 0.95 乱跳（142/545 块 < 0.1），而用同一消息里的 `sim_time`/`real_time` 差分，窗口内稳定
+   0.40–0.53。
+3. **三路独立通道都连续**：`/odom` 的 `header.stamp`（100 Hz 仿真时基）最大墙钟空档 **72 ms**；
+   `/camera/image` 帧间隔最大 **0.232 s**（≈10 帧/仿真秒）；相机 0.1 Hz 时 RTF 仍是 0.515——帧率根本不是
+   主因。
+
+**正确量法**：`tools/measure_rtf.py`（本轮新增）自己按 `sim_time`/`real_time` 差分算 1 s 窗口 RTF。
+**真实现象**：GUI+camera 只是慢（RTF ~0.47），不是卡。分项与旋钮见 §5.2。
+
+### 5.2 GUI+camera 的 RTF 分项与旋钮（同机同场，`tools/measure_rtf.py`，1 s 窗口中位）
+
+| 档位 | RTF 中位 | 说明 |
+| :-- | --: | :-- |
+| GUI，无相机 | 0.686 | GUI 单独的成本 |
+| headless + 相机 | 0.524 | 相机单独的成本 |
+| **GUI + 相机 10 Hz（原状）** | **0.467** | 演示默认 |
+| GUI + 相机 0.1 Hz | 0.515 | 帧率降到 1/100 只涨 10% ⇒ 帧率不是主因 |
+| GUI + 相机，去掉 `/camera/image` 桥接 | 0.511 | 图像 DDS 通路只占 ~9% |
+| GUI + 相机 `LP_NUM_THREADS=4` | 0.495 | 限 llvmpipe 线程，+6% |
+| GUI + 相机 `camera_rate:=5` | 0.511 | 本轮新增的 xacro/launch 参数，+9% |
+| **演示档：rate 5 + LP=4** | **0.531** | +14%，画面无视觉损失（相机仍 5 Hz） |
+| GUI + 相机，世界 `<shadows>false</shadows>` | 0.440 | **假设被否**：关阴影没有收益（已还原） |
+
+结论：剩下的 ~0.15 是"相机存在本身"（云台两个 ros2_control 关节 + 观测云台节点 + 渲染引擎实例）的
+固定成本，不是逐帧代价；要接近实速只能 `gui:=false`（巡逻实测 0.963）。
 
 ## 6. 踩到的坑
 
@@ -134,7 +166,9 @@ cross 最近接近 0.817–0.997 m）。GUI 这局的定位是"人眼级 sanity 
 
 **风险**
 
-* `camera:=true` 的 GUI 停顿（~6 s 一次）会让人误判"仿真卡了"；演示时关相机或关 GUI。
+* GUI+camera 的 RTF 只有 ~0.47（慢放、不是卡）；演示用演示档（`camera_rate:=5` + `LP_NUM_THREADS=4`）
+  可到 ~0.53，要接近实速只能关 GUI。
+* **别再单点采信 `gz` 的 `real_time_factor`**——本轮就是被它带偏的。量 RTF 一律用 `tools/measure_rtf.py`。
 * pytest 的 3–4 个 skip 由环境缺 source 造成，容易被当成"通过"——收尾一律用完整 source 下的 27 passed。
 
 **下次进入点（实车尺寸到手后）**
