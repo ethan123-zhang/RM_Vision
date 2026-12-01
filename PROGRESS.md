@@ -1,12 +1,17 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-12-01 傍晚（**计划任务 7.1–7.3 全部完成，0–7 收官**：colcon/gtest/pytest 全绿
+> 最后更新：2026-12-01 深夜（**GUI+相机"周期性停顿"被推翻 + 两场演示**：三路证据证明仿真连续，
+> 真实是 RTF 0.467 的慢放；新增 `tools/measure_rtf.py` 与 `camera_rate` 参数，演示档 **0.531**；
+> 全过程一局走完"起栈→开赛→让行→TF 失效注入→自动恢复→驻留"，并量出恢复预算按仿真秒计的时序坑
+> （低 RTF 下杀桥→重启须 ≤7 墙钟秒）。**下一步只剩尺寸保真回填与实车上线**，见交接
+> [2026-12-01-gui-camera-perf-and-demo.md](docs/handoffs/2026-12-01-gui-camera-perf-and-demo.md)）
+> 上一轮：2026-12-01 傍晚（**计划任务 7.1–7.3 全部完成，0–7 收官**：colcon/gtest/pytest 全绿
 > （pytest 27 passed，顺手修掉一个滞后于 S4/A 的过期断言）、旧麦轮栈回归与任务 0 基线逐项对比无退化、
 > 双车 GUI 一局（`/cmd_vel` 单发布者、stop 后残留 0）、`sentry_sim/README.md` 新增 §10 交付清单。
 > **下一步只剩尺寸保真回填（等实车测量）与实车上线**，见交接
 > [2026-12-01-task7-delivery.md](docs/handoffs/2026-12-01-task7-delivery.md)）
-> 上一轮：2026-12-01 上午（**S4/TF 失效恢复 A+C 已交付并推送 GitHub**；本会话补了知识沉淀
+> 再上一轮：2026-12-01 上午（**S4/TF 失效恢复 A+C 已交付并推送 GitHub**；本会话补了知识沉淀
 > （aiVault `ROS2_TF_Ownership_And_Recovery`）与收尾记录；**下次从任务 7.1（`colcon test`）开始**，
 > 之后 7.2 旧麦轮栈对比 + GUI 一局、7.3 交付清单；尺寸保真仍等实车实测）
 > 再上一轮：2026-11-30 晚（**S4/TF 失效恢复 A+C 实施并验收**：发布职责拆成"Odin1 独占
@@ -20,7 +25,27 @@
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
 
-> **🆕 2026-12-01 傍晚 任务 7.1–7.3 完成，计划 0–7 收官**（本轮）：交接
+> **🆕 2026-12-01 深夜 GUI+相机性能复核与两场演示**（本轮）：交接
+> [2026-12-01-gui-camera-perf-and-demo.md](docs/handoffs/2026-12-01-gui-camera-perf-and-demo.md)。
+> - **"周期性停顿"是误判**：`gz` 的 `real_time_factor` 单点在亚秒发布间隔下自相矛盾（同一 60 s 里
+>   142/545 块 <0.1），而 `sim_time`/`real_time` 差分稳定 0.40–0.53；另有 `/odom` 最大空档 72 ms、
+>   `/camera/image` 最大帧间隔 0.232 s、相机 0.1 Hz 对照（0.515）三路交叉证明**仿真连续**。
+> - **真实现象是慢**：GUI+相机 RTF 中位 **0.467**。帧率不是主因（10/5/0.1 Hz = 0.467/0.511/0.515），
+>   关阴影无效（0.440）。落地 `camera_rate`（默认 10 不变，演示 5）与 `LP_NUM_THREADS=4`，
+>   **演示档 0.531**（演示实测 0.514–0.541）。
+> - **新增 `tools/measure_rtf.py`**：自己按 `sim_time`/`real_time` 差分算 1 s 窗口 RTF，支持
+>   `--csv/--json/--stall-threshold`。以后量 RTF 不再采信单点字段。
+> - **两场演示**：`results/demo_20261201/`（cross 一局：拼图 + 动图 + RTF）；`results/demo_20261201/full/`
+>   （全过程：时间线图 + 两次尝试对比）。全过程状态序列
+>   `WAIT_START → GO_CENTER → YIELD → RECOVERING → GO_CENTER → HOLD_CENTER`，
+>   注入后 `resumed`：downtime 7.5 仿真秒、跳变 0.162 m/1.64°、清图 2 张。
+> - **新发现的时序坑**：恢复"等回鲜"预算按**仿真秒**（10 s），演示档 RTF 0.53 下等价 ~19 墙钟秒；
+>   杀桥 14 墙钟秒后才重启 → `tf_timeout` → `SAFE_STOP`（安全兜底生效），改 7 s → 恢复成功。
+>   低 RTF 演示做注入：**杀桥→重启 ≤7 墙钟秒**。
+> - **未完成**：尺寸保真回填（等实车 6 个量）、实车上线；**aiVault 尚未写**两条可迁移结论
+>   （RTF 判读口径、注入时序换算）；aiVault 还有别的进程写的 `inbox/github-cards/20261201/` 未处理。
+
+> **🆕 2026-12-01 傍晚 任务 7.1–7.3 完成，计划 0–7 收官**（上一轮）：交接
 > [2026-12-01-task7-delivery.md](docs/handoffs/2026-12-01-task7-delivery.md)；
 > 交付面同步到 [sentry_sim/README.md §10](tb3_gazebo_nav2/sentry_sim/README.md)。
 > - **7.1 单测与构建**：`colcon test` → 11 tests / 0 failures（gtest `test_spin_rate_critic`

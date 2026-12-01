@@ -5,7 +5,8 @@
 ## 1. 当前状态
 
 - 现在做什么、卡在哪、下一步：[PROGRESS.md](PROGRESS.md)（顶部区块，最新的在最前）。
-- 最近一次交接：[docs/handoffs/2026-12-01-task7-delivery.md](docs/handoffs/2026-12-01-task7-delivery.md)（**计划 0–7 收官**：7.1 单测（pytest 27 passed，顺手修掉一个滞后于 S4/A 的过期断言）、7.2 旧栈回归无退化 + GUI 一局（`/cmd_vel` 单发布者、残留 0）、7.3 README §10 交付清单；**下一步只剩尺寸保真回填（等实车）与实车上线**）。
+- 最近一次交接：[docs/handoffs/2026-12-01-gui-camera-perf-and-demo.md](docs/handoffs/2026-12-01-gui-camera-perf-and-demo.md)（**GUI+相机"周期性停顿"被推翻**：仿真连续、真实是 RTF 0.467 的慢放；新增 `tools/measure_rtf.py` 与 `camera_rate`，演示档 0.531；全过程一局含 TF 失效注入与自动恢复，并量出"低 RTF 下杀桥→重启须 ≤7 墙钟秒"的时序坑。**下一步只剩尺寸保真回填与实车上线**）。
+- 上一轮：[docs/handoffs/2026-12-01-task7-delivery.md](docs/handoffs/2026-12-01-task7-delivery.md)（任务 7 交付、计划 0–7 收官：pytest 27 passed、旧栈回归无退化、README §10 交付清单）。
 - 上一轮：[docs/handoffs/2026-11-30-tf-recovery-implemented.md](docs/handoffs/2026-11-30-tf-recovery-implemented.md)（S4/TF 恢复 A+C 已实施并验收：发布职责拆分 + `RECOVERING` 自动恢复；唯一发布者 7/7、注入 13/13、回归子集 12/12）。
 - 上一轮：[docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md](docs/handoffs/2026-11-30-two-car-task6-acceptance-matrix.md)（任务 6：7 场景 27 局 **27/27 PASS**）。
 - 方案留档：[docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md](docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md)（TF 恢复 A+C 方案 + 尺寸保真口径；方案已于当晚落地）。
@@ -14,6 +15,7 @@
 
 按会话追加，新文件优先于旧文件：
 
+- [2026-12-01 晚 GUI+相机性能复核与两场演示（停顿时误判被推翻、measure_rtf、camera_rate、全过程注入恢复）](docs/handoffs/2026-12-01-gui-camera-perf-and-demo.md)
 - [2026-12-01 任务 7 交付（单测全绿、旧栈回归无退化、GUI 一局、README §10；计划 0–7 收官）](docs/handoffs/2026-12-01-task7-delivery.md)
 - [2026-11-30 已实施：S4/TF 恢复 A+C（发布职责拆分、RECOVERING、唯一发布者 7/7、注入 13/13、回归 12/12）](docs/handoffs/2026-11-30-tf-recovery-implemented.md)
 - [2026-11-30 方案：TF 恢复 A+C 与尺寸保真口径（当晚已落地）](docs/handoffs/2026-11-30-tf-recovery-and-size-policy.md)
