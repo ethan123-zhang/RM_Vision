@@ -132,3 +132,19 @@ python3 -m pytest /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/test -q
 ./run_sentry_two_car.sh stop && pgrep -af 'two_car|odin1|agent'  # 查残留
 ./run_sentry_nav.sh stop && ./run_sentry_nav.sh gui:=false        # 旧麦轮栈回归
 ```
+## 7. 提交、推送与知识沉淀（2026-12-01 收尾）
+
+| 项 | 哈希 / 位置 |
+| :-- | :-- |
+| 项目库功能提交（S4 全部代码 + 证据 + 文档） | `59c17f4` `feat(sentry): S4/TF 失效恢复 A+C（发布职责拆分 + RECOVERING 自动恢复，restore 用例转 PASS）` |
+| 项目库收尾提交（本文件 §7 + PROGRESS 收尾行） | 见 `git log -1`（本次收尾） |
+| 知识库 aiVault（main） | `d0f5cd4` —— 新建 `wiki/concepts/ROS2_TF_Ownership_And_Recovery.md`、`Gazebo_Entity_And_VelocityControl_Traps.md` 增 §4（gz 时间戳字段名）、INDEX/LOG |
+| 推送 | 项目库 `origin/codex/car-local-obstacle-avoidance`、aiVault `origin/main`（两库 `rev-parse HEAD` 与 `origin/<branch>` 一致） |
+
+**本会话（2026-11-30 晚 → 12-01）做了什么，一句话**：按用户批准的顺序做了 S4（发布职责 A + 恢复状态机 C），
+把任务 6 里唯一还红的 restore 用例做成 PASS，并用"唯一发布者 + 注入 + 回归子集"三类证据收口；
+期间修掉一个把 gz 真值静默吞掉的字段名 bug（`nsec` vs `nanosec`），并把两条可迁移结论写进 aiVault。
+
+**没做（明确留给下个会话）**：任务 7.1 `colcon test`、7.2 旧麦轮栈对比 + GUI 一局、7.3 交付清单；
+尺寸保真回填（等实车实测）。本轮对旧单车入口只做了 TF 链 smoke（`map→base_footprint` 新鲜，通过），
+没有跑巡逻/绕障回归。

@@ -1,14 +1,17 @@
 # 项目进度
 
 > 唯一“现在进行时”。每次会话结束更新；历史细节放 `docs/issues/` 与 `docs/decisions/`。
-> 最后更新：2026-11-30 晚（**S4/TF 失效恢复 A+C 已实施并验收**：发布职责拆成"Odin1 独占
+> 最后更新：2026-12-01 收尾（**S4/TF 失效恢复 A+C 已交付并推送 GitHub**；本会话补了知识沉淀
+> （aiVault `ROS2_TF_Ownership_And_Recovery`）与收尾记录；**下次从任务 7.1（`colcon test`）开始**，
+> 之后 7.2 旧麦轮栈对比 + GUI 一局、7.3 交付清单；尺寸保真仍等实车实测）
+> 上一轮：2026-11-30 晚（**S4/TF 失效恢复 A+C 实施并验收**：发布职责拆成"Odin1 独占
 > map→odom、里程计独占 odom→base_footprint"、任务层新增 `RECOVERING` 自动恢复；
 > `verify_tf_ownership` 7/7、`inject_tf_loss` 13/13（restore 由 FAIL 转 PASS）、回归子集
-> clear/cross/head_on/scan_loss ×3 **12/12 PASS**；**下次从任务 7.1（colcon test）开始**）
-> 上一轮：2026-11-30 上午（任务 6 双车验收矩阵 **27/27 PASS**（config `1fb12561…`），
+> clear/cross/head_on/scan_loss ×3 **12/12 PASS**）
+> 再上一轮：2026-11-30 上午（任务 6 双车验收矩阵 **27/27 PASS**（config `1fb12561…`），
 > 含 4 个新场景 evaluator、接触传感器、触发式场景时序、GUI 截图）
-> 再上一轮：2026-11-29 傍晚（任务 5 独立观测云台 17/17；C 板 × 达妙 DM 台架并行打通）
-> 更早：2026-11-29 下午（GUI 演示验收：clear/spin_track 各一局，无代码改动）
+> 更早：2026-11-29 傍晚（任务 5 独立观测云台 17/17；C 板 × 达妙 DM 台架并行打通）、
+> 2026-11-29 下午（GUI 演示验收：clear/spin_track 各一局，无代码改动）
 
 ## 当前接续（优先于下方 2026-11-26 的历史状态）
 
