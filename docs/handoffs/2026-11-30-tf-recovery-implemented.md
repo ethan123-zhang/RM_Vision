@@ -139,6 +139,7 @@ python3 -m pytest /mnt/e/RM/tb3_gazebo_nav2/sentry_sim/test -q
 | 项目库功能提交（S4 全部代码 + 证据 + 文档） | `59c17f4` `feat(sentry): S4/TF 失效恢复 A+C（发布职责拆分 + RECOVERING 自动恢复，restore 用例转 PASS）` |
 | 项目库收尾提交（本文件 §7 + PROGRESS 收尾行） | 见 `git log -1`（本次收尾） |
 | 知识库 aiVault（main） | `d0f5cd4` —— 新建 `wiki/concepts/ROS2_TF_Ownership_And_Recovery.md`、`Gazebo_Entity_And_VelocityControl_Traps.md` 增 §4（gz 时间戳字段名）、INDEX/LOG |
+| 流程沉淀（技能） | `~/.dsh/skills/simulating-ros2-nav2-in-wsl/SKILL.md` 新增 §16「TF 发布职责拆分与定位失效恢复」（本机技能目录不在 git 里，无推送） |
 | 推送 | 项目库 `origin/codex/car-local-obstacle-avoidance`、aiVault `origin/main`（两库 `rev-parse HEAD` 与 `origin/<branch>` 一致） |
 
 **本会话（2026-11-30 晚 → 12-01）做了什么，一句话**：按用户批准的顺序做了 S4（发布职责 A + 恢复状态机 C），
