@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-01",
+  "scenario": "cross",
+  "profile": {
+    "LP_NUM_THREADS": 4,
+    "gui": true,
+    "camera": true,
+    "camera_rate": 5
+  },
+  "rtf": {
+    "method": "tools/measure_rtf.py, 1 s 窗口",
+    "global": 0.529,
+    "median": 0.529,
+    "p10": 0.473,
+    "p90": 0.583,
+    "min": 0.436,
+    "windows": 543
+  },
+  "continuity": "543 个 1 s 窗口里没有 <0.1 的窗口；/odom 最大空档 72 ms（同日 60 s 复核）",
+  "cmd_vel": "Publisher count 1（collision_monitor），同日实测",
+  "residue_after_stop": "none",
+  "artifacts": [
+    "demo_cross_sheet.png",
+    "demo_cross_motion.gif",
+    "rtf_demo_live.json",
+    "rtf_demo_live.csv"
+  ],
+  "note": "拼图/GIF 取自同一栈的 GUI 抓帧；GUI 窗口会被鼠标交互干扰，故以 RTF 与状态数据为主证据"
+}
